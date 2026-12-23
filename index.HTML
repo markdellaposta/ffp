@@ -56,9 +56,9 @@
         .tool-active { background: #1a1a1a !important; color: #ffffff !important; box-shadow: 2px 2px 0px rgba(0,0,0,0.25) !important; }
         #designerToolbar { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.5rem; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: thin; }
         canvas { touch-action: pan-x pan-y pinch-zoom; display: block; }
-        #canvasContainer { position: relative; width: 100%; height: 400px; max-height: 70vh; overflow: hidden; }
+        #canvasContainer { position: relative; width: 100%; height: 400px; max-height: 70vh; overflow: hidden; touch-action: none; }
         @media (min-width: 768px) { #canvasContainer { height: 540px; } }
-        #fieldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+        #fieldCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .cursor-move-tool { cursor: grab; } .cursor-draw-tool { cursor: crosshair; } .cursor-erase-tool { cursor: not-allowed; }
     </style>
 </head>
@@ -951,7 +951,12 @@
             const posOf = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, px: e.clientX - r.left, py: e.clientY - r.top, w: r.width, h: r.height }; };
             const hitPlayer = (pos) => state.players.slice().reverse().find(p => (p.team !== 'def' || state.showDefense) && Math.hypot(p.x * pos.w - pos.px, p.y * pos.h - pos.py) <= 24);
 
-            canvas.addEventListener('mousedown', (e) => {
+            let activePointer = null;
+            canvas.addEventListener('pointerdown', (e) => {
+                if (activePointer !== null || !e.isPrimary || e.button !== 0) return;
+                e.preventDefault();
+                activePointer = e.pointerId;
+                canvas.setPointerCapture(e.pointerId);
                 const pos = posOf(e), p = hitPlayer(pos);
                 if (state.tool === 'erase') { isErasing = true; eraseSnapshotPushed = false; const before = JSON.stringify({ players: state.players, routes: state.routes, labels: state.labels }); if (eraseAt(pos)) { state.history.push(before); if (state.history.length > 30) state.history.shift(); eraseSnapshotPushed = true; } return; }
                 if (state.tool === 'crown' && p) { pushHistory(); p.hasCrown = !p.hasCrown; showToast(p.hasCrown ? `Crown added to ${p.label || 'player'}` : `Crown removed from ${p.label || 'player'}`); return render(); }
@@ -960,7 +965,9 @@
                 if (state.tool === 'line' || state.tool === 'freehand') { pushHistory(); const snapped = findRouteEndpointSnap(pos), origin = snapped || (p ? { x: p.x, y: p.y } : { x: pos.x, y: pos.y }); snapIndicator = snapped ? { x: snapped.x, y: snapped.y } : null; currentRoute = { id: uid(), type: state.tool, color: state.routeColor, style: state.routeStyle, points: [origin, { x: pos.x, y: pos.y }] }; render(); }
             });
             canvas.addEventListener('dblclick', (e) => { const p = hitPlayer(posOf(e)); if (p) openPlayerEditor(p); });
-            window.addEventListener('mousemove', (e) => {
+            canvas.addEventListener('pointermove', (e) => {
+                if (activePointer !== e.pointerId && (activePointer !== null || e.pointerType !== 'mouse')) return;
+                if (activePointer !== null) e.preventDefault();
                 if (viewDesigner.classList.contains('hidden')) return;
                 const pos = posOf(e);
                 if (isErasing) { if (!eraseSnapshotPushed) { const before = JSON.stringify({ players: state.players, routes: state.routes, labels: state.labels }); if (eraseAt(pos)) { state.history.push(before); if (state.history.length > 30) state.history.shift(); eraseSnapshotPushed = true; } } else eraseAt(pos); return; }
@@ -968,41 +975,17 @@
                 else if (currentRoute) { if (currentRoute.type === 'line') currentRoute.points[1] = snapTo22Point5(currentRoute.points[0], pos, pos.w, pos.h); else { const last = currentRoute.points[currentRoute.points.length - 1]; if (Math.hypot((pos.x - last.x) * pos.w, (pos.y - last.y) * pos.h) > 4) currentRoute.points.push({ x: pos.x, y: pos.y }); } render(); }
                 else if (state.tool === 'line' || state.tool === 'freehand') { const hitSnap = findRouteEndpointSnap(pos), nextSnap = hitSnap ? { x: hitSnap.x, y: hitSnap.y } : null; if (JSON.stringify(nextSnap) !== JSON.stringify(snapIndicator)) { snapIndicator = nextSnap; render(); } }
             });
-            window.addEventListener('mouseup', () => {
+            function finishPointer(e, cancelled = false) {
+                if (activePointer !== e.pointerId) return;
+                activePointer = null;
+                if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
                 isErasing = false; eraseSnapshotPushed = false;
-                if (draggingPlayer) { const clickedPlayer = !didDragPlayer ? draggingPlayer : null; draggingPlayer = null; dragStartPos = null; didDragPlayer = false; if (clickedPlayer) openPlayerEditor(clickedPlayer); }
-                if (currentRoute) { if (currentRoute.points.length >= 2) state.routes.push(currentRoute); currentRoute = null; snapIndicator = null; render(); }
-            });
-
-            const touchPosOf = (e) => {
-                const t = e.touches[0] || e.changedTouches[0];
-                return posOf(t);
-            };
-            canvas.addEventListener('touchstart', (e) => {
-                if (e.touches.length !== 1) return;
-                e.preventDefault();
-                const pos = touchPosOf(e), p = hitPlayer(pos);
-                if (state.tool === 'erase') { isErasing = true; eraseSnapshotPushed = false; const before = JSON.stringify({ players: state.players, routes: state.routes, labels: state.labels }); if (eraseAt(pos)) { state.history.push(before); if (state.history.length > 30) state.history.shift(); eraseSnapshotPushed = true; } return; }
-                if (state.tool === 'crown' && p) { pushHistory(); p.hasCrown = !p.hasCrown; showToast(p.hasCrown ? `Crown added to ${p.label || 'player'}` : `Crown removed from ${p.label || 'player'}`); return render(); }
-                if (state.tool === 'player') { pushHistory(); state.players.push({ id: uid(), team: 'off', label: '', x: pos.x, y: pos.y, color: '#ffffff', hasCrown: false }); return render(); }
-                if (state.tool === 'move' && p) { draggingPlayer = p; dragStartPos = { px: pos.px, py: pos.py }; dragOffset = { x: p.x - pos.x, y: p.y - pos.y }; didDragPlayer = false; return; }
-                if (state.tool === 'line' || state.tool === 'freehand') { pushHistory(); const snapped = findRouteEndpointSnap(pos), origin = snapped || (p ? { x: p.x, y: p.y } : { x: pos.x, y: pos.y }); snapIndicator = snapped ? { x: snapped.x, y: snapped.y } : null; currentRoute = { id: uid(), type: state.tool, color: state.routeColor, style: state.routeStyle, points: [origin, { x: pos.x, y: pos.y }] }; render(); }
-            }, { passive: false });
-            window.addEventListener('touchmove', (e) => {
-                if (viewDesigner.classList.contains('hidden')) return;
-                if (!isErasing && !draggingPlayer && !currentRoute) return;
-                e.preventDefault();
-                const pos = touchPosOf(e);
-                if (isErasing) { if (!eraseSnapshotPushed) { const before = JSON.stringify({ players: state.players, routes: state.routes, labels: state.labels }); if (eraseAt(pos)) { state.history.push(before); if (state.history.length > 30) state.history.shift(); eraseSnapshotPushed = true; } } else eraseAt(pos); return; }
-                if (draggingPlayer) { if (dragStartPos && Math.hypot(pos.px - dragStartPos.px, pos.py - dragStartPos.py) > 4) { if (!didDragPlayer) pushHistory(); didDragPlayer = true; } if (didDragPlayer) { draggingPlayer.x = Math.max(0.02, Math.min(0.98, pos.x + dragOffset.x)); draggingPlayer.y = Math.max(0.02, Math.min(0.98, pos.y + dragOffset.y)); render(); } }
-                else if (currentRoute) { if (currentRoute.type === 'line') currentRoute.points[1] = snapTo22Point5(currentRoute.points[0], pos, pos.w, pos.h); else { const last = currentRoute.points[currentRoute.points.length - 1]; if (Math.hypot((pos.x - last.x) * pos.w, (pos.y - last.y) * pos.h) > 4) currentRoute.points.push({ x: pos.x, y: pos.y }); } render(); }
-            }, { passive: false });
-            window.addEventListener('touchend', () => {
-                if (!isErasing && !draggingPlayer && !currentRoute) return;
-                isErasing = false; eraseSnapshotPushed = false;
-                if (draggingPlayer) { const clickedPlayer = !didDragPlayer ? draggingPlayer : null; draggingPlayer = null; dragStartPos = null; didDragPlayer = false; if (clickedPlayer) openPlayerEditor(clickedPlayer); }
-                if (currentRoute) { if (currentRoute.points.length >= 2) state.routes.push(currentRoute); currentRoute = null; snapIndicator = null; render(); }
-            });
+                if (draggingPlayer) { const clickedPlayer = !didDragPlayer ? draggingPlayer : null; draggingPlayer = null; dragStartPos = null; didDragPlayer = false; if (clickedPlayer && !cancelled) openPlayerEditor(clickedPlayer); }
+                if (currentRoute) { if (!cancelled && currentRoute.points.length >= 2) state.routes.push(currentRoute); currentRoute = null; snapIndicator = null; render(); }
+            }
+            canvas.addEventListener('pointerup', e => finishPointer(e));
+            canvas.addEventListener('pointercancel', e => finishPointer(e, true));
+            canvas.addEventListener('lostpointercapture', e => finishPointer(e, true));
 
             window.addEventListener('resize', () => { if (!viewDesigner.classList.contains('hidden')) resizeCanvas(); });
 
