@@ -60,6 +60,7 @@
         @media (min-width: 768px) { #canvasContainer { height: 540px; } }
         #fieldCanvas { touch-action: none !important; position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .cursor-move-tool { cursor: grab; } .cursor-draw-tool { cursor: crosshair; } .cursor-erase-tool { cursor: not-allowed; }
+    #pbDetailActions > button { flex: 0 0 auto; white-space: nowrap; }
     </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body class="p-2 sm:p-4 flex flex-col items-center justify-start min-h-screen">
@@ -190,29 +191,20 @@
                         </svg>
                     </button>
                     <div class="flex flex-nowrap items-center border-2 border-zinc-900 rounded-lg overflow-hidden bg-white h-10 sm:h-11 shrink-0">
-                        <button type="button" data-style="solid" class="style-btn h-full px-2.5 text-sm font-bold bg-zinc-900 text-white">―</button>
-                        <button type="button" data-style="dashed" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">┄</button>
-                        <button type="button" data-style="thick" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">▬</button>
+                        <button type="button" data-style="solid" title="Route" aria-label="Route" class="style-btn h-full px-2.5 text-sm font-bold bg-zinc-900 text-white">―</button>
+                        <button type="button" data-style="dashed" title="Motion" aria-label="Motion" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">┄</button>
+                        <button type="button" data-style="handoff" title="Handoff" aria-label="Handoff" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">H</button><button type="button" data-style="lateral" title="Lateral" aria-label="Lateral" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">L</button>
                     </div>
                     <div id="toolbarColorPalette" class="flex flex-nowrap items-center gap-1 px-1 shrink-0">
-                        <button type="button" data-color="#111827" class="color-swatch w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-900 ring-2 ring-offset-1 ring-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#ffffff" class="color-swatch w-6 h-6 rounded-full bg-white border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#64748b" class="color-swatch w-6 h-6 rounded-full bg-slate-500 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#7f1d1d" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#7f1d1d"></button>
-                        <button type="button" data-color="#ef4444" class="color-swatch w-6 h-6 rounded-full bg-red-500 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#f97316" class="color-swatch w-6 h-6 rounded-full bg-orange-500 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#f59e0b" class="color-swatch w-6 h-6 rounded-full bg-amber-500 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#eab308" class="color-swatch w-6 h-6 rounded-full bg-yellow-400 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#84cc16" class="color-swatch w-6 h-6 rounded-full bg-lime-500 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#14532d" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#14532d"></button>
-                        <button type="button" data-color="#10b981" class="color-swatch w-6 h-6 rounded-full bg-emerald-500 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#14b8a6" class="color-swatch w-6 h-6 rounded-full bg-teal-500 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#06b6d4" class="color-swatch w-6 h-6 rounded-full bg-cyan-500 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#38bdf8" class="color-swatch w-6 h-6 rounded-full bg-sky-400 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#2563eb" class="color-swatch w-6 h-6 rounded-full bg-blue-600 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#1e3a8a" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#1e3a8a"></button>
-                        <button type="button" data-color="#9333ea" class="color-swatch w-6 h-6 rounded-full bg-purple-600 border-2 border-zinc-900 shrink-0"></button>
-                        <button type="button" data-color="#ec4899" class="color-swatch w-6 h-6 rounded-full bg-pink-500 border-2 border-zinc-900 shrink-0"></button>
+                        <button type="button" data-color="#111827" title="Black" aria-label="Black" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0 ring-2 ring-offset-1 ring-zinc-900" style="background:#111827"></button>
+                        <button type="button" data-color="#ffffff" title="White" aria-label="White" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#ffffff"></button>
+                        <button type="button" data-color="#64748b" title="Grey" aria-label="Grey" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#64748b"></button>
+                        <button type="button" data-color="#f97316" title="Orange" aria-label="Orange" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#f97316"></button>
+                        <button type="button" data-color="#9333ea" title="Purple" aria-label="Purple" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#9333ea"></button>
+                        <button type="button" data-color="#ef4444" title="Red" aria-label="Red" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#ef4444"></button>
+                        <button type="button" data-color="#eab308" title="Yellow" aria-label="Yellow" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#eab308"></button>
+                        <button type="button" data-color="#2563eb" title="Blue" aria-label="Blue" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#2563eb"></button>
+                        <button type="button" data-color="#16a34a" title="Green" aria-label="Green" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0" style="background:#16a34a"></button>
                         <label class="relative flex items-center justify-center w-6 h-6 rounded-full border-2 border-zinc-900 bg-gradient-to-tr from-red-500 via-yellow-400 to-blue-500 cursor-pointer shrink-0 overflow-hidden">
                             <input type="color" id="customColorPicker" value="#111827" class="opacity-0 w-full h-full cursor-pointer">
                         </label>
@@ -220,7 +212,7 @@
                 </div>
             </div>
 
-            <div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
+            <div class="flex gap-2 items-center flex-wrap"><button id="animatePlay" type="button" class="marker-btn-dark font-marker px-3 py-1">▶ Animate</button><button id="stopAnimation" type="button" class="marker-btn font-marker px-3 py-1 hidden">Stop</button><button id="exportAnimation" type="button" class="marker-btn font-marker px-3 py-1 hidden">Export Animation</button><span id="animationStatus" class="font-hand" aria-live="polite"></span></div><div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
                 <canvas id="fieldCanvas" class="cursor-move-tool"></canvas>
             </div>
         </section>
@@ -268,17 +260,16 @@
     </div>
 
     <div id="playbookDetailModal" class="fixed inset-0 bg-black/55 hidden items-center justify-center z-50 p-4">
-        <div class="marker-card bg-[#fcfcfa] w-full max-w-3xl p-5 max-h-[90vh] flex flex-col">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-zinc-900 pb-2 mb-3">
-                <div><h3 id="pbDetailTitle" class="font-marker text-2xl">Playbook</h3><p id="pbDetailMeta" class="font-hand text-sm text-zinc-600"></p></div>
-                <div class="flex items-center gap-2">
+        <div class="marker-card bg-[#fcfcfa] w-full min-w-0 max-w-3xl p-3 sm:p-5 max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="flex flex-col min-w-0 shrink-0 gap-2 border-b-2 border-zinc-900 pb-2 mb-3">
+                <div class="flex items-center gap-2 min-w-0"><button type="button" id="pbDetailCloseBtn" aria-label="Back to playbooks" class="marker-btn shrink-0 px-2.5 py-1 text-xs font-marker">← Back</button><div class="min-w-0 break-words"><h3 id="pbDetailTitle" class="font-marker text-2xl">Playbook</h3><p id="pbDetailMeta" class="font-hand text-sm text-zinc-600"></p></div></div>
+                <div id="pbDetailActions" class="flex items-center gap-2 w-full min-w-0 overflow-x-auto pb-2" style="-webkit-overflow-scrolling:touch;">
                     <button type="button" id="pbDetailEditPlaysBtn" class="marker-btn px-3 py-1 text-xs font-marker">Edit Plays</button>
                     <button type="button" id="pbDetailDeleteBtn" class="marker-btn px-3 py-1 text-xs font-marker text-red-700">Delete</button>
                     <button type="button" id="pbDetailExportPdfBtn" class="marker-btn-dark px-3 py-1 text-xs font-marker">Export 12-Play PDF</button><button id="shareOpenBook" class="marker-btn px-3 py-1 text-xs font-marker">Share PDF</button><button id="pbWristband" class="marker-btn px-3 py-1 text-xs font-marker">QB Wristband</button>
-                    <button type="button" id="pbDetailCloseBtn" class="marker-btn px-2.5 py-1 text-xs font-marker">✕</button>
                 </div>
             </div>
-            <div id="pbDetailPlaysList" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1"></div>
+            <div id="pbDetailPlaysList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1"></div>
         </div>
     </div>
 
@@ -335,6 +326,8 @@
         </div>
     </div>
 
+<div id="animationExportModal" role="dialog" aria-modal="true" aria-labelledby="animationExportHeading" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-3"><h2 id="animationExportHeading" class="font-marker text-xl">Export Animation</h2><button id="makeVideo" class="marker-btn font-marker p-2">Video (MP4)</button><button id="makeGif" class="marker-btn font-marker p-2">Animated GIF</button><p id="exportAnimationStatus" class="font-hand" aria-live="polite"></p><button id="shareAnimationFile" class="marker-btn-dark font-marker p-2 hidden">Share Animation</button><button id="downloadAnimationFile" class="marker-btn font-marker p-2 hidden">Download Animation</button><button id="closeAnimationExport" class="marker-btn font-marker p-2">Close</button></div></div>
+<div id="recipientModal" role="dialog" aria-modal="true" aria-labelledby="recipientHeading" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-3 max-h-[90vh] overflow-auto"><h2 id="recipientHeading" class="font-marker text-xl">Choose ball recipient</h2><p class="font-hand">Choose a crowned player for this playback.</p><div id="recipientChoices" class="flex flex-col gap-2"></div><button id="recipientCancel" type="button" class="marker-btn font-marker p-2">Cancel</button></div></div>
 <div id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialHeading" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-4 max-h-[90vh] overflow-auto"><div class="flex justify-between items-center"><span id="tutorialCount" class="font-marker text-sm"></span><button id="tutorialSkip" class="marker-btn font-marker px-2 py-1">Close</button></div><h2 id="tutorialHeading" class="font-marker text-2xl"></h2><p id="tutorialText" class="font-hand text-xl"></p><div class="flex gap-2"><button id="tutorialPrev" class="marker-btn font-marker p-2 flex-1">Back</button><button id="tutorialNext" class="marker-btn-dark font-marker p-2 flex-1">Next</button></div></div></div>
 <div id="afterSave" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-3"><h2 class="font-marker text-2xl">Play saved!</h2><button id="afterNew" class="marker-btn-dark font-marker p-2">Create another</button><button id="afterBook" class="marker-btn font-marker p-2">Add to playbook</button><button id="afterExport" class="marker-btn font-marker p-2">Export PNG</button><button id="afterEdit" class="marker-btn font-marker p-2">Keep editing</button></div></div>
     <script>
@@ -386,6 +379,7 @@
 
             const views = { landing: viewLanding, savedPlays: viewSavedPlays, playbooks: viewPlaybooks, designer: viewDesigner };
             function showView(name) {
+                stopPlayback();
                 if(name==='landing') { saveDraft(); updateResume(); }
                 snapIndicator = null;
                 Object.values(views).forEach(v => { if (!v) return; v.classList.add('hidden'); v.classList.remove('flex'); v.style.display = 'none'; });
@@ -463,11 +457,13 @@
                     const color = r.color || '#111827', lw = (r.style === 'thick' ? 6.5 : 3.6) * scale;
                     c.save(); c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
                     if (r.style === 'dashed') c.setLineDash([10 * scale, 7 * scale]);
+                    if (r.style === 'lateral') c.setLineDash([3 * scale, 5 * scale]);
                     c.beginPath(); c.moveTo(r.points[0].x * w, r.points[0].y * h);
                     for (let i = 1; i < r.points.length; i++) c.lineTo(r.points[i].x * w, r.points[i].y * h);
                     c.stroke(); c.setLineDash([]);
                     const pPrev = r.points[r.points.length - 2], pLast = r.points[r.points.length - 1];
                     if (Math.hypot((pLast.x - pPrev.x) * w, (pLast.y - pPrev.y) * h) > 2) drawArrowhead(c, pPrev.x * w, pPrev.y * h, pLast.x * w, pLast.y * h, color, (r.style === 'thick' ? 16 : 12) * scale);
+                    if (['handoff','lateral'].includes(r.style)) { const m=r.points[Math.floor((r.points.length-1)/2)], n=r.points[Math.min(r.points.length-1,Math.floor((r.points.length-1)/2)+1)]; c.font=`bold ${14*scale}px sans-serif`; c.fillStyle=color; c.fillText(r.style==='handoff'?'H':'L',(m.x+n.x)*w/2+5,(m.y+n.y)*h/2-7); }
                     c.restore();
                 });
                 if (snapIndicator) { c.save(); c.strokeStyle = '#2563eb'; c.fillStyle = 'rgba(37, 99, 235, 0.16)'; c.lineWidth = 2.5; c.beginPath(); c.arc(snapIndicator.x * w, snapIndicator.y * h, 9, 0, Math.PI * 2); c.fill(); c.stroke(); c.restore(); }
@@ -505,7 +501,70 @@
             }
 
             function render() { const w = canvasContainer.clientWidth || 960, h = canvasContainer.clientHeight || 500; ctx.clearRect(0, 0, w, h); drawWhiteboardField(ctx, w, h, null); drawRoutes(ctx, w, h); drawLabels(ctx, w, h); drawPlayers(ctx, w, h); }
-            function resizeCanvas() { const w = canvasContainer.clientWidth, h = canvasContainer.clientHeight; if (!w || !h) return; const dpr = window.devicePixelRatio || 1; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); render(); }
+            let playbackFrame=null, playbackOverlay=null, animationExport=null;
+            function stopPlayback(){ animationExport=null; $('exportAnimation').classList.add('hidden'); if(playbackFrame!==null) cancelAnimationFrame(playbackFrame); playbackFrame=null; playbackOverlay?.remove(); playbackOverlay=null; $('stopAnimation').classList.add('hidden'); $('animatePlay').textContent='▶ Animate'; $('animationStatus').textContent=''; }
+            function startPlayback(recipientIndex=null){
+                stopPlayback(); if(activePointer!==null)return;
+                const w=canvasContainer.clientWidth,h=canvasContainer.clientHeight;if(!w||!h)return;
+                const players=JSON.parse(JSON.stringify(state.players)), routes=JSON.parse(JSON.stringify(state.routes)).filter(r=>r.points?.length>1), used=new Set();
+                const dist=(a,b)=>Math.hypot((a.x-b.x)*w,(a.y-b.y)*h);
+                const paths=players.map(p=>({p,m:[p],r:[],handoffs:[]}));
+                for(const style of ['dashed','solid']) for(const path of paths){if(path.p.team==='def')continue; let end=path.m.at(-1); if(style==='solid')path.r=[end]; const list=style==='dashed'?path.m:path.r; for(let j=0;j<routes.length;j++){const candidates=routes.filter(r=>!used.has(r)&& (style==='solid'? !['dashed','lateral'].includes(r.style):r.style==='dashed')).sort((a,b)=>dist(a.points[0],end)-dist(b.points[0],end));const r=candidates[0];if(!r||dist(r.points[0],end)>28)break;used.add(r);if(r.style==='handoff')path.handoffs.push(r);list.push(...r.points);end=list.at(-1);}}
+                function point(list,t){if(list.length<2)return list[0];const lengths=list.slice(1).map((p,i)=>dist(p,list[i]));let d=lengths.reduce((a,b)=>a+b,0)*Math.max(0,Math.min(1,t));for(let i=0;i<lengths.length;i++){if(d<=lengths[i]&&lengths[i]>0){const f=d/lengths[i];return {x:list[i].x+(list[i+1].x-list[i].x)*f,y:list[i].y+(list[i+1].y-list[i].y)*f};}d-=lengths[i];}return list.at(-1);}
+                const qb=paths.find(x=>x.p.label?.trim().toUpperCase()==='QB'), crown=paths.filter(x=>x.p.hasCrown&&x.p.team!=='def');
+                if(crown.length>1 && recipientIndex===null){
+                    const choices=$('recipientChoices'); choices.replaceChildren();
+                    crown.forEach((path,i)=>{const b=document.createElement('button'); b.type='button'; b.className='marker-btn font-hand text-lg p-2 flex items-center gap-3'; const dot=document.createElement('span'); dot.className='rounded-full border-2 border-zinc-900 w-9 h-9 flex items-center justify-center font-marker'; dot.style.backgroundColor=path.p.color||'#ffffff'; dot.style.color=getContrastText(path.p.color||'#ffffff'); dot.textContent=path.p.label||i+1; const label=document.createElement('span'); label.textContent=(path.p.label||'Unlabeled player')+' • Option '+(i+1); b.append(dot,label); b.onclick=()=>{closeModal('recipientModal');startPlayback(i);}; choices.append(b);});
+                    openModal('recipientModal'); choices.firstElementChild?.focus(); return;
+                }
+                const recipient=crown.length===1?crown[0]:crown[recipientIndex];
+                const transfers=routes.filter(r=>r.style==='lateral');
+                const rpo=$('playCategorySelect').value==='RPO';
+                const motion=paths.some(x=>x.m.length>1)?1200:0, duration=motion+4000;
+                const routeTime=3000;
+                const anchors=new Map();
+                const at=(path,t)=>{if(t<motion)return point(path.m,t/motion);const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const anchor=anchors.get(path);let progress=f;if(anchor){const [time,pos]=anchor;progress=f<=time?(time?f/time*pos:pos):pos+(1-pos)*(f-time)/Math.max(.00001,1-time);}return point(path.r.length?path.r:path.m,progress);};
+                const nearest=(path,p)=>{let best={f:0,d:Infinity};for(let i=0;i<=300;i++){const f=i/300,d=dist(point(path.r.length?path.r:path.m,f),p);if(d<best.d)best={f,d};}return best;};
+                const exchanges=[], consumed=new Set(), usedLaterals=new Set(); let holder=qb, busyUntil=motion;
+                const contactRadius=2*Math.max(16,Math.min(24,w*0.025));
+                const eligible=paths.filter(x=>x.handoffs.length && x.p.team!=='def');
+                for(let t=motion;holder&&t<=motion+routeTime;t+=10){
+                    if(t<busyUntil)continue;
+                    const lateral=transfers.find(r=>!usedLaterals.has(r)&&dist(at(holder,t),r.points[0])<=8);
+                    if(lateral){const end=lateral.points.at(-1);const options=paths.filter(x=>x!==holder&&x.p.team!=='def').map(x=>({x,...nearest(x,end)})).sort((a,b)=>a.d-b.d);const choice=options[0];if(choice&&choice.d<=contactRadius&&(!rpo||choice.x===recipient)){const arrival=Math.min(motion+routeTime,t+450);const f=(arrival-motion)/routeTime;if(f>0&&f<1&&!anchors.has(choice.x))anchors.set(choice.x,[f,choice.f]);exchanges.push({t,end:arrival,target:choice.x,from:at(holder,t),to:at(choice.x,arrival),lateral:true});usedLaterals.add(lateral);holder=choice.x;busyUntil=arrival;continue;}}
+                    const target=eligible.filter(x=>x!==holder&&!consumed.has(x)&&(!rpo||x===recipient)&&dist(at(x,t),at(holder,t))<=contactRadius).sort((a,b)=>dist(at(a,t),at(holder,t))-dist(at(b,t),at(holder,t)))[0];
+                    if(target){exchanges.push({t,target});consumed.add(target);holder=target;}
+                }
+                playbackOverlay=document.createElement('canvas');playbackOverlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:5;background:white;touch-action:none';const dpr=window.devicePixelRatio||1;playbackOverlay.width=w*dpr;playbackOverlay.height=h*dpr;canvasContainer.append(playbackOverlay);const c=playbackOverlay.getContext('2d');c.scale(dpr,dpr);
+                $('stopAnimation').classList.remove('hidden');$('animatePlay').textContent='↻ Replay'; $('animationStatus').textContent=recipient&&qb?'Playing • estimated timing':'Playing • crown a receiver and label QB for ball playback';
+                let start=null;
+                function drawAt(c,t){const original=state.players;try{c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map(path=>({...path.p,...at(path,t)}));drawPlayers(c,w,h);}finally{state.players=original;}
+                    if(qb&&(recipient||eligible.length||transfers.length)){let carrier=qb,ball=at(qb,t);const elapsed=t-motion;
+                    for(const e of exchanges){if(t<e.t)break;if(e.lateral&&t<e.end){const f=(t-e.t)/Math.max(1,e.end-e.t);ball={x:e.from.x+(e.to.x-e.from.x)*f,y:e.from.y+(e.to.y-e.from.y)*f};break;}carrier=e.target;ball=at(carrier,t);}
+                    if(recipient&&elapsed>=3000&&carrier!==recipient&&!recipient.handoffs.length){const a=at(carrier,t),b=at(recipient,t),f=Math.min(1,(elapsed-3000)/700);ball={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
+                    c.save();c.translate(ball.x*w+9,ball.y*h-8);c.rotate(-.5);c.fillStyle='#92400e';c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.ellipse(0,0,8,5,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}
+                }
+                animationExport={duration,w,h,drawAt,title:$('playTitleInput')?.value||document.querySelector('#playTitle')?.value||'FFP Play',category:$('playCategorySelect').value,recipient:recipient?.p.label||''};
+                $('exportAnimation').classList.remove('hidden');
+                function frame(now){if(!playbackOverlay)return;if(start===null)start=now;const t=Math.min(duration,now-start);drawAt(c,t);
+                    if(t<duration)playbackFrame=requestAnimationFrame(frame);else{$('animationStatus').textContent='Finished • Replay or Stop';playbackFrame=null;}}
+                playbackFrame=requestAnimationFrame(frame);
+            }
+            $('recipientCancel').onclick=()=>{closeModal('recipientModal');$('animatePlay').focus();}; $('animatePlay').onclick=()=>startPlayback();$('stopAnimation').onclick=stopPlayback;
+
+            let animationFile=null, exportingAnimation=false;
+            $('exportAnimation').onclick=()=>{if(!animationExport)return; animationFile=null; $('exportAnimationStatus').textContent='Choose MP4 or GIF. If MP4 is unavailable in your browser, use GIF.'; for(const id of ['shareAnimationFile','downloadAnimationFile'])$(id).classList.add('hidden');openModal('animationExportModal');};
+            $('closeAnimationExport').onclick=()=>{if(!exportingAnimation)closeModal('animationExportModal');};
+            $('shareAnimationFile').onclick=()=>{if(animationFile)shareMedia(animationFile);};
+            $('downloadAnimationFile').onclick=()=>{if(!animationFile)return;const url=URL.createObjectURL(animationFile),a=document.createElement('a');a.href=url;a.download=animationFile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);};
+            function exportFrame(spec,width){const out=document.createElement('canvas');out.width=width;const scale=width/spec.w, fieldH=Math.max(2,Math.round(spec.h*scale/2)*2),head=36,foot=26;out.height=fieldH+head+foot;const c=out.getContext('2d',{willReadFrequently:true});return {out,c,draw(t){c.save();c.fillStyle='white';c.fillRect(0,0,out.width,out.height);c.translate(0,head);c.scale(scale,fieldH/spec.h);spec.drawAt(c,t);c.restore();c.fillStyle='#1a1a1a';c.fillRect(0,0,width,head);c.fillStyle='white';c.font='16px "Permanent Marker", sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(spec.title,10,head/2,width*.62);c.textAlign='right';c.font='12px sans-serif';c.fillText([spec.category,spec.recipient].filter(Boolean).join(' • '),width-8,head/2,width*.32);drawExportFooter(c,0,head+fieldH,width,foot);}};}
+            // Self-contained GIF89a encoder, fixed 3-3-2 RGB palette; periodic clear codes keep LZW at 9 bits.
+            async function makeAnimationGif(spec){const f=exportFrame(spec,480),w=f.out.width,h=f.out.height,parts=[];const bytes=(...a)=>parts.push(Uint8Array.from(a));const word=n=>bytes(n&255,n>>8&255);const ascii=s=>bytes(...Array.from(s,c=>c.charCodeAt(0)));ascii('GIF89a');word(w);word(h);bytes(247,0,0);const palette=[];for(let i=0;i<256;i++)palette.push(Math.round((i>>5)*255/7),Math.round(((i>>2)&7)*255/7),Math.round((i&3)*255/3));bytes(...palette);bytes(33,255,11);ascii('NETSCAPE2.0');bytes(3,1,0,0,0);const count=Math.ceil(spec.duration/100)+1;for(let k=0;k<count;k++){f.draw(Math.min(spec.duration,k*100));const data=f.c.getImageData(0,0,w,h).data;bytes(33,249,4,4,k===count-1?60:10,0,0,0,44);word(0);word(0);word(w);word(h);bytes(0,8);const packed=new Uint8Array(Math.ceil((w*h+Math.ceil(w*h/200)+2)*9/8)+4);let pos=0,acc=0,bits=0;function emit(n){acc|=n<<bits;bits+=9;while(bits>=8){packed[pos++]=acc&255;acc>>>=8;bits-=8;}}for(let i=0;i<w*h;i++){if(i%200===0)emit(256);const j=i*4;emit((data[j]&224)|((data[j+1]&224)>>3)|(data[j+2]>>6));}emit(257);if(bits)packed[pos++]=acc&255;for(let j=0;j<pos;j+=255){const block=packed.subarray(j,Math.min(pos,j+255));bytes(block.length);parts.push(block);}bytes(0);$('exportAnimationStatus').textContent=`Creating GIF… ${Math.round((k+1)/count*100)}%`;await new Promise(r=>setTimeout(r,0));}bytes(59);return new Blob(parts,{type:'image/gif'});}
+            async function makeAnimationVideo(spec){const f=exportFrame(spec,960);if(!f.out.captureStream||!window.MediaRecorder)throw Error('Video recording is unavailable in this browser. Try GIF.');const mime=['video/mp4','video/mp4;codecs=avc1.42001E'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error('MP4 recording is unavailable in this browser. Try GIF.');f.draw(0);const stream=f.out.captureStream(30);let rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});const chunks=[];const result=new Promise((resolve,reject)=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onerror=()=>reject(Error('Video recording failed'));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||mime}));});rec.start();const start=performance.now();await new Promise(resolve=>{function tick(now){if(rec.state==='inactive'){resolve();return;}const t=Math.max(0,now-start);f.draw(Math.min(spec.duration,t));$('exportAnimationStatus').textContent=`Recording… ${Math.min(100,Math.round(t/spec.duration*100))}%`;if(t<spec.duration+500)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});if(rec.state!=='inactive')rec.stop();return await result;}finally{stream.getTracks().forEach(t=>t.stop());}}
+            async function createAnimationFile(kind){if(exportingAnimation||!animationExport)return;const spec=animationExport;exportingAnimation=true;animationFile=null;for(const id of ['makeVideo','makeGif','closeAnimationExport'])$(id).disabled=true;for(const id of ['shareAnimationFile','downloadAnimationFile'])$(id).classList.add('hidden');try{const blob=await(kind==='gif'?makeAnimationGif(spec):makeAnimationVideo(spec));if(!blob.size)throw Error('Empty export');if(kind!=='gif'&&!/^video\/mp4(?:;|$)/i.test(blob.type))throw Error('MP4 recording is unavailable in this browser. Try GIF.');const ext=kind==='gif'?'gif':'mp4';animationFile=new File([blob],`${spec.title.replace(/[^a-z0-9_-]+/gi,'-')||'FFP'}-animation.${ext}`,{type:blob.type});$('exportAnimationStatus').textContent=`Ready • ${ext.toUpperCase()} • ${(blob.size/1048576).toFixed(1)} MB`;for(const id of ['shareAnimationFile','downloadAnimationFile'])$(id).classList.remove('hidden');}catch(e){$('exportAnimationStatus').textContent=e.message||'Export failed';}finally{exportingAnimation=false;for(const id of ['makeVideo','makeGif','closeAnimationExport'])$(id).disabled=false;}}
+            $('makeVideo').onclick=()=>createAnimationFile('video');$('makeGif').onclick=()=>createAnimationFile('gif');
+
+            function resizeCanvas() { if(playbackOverlay)stopPlayback(); const w = canvasContainer.clientWidth, h = canvasContainer.clientHeight; if (!w || !h) return; const dpr = window.devicePixelRatio || 1; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); render(); }
             function renderPlayToCanvas(pl, w = 1200, h = 800, header = false, compact = false) {
                 const prev = { p: state.players, r: state.routes, l: state.labels, f: state.format, fl: state.fieldLength, ez: state.showEndZone, def: state.showDefense };
                 state.players = pl.players || []; state.routes = pl.routes || []; state.labels = pl.labels || []; state.format = pl.format || '5v5'; state.fieldLength = pl.fieldLength || 30; state.showEndZone = pl.showEndZone !== false; state.showDefense = !!pl.showDefense;
@@ -989,15 +1048,22 @@
             $('clearConfirmYes')?.addEventListener('click', () => { pushHistory(); state.routes = []; state.labels = []; closeModal('clearConfirmModal'); render(); });
 
             document.querySelectorAll('.tool-btn').forEach(btn => btn.addEventListener('click', () => { state.tool = btn.dataset.tool; document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('tool-active')); btn.classList.add('tool-active'); canvas.className = state.tool === 'move' ? 'cursor-move-tool' : state.tool === 'erase' ? 'cursor-erase-tool' : 'cursor-draw-tool'; snapIndicator = null; render(); }));
-            document.querySelectorAll('.style-btn').forEach(btn => btn.addEventListener('click', () => { state.routeStyle = btn.dataset.style; document.querySelectorAll('.style-btn').forEach(b => b.className = 'style-btn h-full px-2.5 text-sm font-bold text-zinc-800'); btn.className = 'style-btn h-full px-2.5 text-sm font-bold bg-zinc-900 text-white'; }));
+            document.querySelectorAll('.style-btn').forEach(btn => btn.addEventListener('click', () => { state.routeStyle = btn.dataset.style; document.querySelectorAll('.style-btn').forEach(b => b.className = 'style-btn h-full px-2.5 text-sm font-bold text-zinc-800'); btn.className = 'style-btn h-full px-2.5 text-sm font-bold bg-zinc-900 text-white'; if (state.tool !== 'freehand' && state.tool !== 'line') document.querySelector('[data-tool="freehand"]').click(); }));
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                let timer, tip;
+                const clear = () => { clearTimeout(timer); if (tip) { tip.remove(); tip = null; } };
+                btn.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; clear(); timer = setTimeout(() => { const r = btn.getBoundingClientRect(); tip = document.createElement('span'); tip.textContent = btn.title; tip.setAttribute('role','tooltip'); Object.assign(tip.style,{position:'fixed',left:(r.left+r.width/2)+'px',top:Math.max(4,r.top-32)+'px',transform:'translateX(-50%)',background:'#222',color:'#fff',padding:'4px 8px',borderRadius:'4px',font:'12px sans-serif',zIndex:'10000',pointerEvents:'none'}); document.body.append(tip); }, 450); });
+                ['pointerup','pointercancel','pointerleave'].forEach(event => btn.addEventListener(event,clear));
+            });
             document.querySelectorAll('.color-swatch').forEach(btn => btn.addEventListener('click', () => { state.routeColor = btn.dataset.color; if (customColorPicker) customColorPicker.value = btn.dataset.color; document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-zinc-900')); btn.classList.add('ring-2', 'ring-offset-1', 'ring-zinc-900'); }));
-            customColorPicker?.addEventListener('input', (e) => { state.routeColor = e.target.value; });
+            customColorPicker?.addEventListener('input', (e) => { state.routeColor = e.target.value; document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-zinc-900')); });
 
             const posOf = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, px: e.clientX - r.left, py: e.clientY - r.top, w: r.width, h: r.height }; };
             const hitPlayer = (pos) => state.players.slice().reverse().find(p => (p.team !== 'def' || state.showDefense) && Math.hypot(p.x * pos.w - pos.px, p.y * pos.h - pos.py) <= 24);
 
             let activePointer = null;
             function startPointer(e) {
+                if (playbackOverlay) return;
                 if (activePointer !== null || !e.isPrimary || e.button !== 0) return;
                 e.preventDefault();
                 activePointer = e.pointerId;
@@ -1103,6 +1169,8 @@
                 ['Create a play','Tap New Play. Choose 5v5 or 7v7, field length, and whether to show the defense or end zone.'],
                 ['Set your formation','Use the Select tool and drag players into position. Tap a player to edit its details. Use the + tool to add a player.'],
                 ['Draw your routes','Choose the straight arrow or freehand route tool, then drag from a player along the field. Choose a route color and style. Use the eraser to remove mistakes.'],
+                ['Motion and ball transfers','Solid arrows are routes. Dashed arrows are pre-snap motion. Use solid routes for all post-snap movement, including QB runs. Crown the QB to keep the ball. Use H to draw the receiving runner’s entire handoff route, starting at that player. Possession transfers when the animated runner touches the current ball carrier. Use L for laterals: start on the ball carrier’s solid route at the release point and end on the receiving player’s route at the catch point. Both players run their solid routes; the ball transfers when the carrier reaches the lateral start. For RPO plays, crown the runner and passing options: selecting the runner enables the handoff; selecting a receiver or QB skips it.'],
+                ['Crown and animate','Crown the intended final receiver or runner, or crown multiple players as alternative options. Tap Animate and choose a recipient if prompted. Tap Replay to choose another option or repeat the same one, or Stop to return to editing. Tap Export Animation after choosing a playback option to create a branded video or looping GIF, then share or download it. Video uses MP4 where supported; use GIF if MP4 is unavailable. Unconnected routes or ambiguous transfers may need adjustment.'],
                 ['Save your play','Tap Save Play, enter a name, select a category and add coaching notes. Find your work in My Plays.'],
                 ['Build and share','Open My Playbooks to group saved plays. Export or share a PDF, or create QB wristbands. Share individual plays as PNG images.'],
                 ['Protect your work','Guest plays are stored on this device. Signed-in plays sync to the cloud. Use Backup to save a JSON file and Restore to merge it into your collection.']
