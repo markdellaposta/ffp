@@ -521,7 +521,7 @@
                 const transfers=routes.filter(r=>r.style==='lateral');
                 const rpo=$('playCategorySelect').value==='RPO';
                 const motion=paths.some(x=>x.m.length>1)?1200:0, duration=motion+4000;
-                const routeTime=3000;
+                const routeTime=3000, passRelease=routeTime*.75, passArrival=routeTime;
                 const anchors=new Map();
                 const at=(path,t)=>{if(t<motion)return point(path.m,t/motion);const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const anchor=anchors.get(path);let progress=f;if(anchor){const [time,pos]=anchor;progress=f<=time?(time?f/time*pos:pos):pos+(1-pos)*(f-time)/Math.max(.00001,1-time);}return point(path.r.length?path.r:path.m,progress);};
                 const nearest=(path,p)=>{let best={f:0,d:Infinity};for(let i=0;i<=300;i++){const f=i/300,d=dist(point(path.r.length?path.r:path.m,f),p);if(d<best.d)best={f,d};}return best;};
@@ -541,7 +541,7 @@
                 function drawAt(c,t){const original=state.players;try{c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map(path=>({...path.p,...at(path,t)}));drawPlayers(c,w,h);}finally{state.players=original;}
                     if(qb&&(recipient||eligible.length||transfers.length)){let carrier=qb,ball=at(qb,t);const elapsed=t-motion;
                     for(const e of exchanges){if(t<e.t)break;if(e.lateral&&t<e.end){const f=(t-e.t)/Math.max(1,e.end-e.t);ball={x:e.from.x+(e.to.x-e.from.x)*f,y:e.from.y+(e.to.y-e.from.y)*f};break;}carrier=e.target;ball=at(carrier,t);}
-                    if(recipient&&elapsed>=3000&&carrier!==recipient&&!recipient.handoffs.length){const a=at(carrier,t),b=at(recipient,t),f=Math.min(1,(elapsed-3000)/700);ball={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
+                    if(recipient&&elapsed>=passRelease&&carrier!==recipient&&!recipient.handoffs.length&&!exchanges.some(e=>e.lateral&&t>=e.t&&t<e.end)){const release=Math.max(motion+passRelease,...exchanges.filter(e=>e.t<=t).map(e=>e.end||e.t));const arrival=Math.max(motion+passArrival,release+250);const a=at(carrier,release),b=at(recipient,arrival),f=Math.max(0,Math.min(1,(t-release)/(arrival-release)));ball=f===1?at(recipient,t):{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
                     c.save();c.translate(ball.x*w+9,ball.y*h-8);c.rotate(-.5);c.fillStyle='#92400e';c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.ellipse(0,0,8,5,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}
                 }
                 animationExport={duration,w,h,drawAt,title:$('playTitleInput')?.value||document.querySelector('#playTitle')?.value||'FFP Play',category:$('playCategorySelect').value,recipient:recipient?.p.label||''};
@@ -557,7 +557,7 @@
             $('closeAnimationExport').onclick=()=>{if(!exportingAnimation)closeModal('animationExportModal');};
             $('shareAnimationFile').onclick=()=>{if(animationFile)shareMedia(animationFile);};
             $('downloadAnimationFile').onclick=()=>{if(!animationFile)return;const url=URL.createObjectURL(animationFile),a=document.createElement('a');a.href=url;a.download=animationFile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);};
-            function exportFrame(spec,width){const out=document.createElement('canvas');out.width=width;const scale=width/spec.w, fieldH=Math.max(2,Math.round(spec.h*scale/2)*2),head=36,foot=26;out.height=fieldH+head+foot;const c=out.getContext('2d',{willReadFrequently:true});return {out,c,draw(t){c.save();c.fillStyle='white';c.fillRect(0,0,out.width,out.height);c.translate(0,head);c.scale(scale,fieldH/spec.h);spec.drawAt(c,t);c.restore();c.fillStyle='#1a1a1a';c.fillRect(0,0,width,head);c.fillStyle='white';c.font='16px "Permanent Marker", sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(spec.title,10,head/2,width*.62);c.textAlign='right';c.font='12px sans-serif';c.fillText([spec.category,spec.recipient].filter(Boolean).join(' • '),width-8,head/2,width*.32);drawExportFooter(c,0,head+fieldH,width,foot);}};}
+            function exportFrame(spec,width){const out=document.createElement('canvas');out.width=width;const scale=width/spec.w, fieldH=Math.max(2,Math.round(spec.h*scale/2)*2),head=36,foot=34;out.height=fieldH+head+foot;const c=out.getContext('2d',{willReadFrequently:true});return {out,c,draw(t){c.save();c.fillStyle='white';c.fillRect(0,0,out.width,out.height);c.translate(0,head);c.scale(scale,fieldH/spec.h);spec.drawAt(c,t);c.restore();c.fillStyle='#1a1a1a';c.fillRect(0,0,width,head);c.fillStyle='white';c.font='16px "Permanent Marker", sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(spec.title,10,head/2,width*.62);c.textAlign='right';c.font='12px sans-serif';c.fillText([spec.category,spec.recipient].filter(Boolean).join(' • '),width-8,head/2,width*.32);drawExportFooter(c,0,head+fieldH,width,foot);}};}
             // Self-contained GIF89a encoder, fixed 3-3-2 RGB palette; periodic clear codes keep LZW at 9 bits.
             async function makeAnimationGif(spec){const f=exportFrame(spec,480),w=f.out.width,h=f.out.height,parts=[];const bytes=(...a)=>parts.push(Uint8Array.from(a));const word=n=>bytes(n&255,n>>8&255);const ascii=s=>bytes(...Array.from(s,c=>c.charCodeAt(0)));ascii('GIF89a');word(w);word(h);bytes(247,0,0);const palette=[];for(let i=0;i<256;i++)palette.push(Math.round((i>>5)*255/7),Math.round(((i>>2)&7)*255/7),Math.round((i&3)*255/3));bytes(...palette);bytes(33,255,11);ascii('NETSCAPE2.0');bytes(3,1,0,0,0);const count=Math.ceil(spec.duration/100)+1;for(let k=0;k<count;k++){f.draw(Math.min(spec.duration,k*100));const data=f.c.getImageData(0,0,w,h).data;bytes(33,249,4,4,k===count-1?60:10,0,0,0,44);word(0);word(0);word(w);word(h);bytes(0,8);const packed=new Uint8Array(Math.ceil((w*h+Math.ceil(w*h/200)+2)*9/8)+4);let pos=0,acc=0,bits=0;function emit(n){acc|=n<<bits;bits+=9;while(bits>=8){packed[pos++]=acc&255;acc>>>=8;bits-=8;}}for(let i=0;i<w*h;i++){if(i%200===0)emit(256);const j=i*4;emit((data[j]&224)|((data[j+1]&224)>>3)|(data[j+2]>>6));}emit(257);if(bits)packed[pos++]=acc&255;for(let j=0;j<pos;j+=255){const block=packed.subarray(j,Math.min(pos,j+255));bytes(block.length);parts.push(block);}bytes(0);$('exportAnimationStatus').textContent=`Creating GIF… ${Math.round((k+1)/count*100)}%`;await new Promise(r=>setTimeout(r,0));}bytes(59);return new Blob(parts,{type:'image/gif'});}
             async function makeAnimationVideo(spec){const f=exportFrame(spec,960);if(!f.out.captureStream||!window.MediaRecorder)throw Error('Video recording is unavailable in this browser. Try GIF.');const mime=['video/mp4','video/mp4;codecs=avc1.42001E'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error('MP4 recording is unavailable in this browser. Try GIF.');f.draw(0);const stream=f.out.captureStream(30);let rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});const chunks=[];const result=new Promise((resolve,reject)=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onerror=()=>reject(Error('Video recording failed'));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||mime}));});rec.start();const start=performance.now();await new Promise(resolve=>{function tick(now){if(rec.state==='inactive'){resolve();return;}const t=Math.max(0,now-start);f.draw(Math.min(spec.duration,t));$('exportAnimationStatus').textContent=`Recording… ${Math.min(100,Math.round(t/spec.duration*100))}%`;if(t<spec.duration+500)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});if(rec.state!=='inactive')rec.stop();return await result;}finally{stream.getTracks().forEach(t=>t.stop());}}
@@ -579,15 +579,15 @@
             }
             function drawExportFooter(c, x, y, w, h) {
                 c.save(); c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h);
-                c.fillStyle = '#52525b'; c.textAlign = 'center'; c.textBaseline = 'middle';
-                c.font = `${Math.round(h * 0.55)}px "Permanent Marker", cursive`;
-                c.fillText('Created with FFP  •  ffp.basicapps.app', x + w / 2, y + h / 2, w - 20);
+                c.fillStyle = '#41414a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.font = `${Math.round(h * 0.84)}px "Permanent Marker", cursive`;
+                c.fillText('Created with FFP - ffp.basicapps.app', x + w / 2, y + h / 2, w - 20);
                 c.restore();
             }
             async function renderSinglePlayExport(pl) {
                 if (document.fonts) await document.fonts.ready;
                 // Render at wristband scale, then enlarge for a crisp 3:2 export.
-                const w = 900, h = 600, headerH = 44, footerH = 30;
+                const w = 900, h = 600, headerH = 44, footerH = 36;
                 const out = document.createElement('canvas'); out.width = 1800; out.height = 1200;
                 const c = out.getContext('2d'); c.scale(2, 2);
                 const field = renderPlayToCanvas(pl, w, h - headerH - footerH, false, true);
