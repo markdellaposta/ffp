@@ -61,6 +61,10 @@
         #fieldCanvas { touch-action: none !important; position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .cursor-move-tool { cursor: grab; } .cursor-draw-tool { cursor: crosshair; } .cursor-erase-tool { cursor: not-allowed; }
     </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body class="p-2 sm:p-4 flex flex-col items-center justify-start min-h-screen">
     <div class="clipboard-frame w-full max-w-[1360px] mt-7 mb-3 px-3 sm:px-5 pt-9 pb-5 flex flex-col min-h-[calc(100vh-3.5rem)]">
@@ -1020,5 +1024,6 @@
             catch (err) { console.error(err); showView('landing'); }
         });
     </script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script>
 </body>
 </html>
