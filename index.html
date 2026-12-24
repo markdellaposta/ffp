@@ -61,7 +61,7 @@
         #fieldCanvas { touch-action: none !important; position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .cursor-move-tool { cursor: grab; } .cursor-draw-tool { cursor: crosshair; } .cursor-erase-tool { cursor: not-allowed; }
     </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body class="p-2 sm:p-4 flex flex-col items-center justify-start min-h-screen">
     <div class="clipboard-frame w-full max-w-[1360px] mt-7 mb-3 px-3 sm:px-5 pt-9 pb-5 flex flex-col min-h-[calc(100vh-3.5rem)]">
         <div class="clipboard-clip" aria-hidden="true"><div class="clipboard-clip-bar"></div></div>
@@ -78,6 +78,7 @@
                 </svg>
                 <p class="font-marker text-xl sm:text-2xl md:text-3xl text-zinc-800 mt-2 tracking-wide">Flag Football Plays</p>
             </div>
+            <div id="accountPanel" class="w-full max-w-sm mb-5 font-hand text-lg"><div id="accountStatus" role="status"></div><button id="accountButton" class="marker-btn font-marker px-3 py-1">Sign in</button><button id="syncButton" class="marker-btn font-marker px-3 py-1 hidden">Sync now</button></div>
             <div class="w-full max-w-xs sm:max-w-sm flex flex-col gap-4">
                 <button id="menuNewPlayBtn" type="button" class="marker-btn-dark w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">+ New Play</button>
                 <button id="menuSavedPlaysBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">My Plays</button>
@@ -373,14 +374,14 @@
             const openModal = (id) => { const m = $(id); if (!m) return; m.classList.remove('hidden'); m.classList.add('flex'); };
             const closeModal = (id) => { const m = $(id); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); };
 
-            function readStorage(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } }
-            function writeStorage(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { showToast('Storage blocked — changes stay in this session'); return false; } }
+            function readStorage(key) { try { return JSON.parse(localStorage.getItem(scopedKey(key)) || '[]'); } catch { return []; } }
+            function writeStorage(key, value) { try { localStorage.setItem(scopedKey(key), JSON.stringify(value)); if(key===SAVED_PLAYS_KEY||key===PLAYBOOKS_KEY) queueSync(); return true; } catch { showToast('Storage blocked — changes stay in this session'); return false; } }
             function updateEditingBadge() { if (editingPlayBadge) editingPlayBadge.textContent = editingSavedPlayId ? 'Saved Play' : 'Unsaved Play'; }
 
             function loadStorage() {
                 const rawPlays = readStorage(SAVED_PLAYS_KEY); savedPlays = Array.isArray(rawPlays) ? rawPlays : [];
                 const rawPbs = readStorage(PLAYBOOKS_KEY); playbooks = Array.isArray(rawPbs) ? rawPbs : [];
-                if (!playbooks.length) { playbooks = [{ id: 'pb-1', name: 'Sunday Offense', format: '5v5', description: 'Core calls', playIds: [] }]; writeStorage(PLAYBOOKS_KEY, playbooks); }
+                if (!playbooks.length && !account && localStorage.getItem(PLAYBOOKS_KEY)===null) { playbooks = [{ id: 'pb-1', name: 'Sunday Offense', format: '5v5', description: 'Core calls', playIds: [] }]; writeStorage(PLAYBOOKS_KEY, playbooks); }
             }
 
             const views = { landing: viewLanding, savedPlays: viewSavedPlays, playbooks: viewPlaybooks, designer: viewDesigner };
@@ -1063,7 +1064,7 @@
             const DRAFT_KEY='ffp_draft_v1';
             let baseline='';
             function snapshot(){return {id:editingSavedPlayId,title:playNameInput.value,category:playCategorySelect.value,notes:coachingNotes.value,format:state.format,fieldLength:state.fieldLength,showDefense:state.showDefense,showEndZone:state.showEndZone,players:state.players,routes:state.routes,labels:state.labels};}
-            function clearDraft(){baseline=JSON.stringify(snapshot());try{localStorage.removeItem(DRAFT_KEY)}catch{} updateResume();}
+            function clearDraft(){baseline=JSON.stringify(snapshot());try{localStorage.removeItem(scopedKey(DRAFT_KEY))}catch{} updateResume();}
             function updateResume(){ $('resumeDraft').classList.toggle('hidden',!readStorage(DRAFT_KEY)?.players); }
             function saveDraft(){if(viewDesigner.classList.contains('hidden'))return;const d=snapshot();if(JSON.stringify(d)!==baseline)writeStorage(DRAFT_KEY,d);}
             function newPlay(){editingSavedPlayId=null;playNameInput.value='New Play';coachingNotes.value='';playCategorySelect.value='Pass';state.history=[];loadFormation(true);baseline=JSON.stringify(snapshot());showView('designer');}
@@ -1104,7 +1105,7 @@
                 ['Draw your routes','Choose the straight arrow or freehand route tool, then drag from a player along the field. Choose a route color and style. Use the eraser to remove mistakes.'],
                 ['Save your play','Tap Save Play, enter a name, select a category and add coaching notes. Find your work in My Plays.'],
                 ['Build and share','Open My Playbooks to group saved plays. Export or share a PDF, or create QB wristbands. Share individual plays as PNG images.'],
-                ['Protect your work','Plays are stored on this device. Use Backup to save a JSON file and Restore to merge it into your collection.']
+                ['Protect your work','Guest plays are stored on this device. Signed-in plays sync to the cloud. Use Backup to save a JSON file and Restore to merge it into your collection.']
             ];
             let tutorialIndex=0;
             function showTutorialStep(){const [heading,body]=tutorialSteps[tutorialIndex];$('tutorialHeading').textContent=heading;$('tutorialText').textContent=body;$('tutorialCount').textContent=`${tutorialIndex+1} / ${tutorialSteps.length}`;$('tutorialPrev').disabled=tutorialIndex===0;$('tutorialNext').textContent=tutorialIndex===tutorialSteps.length-1?'Done':'Next';}
@@ -1112,10 +1113,27 @@
             function finishTutorial(){closeModal('tutorialModal');try{localStorage.setItem('ffp-tutorial-seen-v1','1')}catch(e){}$('tutorialBtn').focus();}
             $('tutorialBtn').onclick=startTutorial;$('tutorialSkip').onclick=finishTutorial;$('tutorialPrev').onclick=()=>{if(tutorialIndex>0){tutorialIndex--;showTutorialStep()}};$('tutorialNext').onclick=()=>{if(tutorialIndex===tutorialSteps.length-1)finishTutorial();else{tutorialIndex++;showTutorialStep()}};
             document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tutorialModal').classList.contains('hidden'))finishTutorial()});
+            let account=null, revision=null, syncTimer=null, syncing=false, dirty=false, ready=false, conflict=false, recovery=false;
+            const client=window.supabase?.createClient('https://rwaupnwrruptajjpfazg.supabase.co','sb_publishable_mvI3JvzYwcQ1uqQ5-W8mPA_1d3hsS8x');
+            function scopedKey(key){return account?'ffp-user-'+account.id+':'+key:key;}
+            const gate=$('authGate'), msg=$('authMessage');
+            function status(t){$('accountStatus').textContent=t;}
+            function queueSync(){if(!account||!ready)return;dirty=true;localStorage.setItem(scopedKey('pending'),'1');clearTimeout(syncTimer);syncTimer=setTimeout(syncCloud,700);}
+            async function syncCloud(){if(!account||!ready||syncing||conflict||!dirty)return;syncing=true;dirty=false;const id=account.id;const data={plays:readStorage(SAVED_PLAYS_KEY),playbooks:readStorage(PLAYBOOKS_KEY),updated_at:new Date().toISOString()};status('Saving to cloud…');try{let q=revision?client.from('ffp_user_data').update(data).eq('user_id',id).eq('updated_at',revision):client.from('ffp_user_data').insert({...data,user_id:id});const {data:rows,error}=await q.select('updated_at');if(error)throw error;if(!rows?.length){conflict=true;throw Error('Cloud changed on another device. Back up your local work before signing out and signing in again.');}revision=rows[0].updated_at;if(!dirty)localStorage.removeItem(scopedKey('pending'));status('Saved to cloud • '+account.email);}catch(e){dirty=true;status('Not synced: '+e.message);}finally{syncing=false;if(dirty&&!conflict&&syncTimer===null){} }}
+            async function enter(session){ready=false;account=session.user;revision=null;conflict=false;dirty=false;const {data:row,error}=await client.from('ffp_user_data').select('*').eq('user_id',account.id).maybeSingle();if(error){msg.textContent='Could not load cloud data: '+error.message;return;}const pending=localStorage.getItem(scopedKey('pending'));if(pending){msg.textContent='Unsynced local changes found. Export a backup before replacing them.';if(!confirm('Unsynced changes exist on this device. Keep them and replace cloud data? Cancel to return to sign-in.'))return;}
+            const guestPlays=JSON.parse(localStorage.getItem(SAVED_PLAYS_KEY)||'[]'),guestBooks=JSON.parse(localStorage.getItem(PLAYBOOKS_KEY)||'[]');let p=pending?readStorage(SAVED_PLAYS_KEY):(row?.plays||[]),b=pending?readStorage(PLAYBOOKS_KEY):(row?.playbooks||[]);revision=row?.updated_at||null;let changed=!!pending;if(guestPlays.length&&confirm('Import plays saved as a guest on this device into your account?')){const merge=(a,b)=>[...new Map([...b,...a].map(x=>[x.id,x])).values()];p=merge(p,guestPlays);b=merge(b,guestBooks);changed=true;}localStorage.setItem(scopedKey(SAVED_PLAYS_KEY),JSON.stringify(p));localStorage.setItem(scopedKey(PLAYBOOKS_KEY),JSON.stringify(b));loadStorage();editingSavedPlayId=null;loadFormation(true);showView('landing');gate.style.display='none';$('accountButton').textContent='Sign out';$('syncButton').classList.remove('hidden');ready=true;status('Signed in • '+account.email);if(changed||!row)queueSync();}
+            function guest(){account=null;ready=false;dirty=false;conflict=false;loadStorage();editingSavedPlayId=null;loadFormation(true);showView('landing');gate.style.display='none';$('accountButton').textContent='Sign in';$('syncButton').classList.add('hidden');status('Guest • Saved locally');localStorage.setItem('ffp-guest-choice','1');}
+            $('authGuest').onclick=async()=>{if(client)await client.auth.signOut();guest();};$('accountButton').onclick=async()=>{if(account){if(dirty||syncing){await syncCloud();if(dirty||syncing){showToast('Unsynced changes. Sync or back up first.');return;}}await client.auth.signOut();guest();}else{msg.textContent='';gate.style.display='block';}};
+            $('syncButton').onclick=()=>{if(conflict){showToast('Cloud conflict. Back up your work first.');return;}queueSync();};
+            async function authAction(kind){if(!client){msg.textContent='Cloud service unavailable. Continue as guest.';return;}const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!$('authEmail').reportValidity()||(kind!=='reset'&&!$('authPassword').reportValidity()))return;msg.textContent='Please wait…';try{let result;if(kind==='reset'){result=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});}else if(kind==='register'){result=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});}else{result=await client.auth.signInWithPassword({email,password});}if(result.error)throw result.error;if(result.data?.session)await enter(result.data.session);else msg.textContent=kind==='reset'?'Check your email for a reset link.':'Check your email to confirm your account.';}catch(e){msg.textContent=e.message;}}
+            $('authGoogle').onclick=async()=>{if(!client){msg.textContent='Cloud service unavailable. Continue as guest.';return;}const button=$('authGoogle');button.disabled=true;msg.textContent='Connecting to Google…';try{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(e){msg.textContent=e.message;button.disabled=false;}};
+            $('authForm').onsubmit=e=>{e.preventDefault();authAction('login');};$('authRegister').onclick=()=>authAction('register');$('authReset').onclick=()=>authAction('reset');
+            if(client){client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;setTimeout(async()=>{const password=prompt('Enter a new password (8+ characters)');if(password&&password.length>=8){const {error}=await client.auth.updateUser({password});msg.textContent=error?error.message:'Password updated.';if(!error)await enter(session);}},0);}});client.auth.getSession().then(({data})=>{if(recovery)return;if(data.session)enter(data.session).catch(e=>msg.textContent=e.message);else if(localStorage.getItem('ffp-guest-choice'))guest();else gate.style.display='block';});}else{gate.style.display='block';msg.textContent='Cloud service unavailable. Continue as guest.';}
+            window.addEventListener('online',()=>{if(dirty)syncCloud();});
             try { loadStorage(); loadFormation(true); showView('landing'); }
             catch (err) { console.error(err); showView('landing'); }
         });
     </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8d2aec6c0c3472b861ffa52ecb193c9"}'></script><!-- End Cloudflare Web Analytics -->
-</body>
+<div id="authGate" style="display:none;position:fixed;inset:0;z-index:9999;background:#fcfcfa;overflow:auto" class="p-5"><div class="max-w-sm mx-auto py-8 text-center font-hand text-xl"><h1 class="font-marker text-6xl">FFP</h1><p class="font-marker text-2xl mb-5">Your plays. Anywhere.</p><button id="authGoogle" type="button" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:44px;margin-bottom:12px;border:1px solid #747775;border-radius:4px;background:#fff;color:#1f1f1f;font:500 14px Roboto,Arial,sans-serif;letter-spacing:.25px;cursor:pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7V15.2H5.8a20 20 0 0 0 0 17.6z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.8 15.2l6.8 5.3C14.2 15.7 18.7 12.1 24 12.1z"/></svg>Continue with Google</button><p class="text-base mb-3">or continue with email</p><form id="authForm" class="flex flex-col gap-3"><input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required class="marker-input p-3"><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Password (8+ characters)" required class="marker-input p-3"><button class="marker-btn-dark font-marker p-3" type="submit">Sign in with Email</button><button id="authRegister" type="button" class="marker-btn font-marker p-3">Create account</button><button id="authReset" type="button" class="underline">Forgot password?</button></form><p id="authMessage" role="status" class="my-4"></p><button id="authGuest" class="marker-btn font-marker p-3 w-full">Continue as Guest</button><p class="text-base mt-2">Your plays and playbooks will only be saved locally on this device.</p></div></div></body>
 </html>
