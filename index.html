@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FFP (Flag Football Plays)</title>
+    <title>FFP Flag Football Plays</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,15 +69,21 @@
         <section id="viewLanding" class="flex-1 flex flex-col items-center justify-center py-8 sm:py-12 px-2 text-center">
             <div class="mb-9 sm:mb-11 select-none">
                 <h1 class="font-marker text-7xl sm:text-8xl md:text-9xl tracking-wider text-zinc-900 leading-none">FFP</h1>
-                <p class="text-xs text-zinc-500">Mobile fix v3</p>
-                <p class="font-marker text-xl sm:text-2xl md:text-3xl text-zinc-800 mt-2 tracking-wide">(Flag Football Plays)</p>
+                <svg class="mx-auto mt-2 w-56 sm:w-72 h-auto" viewBox="0 0 280 84" role="img" aria-label="Red curved dotted route from QB to WR">
+                    <path d="M35 59 C82 59 68 12 125 22 S188 73 231 30" fill="none" stroke="#ef4444" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 8"/>
+                    <path d="M231 30 L227.9 41.6 L219.4 33.1 Z" fill="#ef4444"/>
+                    <circle cx="35" cy="59" r="17" fill="#111827" stroke="#111827" stroke-width="2.6"/>
+                    <circle cx="245" cy="18" r="17" fill="#2563eb" stroke="#111827" stroke-width="2.6"/>
+                    <g class="font-marker" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" dominant-baseline="central"><text x="35" y="60">QB</text><text x="245" y="19">WR</text></g>
+                </svg>
+                <p class="font-marker text-xl sm:text-2xl md:text-3xl text-zinc-800 mt-2 tracking-wide">Flag Football Plays</p>
             </div>
             <div class="w-full max-w-xs sm:max-w-sm flex flex-col gap-4">
-                <button id="menuNewPlayBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">New Play</button>
-                <button id="menuSavedPlaysBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">Saved Plays</button>
-                <button id="menuCreatePlaybookBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">Create Playbook</button>
-                <button id="menuPlaybooksBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">Playbooks</button>
-                <button id="menuArmbandBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">Armband</button>
+                <button id="menuNewPlayBtn" type="button" class="marker-btn-dark w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">+ New Play</button>
+                <button id="menuSavedPlaysBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">My Plays</button>
+                <button id="menuPlaybooksBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">My Playbooks</button>
+                <button id="menuArmbandBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">QB Wristbands</button>
+<button id="resumeDraft" class="marker-btn font-marker py-2 hidden">Resume Draft</button><div class="flex flex-wrap justify-center gap-2"><button id="backupBtn" class="marker-btn font-marker px-3 py-1">Backup</button><button id="restoreBtn" class="marker-btn font-marker px-3 py-1">Restore</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div><button id="tutorialBtn" type="button" class="marker-btn font-marker py-2">How to Use FFP</button><p class="font-hand text-zinc-500">Draw. Save. Share. Win.</p>
             </div>
         </section>
 
@@ -89,7 +95,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-3 mb-4">
                 <input id="savedPlaysSearch" type="text" placeholder="Search saved plays..." class="marker-input flex-1 min-w-[220px] px-3.5 py-2 text-lg font-hand">
-                <span id="savedPlaysCountBadge" class="font-marker text-sm text-zinc-700 px-2">0 plays</span>
+                <select id="categoryFilter" class="marker-input font-hand px-2 py-2"><option value="">All categories</option><option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option></select><span id="savedPlaysCountBadge" class="font-marker text-sm text-zinc-700 px-2">0 plays</span>
             </div>
             <div id="savedPlaysGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto pb-4 pr-1"></div>
         </section>
@@ -122,7 +128,7 @@
                     <button type="button" id="toggleEndZoneBtn" class="marker-btn px-2 py-1 text-xs font-hand font-bold">EZ: <span id="endZoneStatus" class="text-green-700">ON</span></button>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" id="savePlayBtn" class="marker-btn-dark px-3.5 py-1 font-marker text-xs sm:text-sm">Save Play</button>
+                    <button type="button" id="savePlayBtn" class="marker-btn-dark px-3.5 py-1 font-marker text-xs sm:text-sm">Save Play</button><button id="mirrorPlay" class="marker-btn px-2 py-1 font-marker text-xs">Mirror</button>
                     <button type="button" id="exportPngBtn" class="marker-btn px-3 py-1 font-marker text-xs sm:text-sm">Export PNG</button>
                 </div>
             </div>
@@ -267,7 +273,7 @@
                 <div class="flex items-center gap-2">
                     <button type="button" id="pbDetailEditPlaysBtn" class="marker-btn px-3 py-1 text-xs font-marker">Edit Plays</button>
                     <button type="button" id="pbDetailDeleteBtn" class="marker-btn px-3 py-1 text-xs font-marker text-red-700">Delete</button>
-                    <button type="button" id="pbDetailExportPdfBtn" class="marker-btn-dark px-3 py-1 text-xs font-marker">Export 12-Play PDF</button>
+                    <button type="button" id="pbDetailExportPdfBtn" class="marker-btn-dark px-3 py-1 text-xs font-marker">Export 12-Play PDF</button><button id="shareOpenBook" class="marker-btn px-3 py-1 text-xs font-marker">Share PDF</button><button id="pbWristband" class="marker-btn px-3 py-1 text-xs font-marker">QB Wristband</button>
                     <button type="button" id="pbDetailCloseBtn" class="marker-btn px-2.5 py-1 text-xs font-marker">✕</button>
                 </div>
             </div>
@@ -328,6 +334,8 @@
         </div>
     </div>
 
+<div id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialHeading" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-4 max-h-[90vh] overflow-auto"><div class="flex justify-between items-center"><span id="tutorialCount" class="font-marker text-sm"></span><button id="tutorialSkip" class="marker-btn font-marker px-2 py-1">Close</button></div><h2 id="tutorialHeading" class="font-marker text-2xl"></h2><p id="tutorialText" class="font-hand text-xl"></p><div class="flex gap-2"><button id="tutorialPrev" class="marker-btn font-marker p-2 flex-1">Back</button><button id="tutorialNext" class="marker-btn-dark font-marker p-2 flex-1">Next</button></div></div></div>
+<div id="afterSave" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-3"><h2 class="font-marker text-2xl">Play saved!</h2><button id="afterNew" class="marker-btn-dark font-marker p-2">Create another</button><button id="afterBook" class="marker-btn font-marker p-2">Add to playbook</button><button id="afterExport" class="marker-btn font-marker p-2">Export PNG</button><button id="afterEdit" class="marker-btn font-marker p-2">Keep editing</button></div></div>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const $ = (id) => document.getElementById(id);
@@ -377,6 +385,7 @@
 
             const views = { landing: viewLanding, savedPlays: viewSavedPlays, playbooks: viewPlaybooks, designer: viewDesigner };
             function showView(name) {
+                if(name==='landing') { saveDraft(); updateResume(); }
                 snapIndicator = null;
                 Object.values(views).forEach(v => { if (!v) return; v.classList.add('hidden'); v.classList.remove('flex'); v.style.display = 'none'; });
                 const t = views[name] || views.landing;
@@ -508,6 +517,34 @@
                 state.players = prev.p; state.routes = prev.r; state.labels = prev.l; state.format = prev.f; state.fieldLength = prev.fl; state.showEndZone = prev.ez; state.showDefense = prev.def;
                 return off;
             }
+            function drawExportFooter(c, x, y, w, h) {
+                c.save(); c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h);
+                c.fillStyle = '#52525b'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.font = `${Math.round(h * 0.55)}px "Permanent Marker", cursive`;
+                c.fillText('Created with FFP  •  ffp.basicapps.app', x + w / 2, y + h / 2, w - 20);
+                c.restore();
+            }
+            async function renderSinglePlayExport(pl) {
+                if (document.fonts) await document.fonts.ready;
+                // Render at wristband scale, then enlarge for a crisp 3:2 export.
+                const w = 900, h = 600, headerH = 44, footerH = 30;
+                const out = document.createElement('canvas'); out.width = 1800; out.height = 1200;
+                const c = out.getContext('2d'); c.scale(2, 2);
+                const field = renderPlayToCanvas(pl, w, h - headerH - footerH, false, true);
+                c.drawImage(field, 0, headerH);
+                c.fillStyle = '#1a1a1a'; c.fillRect(0, 0, w, headerH);
+                c.textBaseline = 'middle'; c.textAlign = 'right';
+                const cat = String(pl.category || '').toUpperCase();
+                c.font = 'bold 17px "Permanent Marker", cursive';
+                const catW = cat ? c.measureText(cat).width + 24 : 0;
+                c.fillStyle = '#d4d4d8'; c.fillText(cat, w - 22, headerH / 2);
+                c.textAlign = 'left'; c.fillStyle = '#ffffff'; c.font = 'bold 24px "Permanent Marker", cursive';
+                c.fillText(pl.title || 'Untitled', 22, headerH / 2, w - 44 - catW);
+                c.strokeStyle = '#1a1a1a'; c.lineWidth = 3;
+                c.strokeRect(1.5, 1.5, w - 3, h - footerH - 3);
+                drawExportFooter(c, 0, h - footerH, w, footerH);
+                return out;
+            }
             function getArmbandPixelSize() {
                 const rawW = parseFloat(armbandWidthInput.value) || 6, rawH = parseFloat(armbandHeightInput.value) || 4, unit = armbandUnitSelect.value, dpi = 300;
                 let pxW = rawW, pxH = rawH;
@@ -564,7 +601,8 @@
                 const pageH = Math.round(11 * dpi);
                 const margin = Math.round(0.25 * dpi);
                 const gridW = pageW - margin * 2;
-                const gridH = pageH - margin * 2;
+                const footerH = 66;
+                const gridH = pageH - margin * 2 - footerH;
                 const cols = 2;
                 const rows = 6;
 
@@ -714,10 +752,12 @@
                 }
                 c.strokeRect(margin + 2.5, margin + 2.5, gridW - 5, gridH - 5);
 
+                drawExportFooter(c, margin, margin + gridH + 5, gridW, footerH - 5);
                 return pageCanvas;
             }
 
-            function exportPlaybookPdf(pb) {
+            async function exportPlaybookPdf(pb, share = false) {
+                if (document.fonts) await document.fonts.ready;
                 const jsPDF = window.jspdf?.jsPDF;
                 if (!pb) return;
                 if (!jsPDF) return showToast('jsPDF unavailable');
@@ -735,6 +775,7 @@
                     doc.addImage(pageCanvas.toDataURL('image/png'), 'PNG', 0, 0, 8.5, 11);
                 }
 
+                if (share) return shareMedia(new File([doc.output('blob')], `${pb.name}-2x6-playbook.pdf`, {type:'application/pdf'}));
                 doc.save(`${pb.name}-2x6-playbook.pdf`);
                 showToast('8.5×11 playbook PDF exported');
             }
@@ -755,9 +796,9 @@
             }
 
             function renderSavedPlays() {
-                const q = (savedPlaysSearch.value || '').toLowerCase(), list = savedPlays.filter(p => p.title.toLowerCase().includes(q));
+                const q = (savedPlaysSearch.value || '').toLowerCase(), list = savedPlays.filter(p => p.title.toLowerCase().includes(q) && (!$ ('categoryFilter').value || p.category === $('categoryFilter').value));
                 savedPlaysCountBadge.textContent = `${list.length} plays`;
-                savedPlaysGrid.innerHTML = list.length ? list.map(pl => `<div class="marker-card p-3 flex flex-col gap-2"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-36 object-contain border-2 border-zinc-900 rounded bg-white"><div class="font-marker text-lg">${esc(pl.title)}</div><div class="flex gap-1.5"><button type="button" data-load="${pl.id}" class="marker-btn-dark px-2.5 py-1 text-xs font-marker">Edit</button><button type="button" data-png="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">3×2 PNG</button><button type="button" data-del="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('') : `<div class="col-span-full marker-card p-8 text-center font-hand text-xl text-zinc-600">No saved plays yet. Create one in <b>New Play</b>.</div>`;
+                savedPlaysGrid.innerHTML = list.length ? list.map(pl => `<div class="marker-card p-3 flex flex-col gap-2"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-36 object-contain border-2 border-zinc-900 rounded bg-white"><div class="font-marker text-lg">${esc(pl.title)}</div><div class="flex flex-wrap gap-1.5"><button type="button" data-load="${pl.id}" class="marker-btn-dark px-2.5 py-1 text-xs font-marker">Edit</button><button type="button" data-copy="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button><button type="button" data-png="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">3×2 PNG</button><button type="button" data-share-play="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PNG</button><button type="button" data-del="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('') : `<div class="col-span-full marker-card p-8 text-center font-hand text-xl text-zinc-600">No saved plays yet. Create one in <b>New Play</b>.</div>`;
                 savedPlaysGrid.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => {
                     const pl = savedPlays.find(x => x.id === b.dataset.load); if (!pl) return;
                     editingSavedPlayId = pl.id; playNameInput.value = pl.title; playCategorySelect.value = pl.category || 'Pass'; coachingNotes.value = pl.notes || ''; fieldLengthSelect.value = String(pl.fieldLength || 30);
@@ -766,14 +807,15 @@
                     state = { ...state, format: loaded.format || '5v5', fieldLength: loaded.fieldLength || 30, showDefense: !!loaded.showDefense, showEndZone: loaded.showEndZone !== false, players: loaded.players || [], routes: loaded.routes || [], labels: loaded.labels || [], history: [] };
                     btn5v5.className = state.format === '5v5' ? 'px-2.5 py-1 font-marker text-xs sm:text-sm bg-zinc-900 text-white' : 'px-2.5 py-1 font-marker text-xs sm:text-sm text-zinc-900';
                     btn7v7.className = state.format === '7v7' ? 'px-2.5 py-1 font-marker text-xs sm:text-sm bg-zinc-900 text-white' : 'px-2.5 py-1 font-marker text-xs sm:text-sm text-zinc-900';
-                    showView('designer');
+                    baseline=JSON.stringify(snapshot()); showView('designer');
                 }));
-                savedPlaysGrid.querySelectorAll('[data-png]').forEach(b => b.addEventListener('click', () => { const pl = savedPlays.find(x => x.id === b.dataset.png); if (!pl) return; const a = document.createElement('a'); a.download = `${pl.title}-3x2.png`; a.href = renderPlayToCanvas(pl, 1800, 1200, true).toDataURL(); a.click(); }));
+                savedPlaysGrid.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const pl = savedPlays.find(p=>p.id===b.dataset.copy); if (!pl) return; const copy = {...JSON.parse(JSON.stringify(pl)), id:uid(), title:(pl.title+' Copy').slice(0,50), updatedAt:Date.now()}; const next=[copy,...savedPlays]; if(writeStorage(SAVED_PLAYS_KEY,next)){savedPlays=next;renderSavedPlays();showToast('Play duplicated');} });
+                savedPlaysGrid.querySelectorAll('[data-png]').forEach(b => b.addEventListener('click', async () => { const pl = savedPlays.find(x => x.id === b.dataset.png); if (!pl) return; const a = document.createElement('a'); a.download = `${pl.title}-3x2.png`; a.href = (await renderSinglePlayExport(pl)).toDataURL(); a.click(); }));
                 savedPlaysGrid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { savedPlays = savedPlays.filter(x => x.id !== b.dataset.del); if (editingSavedPlayId === b.dataset.del) editingSavedPlayId = null; writeStorage(SAVED_PLAYS_KEY, savedPlays); renderSavedPlays(); showToast('Play deleted'); }));
             }
 
             function renderPlaybooks() {
-                playbooksGrid.innerHTML = playbooks.map(pb => `<div class="marker-card p-4 flex flex-col gap-2"><div class="font-marker text-xl">${esc(pb.name)}</div><div class="text-sm font-hand text-zinc-600">${pb.format} • ${(pb.playIds || []).length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">12-Play PDF</button><button type="button" data-del-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('');
+                playbooksGrid.innerHTML = playbooks.map(pb => `<div class="marker-card p-4 flex flex-col gap-2"><div class="font-marker text-xl">${esc(pb.name)}</div><div class="text-sm font-hand text-zinc-600">${pb.format} • ${(pb.playIds || []).length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">12-Play PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button><button type="button" data-del-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('');
                 playbooksGrid.querySelectorAll('[data-open-pb]').forEach(b => b.addEventListener('click', () => { viewingPlaybookId = b.dataset.openPb; const pb = playbooks.find(x => x.id === viewingPlaybookId); if (!pb) return; pbDetailTitle.textContent = pb.name; pbDetailMeta.textContent = `${pb.format} • ${pb.playIds.length} plays`; pbDetailPlaysList.innerHTML = pb.playIds.map(id => savedPlays.find(p => p.id === id)).filter(Boolean).map(pl => `<div class="border-2 border-zinc-900 rounded p-2 bg-white"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${esc(pl.title)}</div></div>`).join(''); openModal('playbookDetailModal'); }));
                 playbooksGrid.querySelectorAll('[data-pdf-pb]').forEach(b => b.addEventListener('click', () => {
                     const pb = playbooks.find(x => x.id === b.dataset.pdfPb);
@@ -783,9 +825,10 @@
             }
 
             let armbandSelectedIds = new Set();
+            let wristbook = null;
             function openArmbandModal() {
                 const cap = armbandGridSelect.value === '2x3' ? 6 : 4;
-                armbandSelectedIds = new Set(savedPlays.slice(0, cap).map(p => p.id));
+                armbandSelectedIds = new Set((wristbook ? wristbook.playIds.filter(id=>savedPlays.some(p=>p.id===id)) : savedPlays.map(p=>p.id)).slice(0,cap));
                 armbandPlaysChecklist.innerHTML = savedPlays.length ? savedPlays.map(p => `<label class="flex items-center justify-between px-2 py-1 border rounded cursor-pointer"><span><input type="checkbox" data-arm="${p.id}" ${armbandSelectedIds.has(p.id) ? 'checked' : ''} class="mr-2">${esc(p.title)}</span><span class="text-xs font-marker text-zinc-500">${esc(p.category || 'Pass')}</span></label>`).join('') : `<div class="text-sm text-zinc-500 italic py-4 text-center">No saved plays yet.</div>`;
                 armbandPlaysChecklist.querySelectorAll('[data-arm]').forEach(cb => cb.addEventListener('change', () => { cb.checked ? armbandSelectedIds.add(cb.dataset.arm) : armbandSelectedIds.delete(cb.dataset.arm); armbandSelectedCount.textContent = `${armbandSelectedIds.size} / ${cap} selected`; }));
                 armbandSelectedCount.textContent = `${armbandSelectedIds.size} / ${cap} selected`; openModal('qbArmbandModal');
@@ -794,14 +837,14 @@
             document.addEventListener('click', (e) => {
                 const btn = e.target.closest('#menuNewPlayBtn, #menuSavedPlaysBtn, #menuCreatePlaybookBtn, #menuPlaybooksBtn, #menuArmbandBtn');
                 if (!btn) return;
-                if (btn.id === 'menuNewPlayBtn') { editingSavedPlayId = null; playNameInput.value = 'New Play'; coachingNotes.value = ''; loadFormation(true); showView('designer'); }
+                if (btn.id === 'menuNewPlayBtn') { newPlay(); }
                 else if (btn.id === 'menuSavedPlaysBtn') showView('savedPlays');
                 else if (btn.id === 'menuCreatePlaybookBtn') openCreatePlaybookModal(null);
                 else if (btn.id === 'menuPlaybooksBtn') showView('playbooks');
-                else if (btn.id === 'menuArmbandBtn') openArmbandModal();
+                else if (btn.id === 'menuArmbandBtn') { wristbook=null; openArmbandModal(); }
             });
 
-            $('savedPlaysNewBtn')?.addEventListener('click', () => { editingSavedPlayId = null; playNameInput.value = 'New Play'; coachingNotes.value = ''; loadFormation(true); showView('designer'); });
+            $('savedPlaysNewBtn')?.addEventListener('click', () => { newPlay(); });
             $('pbViewCreateBtn')?.addEventListener('click', () => openCreatePlaybookModal(null));
             document.querySelectorAll('.back-home-btn').forEach(b => b.addEventListener('click', () => showView('landing')));
 
@@ -815,9 +858,9 @@
                 if (i >= 0) nextPlays[i] = rec; else nextPlays.unshift(rec);
                 if (!writeStorage(SAVED_PLAYS_KEY, nextPlays)) return;
                 savedPlays = nextPlays; editingSavedPlayId = rec.id; playNameInput.value = rec.title; playCategorySelect.value = rec.category; coachingNotes.value = rec.notes;
-                updateEditingBadge(); closeModal('savePlayModal'); showToast(i >= 0 ? 'Play updated' : 'Saved to Saved Plays');
+                updateEditingBadge(); closeModal('savePlayModal'); showToast(i >= 0 ? 'Play updated' : 'Saved to Saved Plays'); clearDraft(); openModal('afterSave');
             });
-            $('exportPngBtn')?.addEventListener('click', () => { const a = document.createElement('a'); a.download = `${playNameInput.value || 'play'}-3x2.png`; a.href = renderPlayToCanvas({ title: playNameInput.value, category: playCategorySelect.value, format: state.format, fieldLength: state.fieldLength, showDefense: state.showDefense, showEndZone: state.showEndZone, players: state.players, routes: state.routes, labels: state.labels }, 1800, 1200, true).toDataURL(); a.click(); });
+            $('exportPngBtn')?.addEventListener('click', async () => { const a = document.createElement('a'); a.download = `${playNameInput.value || 'play'}-3x2.png`; a.href = (await renderSinglePlayExport({ title: playNameInput.value, category: playCategorySelect.value, format: state.format, fieldLength: state.fieldLength, showDefense: state.showDefense, showEndZone: state.showEndZone, players: state.players, routes: state.routes, labels: state.labels })).toDataURL(); a.click(); });
 
             $('createPlaybookModalClose')?.addEventListener('click', () => closeModal('createPlaybookModal'));
             $('createPlaybookModalCancel')?.addEventListener('click', () => closeModal('createPlaybookModal'));
@@ -1016,6 +1059,59 @@
 
             window.addEventListener('resize', () => { if (!viewDesigner.classList.contains('hidden')) resizeCanvas(); });
 
+
+            const DRAFT_KEY='ffp_draft_v1';
+            let baseline='';
+            function snapshot(){return {id:editingSavedPlayId,title:playNameInput.value,category:playCategorySelect.value,notes:coachingNotes.value,format:state.format,fieldLength:state.fieldLength,showDefense:state.showDefense,showEndZone:state.showEndZone,players:state.players,routes:state.routes,labels:state.labels};}
+            function clearDraft(){baseline=JSON.stringify(snapshot());try{localStorage.removeItem(DRAFT_KEY)}catch{} updateResume();}
+            function updateResume(){ $('resumeDraft').classList.toggle('hidden',!readStorage(DRAFT_KEY)?.players); }
+            function saveDraft(){if(viewDesigner.classList.contains('hidden'))return;const d=snapshot();if(JSON.stringify(d)!==baseline)writeStorage(DRAFT_KEY,d);}
+            function newPlay(){editingSavedPlayId=null;playNameInput.value='New Play';coachingNotes.value='';playCategorySelect.value='Pass';state.history=[];loadFormation(true);baseline=JSON.stringify(snapshot());showView('designer');}
+            $('resumeDraft').onclick=()=>{const d=readStorage(DRAFT_KEY);if(!d?.players)return;editingSavedPlayId=savedPlays.some(p=>p.id===d.id)?d.id:null;playNameInput.value=d.title;playCategorySelect.value=d.category;coachingNotes.value=d.notes;Object.assign(state,{format:d.format,fieldLength:d.fieldLength,showDefense:d.showDefense,showEndZone:d.showEndZone,players:d.players,routes:d.routes,labels:d.labels,history:[]});fieldLengthSelect.value=String(d.fieldLength);defenseStatus.textContent=d.showDefense?'ON':'OFF';endZoneStatus.textContent=d.showEndZone?'ON':'OFF';[btn5v5,btn7v7].forEach((b,i)=>{b.className='px-2.5 py-1 font-marker text-xs sm:text-sm '+(state.format===(i?'7v7':'5v5')?'bg-zinc-900 text-white':'text-zinc-900')});baseline='';showView('designer');};
+            setInterval(saveDraft,1500);window.addEventListener('pagehide',saveDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
+            $('mirrorPlay').onclick=()=>{pushHistory();state.players.forEach(p=>p.x=1-p.x);state.routes.forEach(r=>(r.points||[]).forEach(p=>p.x=1-p.x));state.labels.forEach(p=>p.x=1-p.x);render();saveDraft();};
+            $('categoryFilter').onchange=renderSavedPlays;
+            $('afterNew').onclick=()=>{closeModal('afterSave');newPlay()};
+            $('afterEdit').onclick=()=>closeModal('afterSave');
+            $('afterExport').onclick=()=>{closeModal('afterSave');$('exportPngBtn').click()};
+            $('afterBook').onclick=()=>{closeModal('afterSave');const options=playbooks.filter(p=>p.format===state.format);const choice=options.length?prompt('Choose playbook number, or 0 to create a new one:\n0. New playbook\n'+options.map((p,i)=>(i+1)+'. '+p.name).join('\n'),'0'):'0';if(choice===null)return;if(choice==='0'){openCreatePlaybookModal(null);pbModalFormatSelect.value=state.format;pbSelectedIds.add(editingSavedPlayId);renderPbChecklist();return;}const pb=options[Number(choice)-1];if(!pb)return;const next=playbooks.map(p=>p.id===pb.id?{...p,playIds:[...new Set([...p.playIds,editingSavedPlayId])]}:p);if(writeStorage(PLAYBOOKS_KEY,next)){playbooks=next;showToast('Added to playbook')}};
+            $('pbWristband').onclick=()=>{wristbook=playbooks.find(p=>p.id===viewingPlaybookId);closeModal('playbookDetailModal');openArmbandModal()};
+            $('backupBtn').onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,savedPlays,playbooks},null,2)],{type:'application/json'}));a.href=url;a.download='ffp-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+            $('restoreBtn').onclick=()=>$('restoreFile').click();
+            $('restoreFile').onchange=async()=>{const f=$('restoreFile').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.version!==1||!Array.isArray(d.savedPlays)||!Array.isArray(d.playbooks)||!d.savedPlays.every(p=>p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.title==='string'&&Array.isArray(p.players)&&Array.isArray(p.routes)&&Array.isArray(p.labels))||!d.playbooks.every(p=>p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.name==='string'&&Array.isArray(p.playIds)))throw Error('Invalid backup');if(f.name.startsWith('FFP-')){if(!confirm('Import shared plays and playbooks as editable copies?'))return;const ids=new Map(d.savedPlays.map(p=>[p.id,uid()]));d.savedPlays=d.savedPlays.map(p=>({...p,id:ids.get(p.id)}));d.playbooks=d.playbooks.map(p=>({...p,id:uid(),playIds:p.playIds.map(id=>ids.get(id)).filter(Boolean)}));}else if(!confirm('Merge backup with existing plays and playbooks? Existing items with matching IDs will be kept.'))return;const merge=(a,b)=>[...new Map([...b,...a].map(p=>[p.id,p])).values()];const np=merge(savedPlays,d.savedPlays),nb=merge(playbooks,d.playbooks);if(writeStorage(SAVED_PLAYS_KEY,np)&&writeStorage(PLAYBOOKS_KEY,nb)){savedPlays=np;playbooks=nb;showToast('Backup restored')}}catch(e){showToast('Invalid backup or restore failed')}finally{$('restoreFile').value=''}};
+
+            async function shareMedia(file) {
+                try { if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;} } catch(e){if(e.name==='AbortError')return;}
+                const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);showToast('File downloaded. You can attach it to a message or email.');
+            }
+            async function shareFFP(pl, pb) {
+                try {
+                    if(pb) return await exportPlaybookPdf(pb, true);
+                    if(!pl) return;
+                    const canvas=await renderSinglePlayExport(pl);
+                    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+                    if(!blob) throw Error('PNG creation failed');
+                    await shareMedia(new File([blob], `${pl.title}-3x2.png`, {type:'image/png'}));
+                } catch(e){console.error(e);showToast('Unable to share file');}
+            }
+            savedPlaysGrid.addEventListener('click',e=>{const b=e.target.closest('[data-share-play]');if(b)shareFFP(savedPlays.find(p=>p.id===b.dataset.sharePlay),null);});
+            playbooksGrid.addEventListener('click',e=>{const b=e.target.closest('[data-share-book]');if(b)shareFFP(null,playbooks.find(p=>p.id===b.dataset.shareBook));});
+            $('shareOpenBook').onclick=()=>shareFFP(null,playbooks.find(p=>p.id===viewingPlaybookId));
+
+            const tutorialSteps = [
+                ['Create a play','Tap New Play. Choose 5v5 or 7v7, field length, and whether to show the defense or end zone.'],
+                ['Set your formation','Use the Select tool and drag players into position. Tap a player to edit its details. Use the + tool to add a player.'],
+                ['Draw your routes','Choose the straight arrow or freehand route tool, then drag from a player along the field. Choose a route color and style. Use the eraser to remove mistakes.'],
+                ['Save your play','Tap Save Play, enter a name, select a category and add coaching notes. Find your work in My Plays.'],
+                ['Build and share','Open My Playbooks to group saved plays. Export or share a PDF, or create QB wristbands. Share individual plays as PNG images.'],
+                ['Protect your work','Plays are stored on this device. Use Backup to save a JSON file and Restore to merge it into your collection.']
+            ];
+            let tutorialIndex=0;
+            function showTutorialStep(){const [heading,body]=tutorialSteps[tutorialIndex];$('tutorialHeading').textContent=heading;$('tutorialText').textContent=body;$('tutorialCount').textContent=`${tutorialIndex+1} / ${tutorialSteps.length}`;$('tutorialPrev').disabled=tutorialIndex===0;$('tutorialNext').textContent=tutorialIndex===tutorialSteps.length-1?'Done':'Next';}
+            function startTutorial(){tutorialIndex=0;showTutorialStep();openModal('tutorialModal');$('tutorialNext').focus();}
+            function finishTutorial(){closeModal('tutorialModal');try{localStorage.setItem('ffp-tutorial-seen-v1','1')}catch(e){}$('tutorialBtn').focus();}
+            $('tutorialBtn').onclick=startTutorial;$('tutorialSkip').onclick=finishTutorial;$('tutorialPrev').onclick=()=>{if(tutorialIndex>0){tutorialIndex--;showTutorialStep()}};$('tutorialNext').onclick=()=>{if(tutorialIndex===tutorialSteps.length-1)finishTutorial();else{tutorialIndex++;showTutorialStep()}};
+            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tutorialModal').classList.contains('hidden'))finishTutorial()});
             try { loadStorage(); loadFormation(true); showView('landing'); }
             catch (err) { console.error(err); showView('landing'); }
         });
