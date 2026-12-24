@@ -66,7 +66,14 @@
         #fieldCanvas { touch-action: none !important; position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .cursor-move-tool { cursor: grab; } .cursor-draw-tool { cursor: crosshair; } .cursor-erase-tool { cursor: not-allowed; }
     #pbDetailActions > button { flex: 0 0 auto; white-space: nowrap; }
-    </style>
+    
+#viewDesigner.focus-field {position:fixed;inset:0;z-index:40;background:#fcfcfa;padding:6px;gap:5px;overflow:hidden;}
+#viewDesigner.focus-field > :first-child {display:none!important;}
+#viewDesigner.focus-field #canvasContainer {flex:1;min-height:0;height:auto;max-height:none;}
+#viewDesigner.focus-field #designerToolbar {flex-shrink:0;}
+#viewDesigner.wide-field:not(.focus-field) #canvasContainer {height:clamp(400px,75vh,850px);max-height:none;}
+@media (orientation:landscape) and (max-height:600px){#viewDesigner.focus-field #designerToolbar {padding:2px;} #viewDesigner.focus-field #designerToolbar button {height:32px;}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body class="p-2 sm:p-4 flex flex-col items-center justify-start min-h-screen">
     <div class="clipboard-frame w-full max-w-[1360px] mt-7 mb-3 px-3 sm:px-5 pt-9 pb-5 flex flex-col min-h-[calc(100vh-3.5rem)]">
@@ -127,9 +134,10 @@
                     <div class="flex items-center border-2 border-zinc-900 rounded-lg overflow-hidden bg-white">
                         <button type="button" id="btn5v5" class="px-2.5 py-1 font-marker text-xs sm:text-sm bg-zinc-900 text-white">5v5</button>
                         <button type="button" id="btn7v7" class="px-2.5 py-1 font-marker text-xs sm:text-sm text-zinc-900 hover:bg-zinc-100">7v7</button>
+                        <button type="button" id="btn11v11" class="px-2.5 py-1 font-marker text-xs sm:text-sm text-zinc-900 hover:bg-zinc-100">11v11</button>
                     </div>
                     <select id="fieldLengthSelect" class="marker-input px-2 py-1 text-sm font-hand font-bold">
-                        <option value="15">15 yds</option><option value="20">20 yds</option><option value="25">25 yds</option><option value="30" selected>30 yds</option><option value="40">40 yds</option><option value="50">50 yds</option>
+                        <option value="15">15 yds</option><option value="20">20 yds</option><option value="25">25 yds</option><option value="30" selected>30 yds</option><option value="40">40 yds</option><option value="50">50 yds</option><option value="60">60 yds</option><option value="70">70 yds</option><option value="80">80 yds</option><option value="90">90 yds</option><option value="100">100 yds</option>
                     </select>
                     <button type="button" id="toggleDefenseBtn" class="marker-btn px-2 py-1 text-xs font-hand font-bold">Def: <span id="defenseStatus" class="text-red-600">OFF</span></button>
                     <button type="button" id="toggleEndZoneBtn" class="marker-btn px-2 py-1 text-xs font-hand font-bold">EZ: <span id="endZoneStatus" class="text-green-700">ON</span></button>
@@ -198,7 +206,7 @@
                     <div class="flex flex-nowrap items-center border-2 border-zinc-900 rounded-lg overflow-hidden bg-white h-10 sm:h-11 shrink-0">
                         <button type="button" data-style="solid" title="Route" aria-label="Route" class="style-btn h-full px-2.5 text-sm font-bold bg-zinc-900 text-white">―</button>
                         <button type="button" data-style="dashed" title="Motion" aria-label="Motion" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">┄</button>
-                        <button type="button" data-style="handoff" title="Handoff" aria-label="Handoff" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">H</button><button type="button" data-style="lateral" title="Lateral" aria-label="Lateral" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">L</button>
+                        <button type="button" data-style="handoff" title="Handoff" aria-label="Handoff" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">H</button><button type="button" data-style="lateral" title="Lateral" aria-label="Lateral" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">L</button><button type="button" data-style="block" title="Block" aria-label="Block" class="style-btn h-full px-2.5 text-sm font-bold text-zinc-800">B</button>
                     </div>
                     <div id="toolbarColorPalette" class="flex flex-nowrap items-center gap-1 px-1 shrink-0">
                         <button type="button" data-color="#111827" title="Black" aria-label="Black" class="color-swatch w-6 h-6 rounded-full border-2 border-zinc-900 shrink-0 ring-2 ring-offset-1 ring-zinc-900" style="background:#111827"></button>
@@ -217,7 +225,7 @@
                 </div>
             </div>
 
-            <div class="flex gap-2 items-center flex-wrap"><button id="animatePlay" type="button" class="marker-btn-dark font-marker px-3 py-1">▶ Animate</button><button id="stopAnimation" type="button" class="marker-btn font-marker px-3 py-1 hidden">Stop</button><button id="exportAnimation" type="button" class="marker-btn font-marker px-3 py-1 hidden">Export Animation</button><span id="animationStatus" class="font-hand" aria-live="polite"></span></div><div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
+            <div class="flex gap-2 items-center flex-wrap"><button id="animatePlay" type="button" class="marker-btn-dark font-marker px-3 py-1">▶ Animate</button><button id="stopAnimation" type="button" class="marker-btn font-marker px-3 py-1 hidden">Stop</button><button id="exportAnimation" type="button" class="marker-btn font-marker px-3 py-1 hidden">Export Animation</button><span id="animationStatus" class="font-hand" aria-live="polite"></span></div><div class="flex items-center gap-1 flex-wrap" id="fieldViewControls"><button type="button" id="focusField" class="marker-btn px-2 py-1 font-hand font-bold">Full Screen</button><button type="button" id="zoomOut" class="marker-btn px-3 py-1" aria-label="Zoom out">−</button><button type="button" id="zoomReset" class="marker-btn px-2 py-1">100%</button><button type="button" id="zoomIn" class="marker-btn px-3 py-1" aria-label="Zoom in">+</button><button type="button" id="panField" class="marker-btn px-2 py-1 font-hand font-bold" aria-pressed="false">Pan</button><button type="button" id="focusDefense" class="marker-btn px-2 py-1 font-hand font-bold">Defense</button></div><div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
                 <canvas id="fieldCanvas" class="cursor-move-tool"></canvas>
             </div>
         </section>
@@ -250,7 +258,7 @@
             <div class="flex items-center justify-between border-b-2 border-zinc-900 pb-2 mb-3"><h3 id="createPlaybookModalTitle" class="font-marker text-2xl">Create Playbook</h3><button type="button" id="createPlaybookModalClose" class="marker-btn px-2 py-0.5 text-xs font-marker">✕</button></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <input id="pbModalNameInput" type="text" placeholder="Playbook Name" class="marker-input px-3 py-2 text-lg font-hand">
-                <select id="pbModalFormatSelect" class="marker-input px-3 py-2 text-lg font-hand"><option value="5v5">5v5</option><option value="7v7">7v7</option></select>
+                <select id="pbModalFormatSelect" class="marker-input px-3 py-2 text-lg font-hand"><option value="5v5">5v5</option><option value="7v7">7v7</option><option value="11v11">11v11</option></select>
             </div>
             <input id="pbModalDescInput" type="text" placeholder="Description (optional)" class="marker-input px-3 py-1.5 text-base font-hand mb-3">
             <div class="flex items-center justify-between gap-2 mb-2">
@@ -359,10 +367,12 @@
 
             const canvasContainer = $('canvasContainer'), canvas = $('fieldCanvas'), ctx = canvas.getContext('2d');
             const FORMATIONS = {
+                "11v11": [{"label": "WR", "x": 0.07, "y": 0, "color": "#2563eb", "hasCrown": false}, {"label": "LT", "x": 0.26, "y": 0, "color": "#2563eb", "hasCrown": false}, {"label": "LG", "x": 0.38, "y": 0, "color": "#2563eb", "hasCrown": false}, {"label": "C", "x": 0.5, "y": 0, "color": "#2563eb", "hasCrown": false}, {"label": "RG", "x": 0.62, "y": 0, "color": "#2563eb", "hasCrown": false}, {"label": "RT", "x": 0.74, "y": 0, "color": "#2563eb", "hasCrown": false}, {"label": "TE", "x": 0.86, "y": 0, "color": "#2563eb", "hasCrown": false}, {"label": "WR", "x": 0.2, "y": 0.05, "color": "#2563eb", "hasCrown": false}, {"label": "WR", "x": 0.93, "y": 0.05, "color": "#2563eb", "hasCrown": false}, {"label": "QB", "x": 0.5, "y": 0.06, "color": "#111827", "hasCrown": false}, {"label": "RB", "x": 0.5, "y": 0.13, "color": "#2563eb", "hasCrown": false}],
                 '5v5': [{ label: 'C', x: 0.20, y: 0.65, color: '#f97316', hasCrown: false }, { label: 'B', x: 0.50, y: 0.65, color: '#eab308', hasCrown: false }, { label: 'A', x: 0.68, y: 0.65, color: '#ef4444', hasCrown: false }, { label: '1', x: 0.84, y: 0.65, color: '#2563eb', hasCrown: false }, { label: 'QB', x: 0.50, y: 0.85, color: '#111827', hasCrown: false }],
                 '7v7': [{ label: 'C', x: 0.14, y: 0.65, color: '#f97316', hasCrown: false }, { label: 'B', x: 0.32, y: 0.65, color: '#9333ea', hasCrown: false }, { label: 'A', x: 0.50, y: 0.65, color: '#eab308', hasCrown: false }, { label: '1', x: 0.64, y: 0.65, color: '#ef4444', hasCrown: false }, { label: '2', x: 0.77, y: 0.65, color: '#2563eb', hasCrown: false }, { label: '3', x: 0.90, y: 0.65, color: '#16a34a', hasCrown: false }, { label: 'QB', x: 0.50, y: 0.85, color: '#111827', hasCrown: false }]
             };
             const DEFENSE_PRESETS = {
+                "11v11": [{"label": "DE", "x": 0.29, "y": -0.09}, {"label": "DT", "x": 0.43, "y": -0.09}, {"label": "DT", "x": 0.57, "y": -0.09}, {"label": "DE", "x": 0.71, "y": -0.09}, {"label": "LB", "x": 0.3, "y": -0.22}, {"label": "LB", "x": 0.5, "y": -0.22}, {"label": "LB", "x": 0.7, "y": -0.22}, {"label": "CB", "x": 0.07, "y": -0.12}, {"label": "CB", "x": 0.93, "y": -0.12}, {"label": "S", "x": 0.35, "y": -0.39}, {"label": "S", "x": 0.65, "y": -0.39}],
                 '5v5': [{ label: 'CB', x: 0.14, y: 0.50 }, { label: 'CB', x: 0.86, y: 0.50 }, { label: 'RSH', x: 0.50, y: 0.44 }, { label: 'LB', x: 0.34, y: 0.42 }, { label: 'S', x: 0.64, y: 0.30 }],
                 '7v7': [{ label: 'CB', x: 0.10, y: 0.50 }, { label: 'CB', x: 0.90, y: 0.50 }, { label: 'RSH', x: 0.50, y: 0.44 }, { label: 'LB', x: 0.30, y: 0.43 }, { label: 'LB', x: 0.70, y: 0.43 }, { label: 'S', x: 0.36, y: 0.27 }, { label: 'S', x: 0.64, y: 0.27 }]
             };
@@ -391,6 +401,7 @@
                 const t = views[name] || views.landing;
                 if (t) { t.classList.remove('hidden'); t.classList.add('flex'); t.style.display = 'flex'; }
                 if (coachingNotesBar) { coachingNotesBar.classList.toggle('hidden', name !== 'designer'); coachingNotesBar.classList.toggle('flex', name === 'designer'); }
+                if (name !== 'designer') { viewDesigner.classList.remove('focus-field'); $('focusField').textContent='Full Screen'; }
                 if (name === 'designer') { updateEditingBadge(); requestAnimationFrame(resizeCanvas); }
                 if (name === 'savedPlays') renderSavedPlays();
                 if (name === 'playbooks') renderPlaybooks();
@@ -398,17 +409,22 @@
 
             function getLosYFraction() {
                 const topLimit = state.showEndZone ? 0.14 : 0;
+                if(state.format === "11v11") return state.losFraction ?? 0.80;
                 const raw = topLimit + (1 - topLimit) * (state.fieldLength / (state.fieldLength + 10));
+                if (state.losFraction === 0.76) return Math.min(raw, 0.76);
                 return window.innerWidth > window.innerHeight ? Math.min(raw, 0.72) : raw;
             }
 
             function pushHistory() { state.history.push(JSON.stringify({ players: state.players, routes: state.routes, labels: state.labels })); if (state.history.length > 30) state.history.shift(); }
             function loadFormation(clear = true) {
                 pushHistory();
+                if(clear || state.format !== "11v11") state.losFraction = state.format === "11v11" ? 0.80 : 0.76;
                 const losY = getLosYFraction();
+                const topLimit = state.showEndZone ? 0.14 : 0;
+                const fiveYards = Math.max(0.16, 5 * (losY - topLimit) / Math.max(1, state.fieldLength || 30));
                 state.players = [
-                    ...FORMATIONS[state.format].map(p => ({ id: uid(), team: 'off', ...p, y: p.label === 'QB' ? Math.min(0.92, losY + 0.14) : losY })),
-                    ...DEFENSE_PRESETS[state.format].map(p => ({ id: uid(), team: 'def', ...p, color: '#dc2626' }))
+                    ...FORMATIONS[state.format].map(p => ({ id: uid(), team: 'off', ...p, x: state.format !== '11v11' && p.label === 'QB' ? 0.5 : p.x, y: state.format === '11v11' ? losY+p.y : p.label === 'QB' ? losY + fiveYards : losY })),
+                    ...DEFENSE_PRESETS[state.format].map(p => ({ id: uid(), team: 'def', ...p, y: state.format === '11v11' ? losY+p.y : p.y, color: '#dc2626' }))
                 ];
                 if (clear) { state.routes = []; state.labels = []; }
                 render();
@@ -417,7 +433,7 @@
             function drawWhiteboardField(c, w, h, header, compact = false) {
                 c.fillStyle = '#fcfcfa'; c.fillRect(0, 0, w, h);
                 const topLimit = state.showEndZone ? h * 0.14 : 0, losY = h * getLosYFraction(), yardSpan = Math.max(1, state.fieldLength || 30);
-                const yardMarks = [5, 10, 15, 20, 25];
+                const step = yardSpan > 50 ? 10 : 5; const yardMarks = Array.from({length:Math.ceil(yardSpan/step)-1},(_,i)=>(i+1)*step);
                 c.save();
                 yardMarks.forEach(yd => {
                     if (yd >= yardSpan) return;
@@ -467,7 +483,7 @@
                     for (let i = 1; i < r.points.length; i++) c.lineTo(r.points[i].x * w, r.points[i].y * h);
                     c.stroke(); c.setLineDash([]);
                     const pPrev = r.points[r.points.length - 2], pLast = r.points[r.points.length - 1];
-                    if (Math.hypot((pLast.x - pPrev.x) * w, (pLast.y - pPrev.y) * h) > 2) drawArrowhead(c, pPrev.x * w, pPrev.y * h, pLast.x * w, pLast.y * h, color, (r.style === 'thick' ? 16 : 12) * scale);
+                    if(r.style==='block'){const x=pLast.x*w,y=pLast.y*h,a=Math.atan2((pLast.y-pPrev.y)*h,(pLast.x-pPrev.x)*w),b=7*scale;c.beginPath();c.moveTo(x-Math.sin(a)*b,y+Math.cos(a)*b);c.lineTo(x+Math.sin(a)*b,y-Math.cos(a)*b);c.stroke();} else if (Math.hypot((pLast.x - pPrev.x) * w, (pLast.y - pPrev.y) * h) > 2) drawArrowhead(c, pPrev.x * w, pPrev.y * h, pLast.x * w, pLast.y * h, color, (r.style === 'thick' ? 16 : 12) * scale);
                     if (['handoff','lateral'].includes(r.style)) { const m=r.points[Math.floor((r.points.length-1)/2)], n=r.points[Math.min(r.points.length-1,Math.floor((r.points.length-1)/2)+1)]; c.font=`bold ${14*scale}px sans-serif`; c.fillStyle=color; c.fillText(r.style==='handoff'?'H':'L',(m.x+n.x)*w/2+5,(m.y+n.y)*h/2-7); }
                     c.restore();
                 });
@@ -478,10 +494,10 @@
             function getContrastText(hex) { const clean = (hex || '').replace('#', ''); if (clean.length !== 6) return '#111827'; const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16); return ((r * 299 + g * 587 + b * 114) / 1000) >= 165 ? '#111827' : '#ffffff'; }
             function drawPlayers(c, w, h, compact = false) {
                 const minDim = Math.min(w, h);
-                const r = compact
+                const r = state.format === "11v11" ? Math.max(5,Math.min(compact?13:13,w*.024,h*.035)) : (state.format === "7v7" ? 0.88 : 1) * (compact
                     ? Math.max(11, Math.min(20, minDim * 0.068))
-                    : Math.max(16, Math.min(24, w * 0.025));
-                const fontSize = Math.max(10, Math.round(r * 0.68));
+                    : Math.max(16, Math.min(24, w * 0.025)));
+                const fontSize = Math.max(state.format === "11v11" ? 5 : state.format === "7v7" ? 9 : 10, Math.round(r * 0.68));
                 state.players.forEach(p => {
                     if (p.team === 'def' && !state.showDefense) return;
                     const px = p.x * w, py = p.y * h;
@@ -492,7 +508,7 @@
                         c.strokeStyle = '#111827'; c.lineWidth = compact ? 2.2 : 2.6; c.stroke();
                         if (p.label) { c.fillStyle = getContrastText(fill); c.font = `bold ${fontSize}px "Permanent Marker", cursive`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.label, px, py + 1); }
                     } else {
-                        const xr = compact ? r * 0.65 : 12;
+                        const xr = state.format === "11v11" ? r*.65 : compact ? r * 0.65 : state.format === "7v7" ? 10.56 : 12;
                         c.strokeStyle = '#dc2626'; c.lineWidth = compact ? 3 : 4;
                         c.beginPath(); c.moveTo(px - xr, py - xr); c.lineTo(px + xr, py + xr); c.moveTo(px + xr, py - xr); c.lineTo(px - xr, py + xr); c.stroke();
                     }
@@ -514,7 +530,7 @@
                 const players=JSON.parse(JSON.stringify(state.players)), routes=JSON.parse(JSON.stringify(state.routes)).filter(r=>r.points?.length>1), used=new Set();
                 const dist=(a,b)=>Math.hypot((a.x-b.x)*w,(a.y-b.y)*h);
                 const paths=players.map(p=>({p,m:[p],r:[],handoffs:[]}));
-                for(const style of ['dashed','solid']) for(const path of paths){if(path.p.team==='def')continue; let end=path.m.at(-1); if(style==='solid')path.r=[end]; const list=style==='dashed'?path.m:path.r; for(let j=0;j<routes.length;j++){const candidates=routes.filter(r=>!used.has(r)&& (style==='solid'? !['dashed','lateral'].includes(r.style):r.style==='dashed')).sort((a,b)=>dist(a.points[0],end)-dist(b.points[0],end));const r=candidates[0];if(!r||dist(r.points[0],end)>28)break;used.add(r);if(r.style==='handoff')path.handoffs.push(r);list.push(...r.points);end=list.at(-1);}}
+                for(const style of ['dashed','solid']) for(const path of paths){if(path.p.team==='def')continue; let end=path.m.at(-1); if(style==='solid')path.r=[end]; const list=style==='dashed'?path.m:path.r; for(let j=0;j<routes.length;j++){const candidates=routes.filter(r=>!used.has(r)&& (style==='solid'? !['dashed','lateral'].includes(r.style):r.style==='dashed')).sort((a,b)=>dist(a.points[0],end)-dist(b.points[0],end));const r=candidates[0];if(!r||dist(r.points[0],end)>(state.format === "11v11" ? Math.max(7,Math.min(13,w*.024,h*.035)) : 28))break;used.add(r);if(r.style==='handoff')path.handoffs.push(r);list.push(...r.points);end=list.at(-1);}}
                 function point(list,t){if(list.length<2)return list[0];const lengths=list.slice(1).map((p,i)=>dist(p,list[i]));let d=lengths.reduce((a,b)=>a+b,0)*Math.max(0,Math.min(1,t));for(let i=0;i<lengths.length;i++){if(d<=lengths[i]&&lengths[i]>0){const f=d/lengths[i];return {x:list[i].x+(list[i+1].x-list[i].x)*f,y:list[i].y+(list[i+1].y-list[i].y)*f};}d-=lengths[i];}return list.at(-1);}
                 const qb=paths.find(x=>x.p.label?.trim().toUpperCase()==='QB'), crown=paths.filter(x=>x.p.hasCrown&&x.p.team!=='def');
                 if(crown.length>1 && recipientIndex===null){
@@ -531,7 +547,7 @@
                 const at=(path,t)=>{if(t<motion)return point(path.m,t/motion);const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const anchor=anchors.get(path);let progress=f;if(anchor){const [time,pos]=anchor;progress=f<=time?(time?f/time*pos:pos):pos+(1-pos)*(f-time)/Math.max(.00001,1-time);}return point(path.r.length?path.r:path.m,progress);};
                 const nearest=(path,p)=>{let best={f:0,d:Infinity};for(let i=0;i<=300;i++){const f=i/300,d=dist(point(path.r.length?path.r:path.m,f),p);if(d<best.d)best={f,d};}return best;};
                 const exchanges=[], consumed=new Set(), usedLaterals=new Set(); let holder=qb, busyUntil=motion;
-                const contactRadius=2*Math.max(16,Math.min(24,w*0.025));
+                const contactRadius=2*(state.format === "11v11" ? Math.max(5,Math.min(13,w*.024,h*.035)) : Math.max(16,Math.min(24,w*0.025)));
                 const eligible=paths.filter(x=>x.handoffs.length && x.p.team!=='def');
                 for(let t=motion;holder&&t<=motion+routeTime;t+=10){
                     if(t<busyUntil)continue;
@@ -571,15 +587,15 @@
 
             function resizeCanvas() { if(playbackOverlay)stopPlayback(); const w = canvasContainer.clientWidth, h = canvasContainer.clientHeight; if (!w || !h) return; const dpr = window.devicePixelRatio || 1; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); render(); }
             function renderPlayToCanvas(pl, w = 1200, h = 800, header = false, compact = false) {
-                const prev = { p: state.players, r: state.routes, l: state.labels, f: state.format, fl: state.fieldLength, ez: state.showEndZone, def: state.showDefense };
-                state.players = pl.players || []; state.routes = pl.routes || []; state.labels = pl.labels || []; state.format = pl.format || '5v5'; state.fieldLength = pl.fieldLength || 30; state.showEndZone = pl.showEndZone !== false; state.showDefense = !!pl.showDefense;
+                const prev = { p: state.players, r: state.routes, l: state.labels, f: state.format, fl: state.fieldLength, ez: state.showEndZone, def: state.showDefense, los: state.losFraction };
+                state.players = pl.players || []; state.routes = pl.routes || []; state.labels = pl.labels || []; state.format = pl.format || '5v5'; state.losFraction = pl.losFraction ?? 0.68; state.fieldLength = pl.fieldLength || 30; state.showEndZone = pl.showEndZone !== false; state.showDefense = !!pl.showDefense;
                 const off = document.createElement('canvas'); off.width = w; off.height = h; const octx = off.getContext('2d');
                 const scale = compact ? Math.max(0.75, Math.min(1.15, Math.min(w, h) / 360)) : 1;
                 drawWhiteboardField(octx, w, h, header ? { title: pl.title } : null, compact);
                 drawRoutes(octx, w, h, scale);
                 drawLabels(octx, w, h, scale);
                 drawPlayers(octx, w, h, compact);
-                state.players = prev.p; state.routes = prev.r; state.labels = prev.l; state.format = prev.f; state.fieldLength = prev.fl; state.showEndZone = prev.ez; state.showDefense = prev.def;
+                state.players = prev.p; state.routes = prev.r; state.labels = prev.l; state.format = prev.f; state.fieldLength = prev.fl; state.showEndZone = prev.ez; state.showDefense = prev.def; state.losFraction = prev.los;
                 return off;
             }
             function drawExportFooter(c, x, y, w, h) {
@@ -869,9 +885,8 @@
                     editingSavedPlayId = pl.id; playNameInput.value = pl.title; playCategorySelect.value = pl.category || 'Pass'; coachingNotes.value = pl.notes || ''; fieldLengthSelect.value = String(pl.fieldLength || 30);
                     defenseStatus.textContent = pl.showDefense ? 'ON' : 'OFF'; endZoneStatus.textContent = pl.showEndZone !== false ? 'ON' : 'OFF';
                     const loaded = JSON.parse(JSON.stringify(pl));
-                    state = { ...state, format: loaded.format || '5v5', fieldLength: loaded.fieldLength || 30, showDefense: !!loaded.showDefense, showEndZone: loaded.showEndZone !== false, players: loaded.players || [], routes: loaded.routes || [], labels: loaded.labels || [], history: [] };
-                    btn5v5.className = state.format === '5v5' ? 'px-2.5 py-1 font-marker text-xs sm:text-sm bg-zinc-900 text-white' : 'px-2.5 py-1 font-marker text-xs sm:text-sm text-zinc-900';
-                    btn7v7.className = state.format === '7v7' ? 'px-2.5 py-1 font-marker text-xs sm:text-sm bg-zinc-900 text-white' : 'px-2.5 py-1 font-marker text-xs sm:text-sm text-zinc-900';
+                    state = { ...state, format: loaded.format || '5v5', losFraction: loaded.losFraction ?? 0.68, fieldLength: loaded.fieldLength || 30, showDefense: !!loaded.showDefense, showEndZone: loaded.showEndZone !== false, players: loaded.players || [], routes: loaded.routes || [], labels: loaded.labels || [], history: [] };
+                    syncFormatButtons();
                     baseline=JSON.stringify(snapshot()); showView('designer');
                 }));
                 savedPlaysGrid.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const pl = savedPlays.find(p=>p.id===b.dataset.copy); if (!pl) return; const copy = {...JSON.parse(JSON.stringify(pl)), id:uid(), title:(pl.title+' Copy').slice(0,50), updatedAt:Date.now()}; const next=[copy,...savedPlays]; if(writeStorage(SAVED_PLAYS_KEY,next)){savedPlays=next;renderSavedPlays();showToast('Play duplicated');} });
@@ -918,14 +933,14 @@
             $('savePlayModalCancel')?.addEventListener('click', () => closeModal('savePlayModal'));
             $('savePlayModalConfirm')?.addEventListener('click', () => {
                 const title = (savePlayTitleInput.value || 'Untitled Play').trim() || 'Untitled Play';
-                const rec = { id: editingSavedPlayId || uid(), title, category: savePlayTypeSelect.value, notes: savePlayNotesInput.value, format: state.format, fieldLength: state.fieldLength, showDefense: state.showDefense, showEndZone: state.showEndZone, players: JSON.parse(JSON.stringify(state.players)), routes: JSON.parse(JSON.stringify(state.routes)), labels: JSON.parse(JSON.stringify(state.labels)), updatedAt: Date.now() };
+                const rec = { id: editingSavedPlayId || uid(), title, category: savePlayTypeSelect.value, notes: savePlayNotesInput.value, format: state.format, losFraction: state.losFraction, fieldLength: state.fieldLength, showDefense: state.showDefense, showEndZone: state.showEndZone, players: JSON.parse(JSON.stringify(state.players)), routes: JSON.parse(JSON.stringify(state.routes)), labels: JSON.parse(JSON.stringify(state.labels)), updatedAt: Date.now() };
                 const nextPlays = savedPlays.slice(), i = nextPlays.findIndex(p => p.id === rec.id);
                 if (i >= 0) nextPlays[i] = rec; else nextPlays.unshift(rec);
                 if (!writeStorage(SAVED_PLAYS_KEY, nextPlays)) return;
                 savedPlays = nextPlays; editingSavedPlayId = rec.id; playNameInput.value = rec.title; playCategorySelect.value = rec.category; coachingNotes.value = rec.notes;
                 updateEditingBadge(); closeModal('savePlayModal'); showToast(i >= 0 ? 'Play updated' : 'Saved to Saved Plays'); clearDraft(); openModal('afterSave');
             });
-            $('exportPngBtn')?.addEventListener('click', async () => { const a = document.createElement('a'); a.download = `${playNameInput.value || 'play'}-3x2.png`; a.href = (await renderSinglePlayExport({ title: playNameInput.value, category: playCategorySelect.value, format: state.format, fieldLength: state.fieldLength, showDefense: state.showDefense, showEndZone: state.showEndZone, players: state.players, routes: state.routes, labels: state.labels })).toDataURL(); a.click(); });
+            $('exportPngBtn')?.addEventListener('click', async () => { const a = document.createElement('a'); a.download = `${playNameInput.value || 'play'}-3x2.png`; a.href = (await renderSinglePlayExport({ title: playNameInput.value, category: playCategorySelect.value, format: state.format, losFraction: state.losFraction, fieldLength: state.fieldLength, showDefense: state.showDefense, showEndZone: state.showEndZone, players: state.players, routes: state.routes, labels: state.labels })).toDataURL(); a.click(); });
 
             $('createPlaybookModalClose')?.addEventListener('click', () => closeModal('createPlaybookModal'));
             $('createPlaybookModalCancel')?.addEventListener('click', () => closeModal('createPlaybookModal'));
@@ -1042,8 +1057,8 @@
             document.querySelectorAll('#modalColorPicker [data-pcolor]').forEach(btn => btn.addEventListener('click', () => { selectedModalColor = btn.dataset.pcolor; document.querySelectorAll('#modalColorPicker [data-pcolor]').forEach(b => { const active = b.dataset.pcolor === selectedModalColor; b.classList.toggle('ring-2', active); b.classList.toggle('ring-offset-1', active); b.classList.toggle('ring-zinc-900', active); }); }));
             $('playerModalSave')?.addEventListener('click', () => { const p = state.players.find(x => x.id === editingPlayerId); if (p) { pushHistory(); p.label = modalPlayerLabel.value.trim().toUpperCase().slice(0, 4); p.hasCrown = modalPlayerCrown.checked; p.color = selectedModalColor; render(); } editingPlayerId = null; closeModal('playerModal'); });
 
-            btn5v5?.addEventListener('click', () => { state.format = '5v5'; btn5v5.className = 'px-2.5 py-1 font-marker text-xs sm:text-sm bg-zinc-900 text-white'; btn7v7.className = 'px-2.5 py-1 font-marker text-xs sm:text-sm text-zinc-900'; loadFormation(false); });
-            btn7v7?.addEventListener('click', () => { state.format = '7v7'; btn7v7.className = 'px-2.5 py-1 font-marker text-xs sm:text-sm bg-zinc-900 text-white'; btn5v5.className = 'px-2.5 py-1 font-marker text-xs sm:text-sm text-zinc-900'; loadFormation(false); });
+            function syncFormatButtons(){viewDesigner.classList.toggle('wide-field',state.format==='11v11');requestAnimationFrame(resizeCanvas);['5v5','7v7','11v11'].forEach(f=>{const b=$('btn'+f);b.className='px-2.5 py-1 font-marker text-xs sm:text-sm '+(state.format===f?'bg-zinc-900 text-white':'text-zinc-900');b.setAttribute('aria-pressed',String(state.format===f));});}
+            ['5v5','7v7','11v11'].forEach(f=>$('btn'+f).addEventListener('click',()=>{if(state.format===f)return;stopPlayback();if((state.routes.length||state.labels.length)&&!confirm('Change formation and clear current routes and labels?'))return;state.format=f;syncFormatButtons();loadFormation(true);state.history=[];}));
             fieldLengthSelect?.addEventListener('change', (e) => { state.fieldLength = parseInt(e.target.value, 10) || 30; loadFormation(false); });
             $('toggleDefenseBtn')?.addEventListener('click', () => { state.showDefense = !state.showDefense; defenseStatus.textContent = state.showDefense ? 'ON' : 'OFF'; render(); });
             $('toggleEndZoneBtn')?.addEventListener('click', () => { state.showEndZone = !state.showEndZone; endZoneStatus.textContent = state.showEndZone ? 'ON' : 'OFF'; loadFormation(false); });
@@ -1063,8 +1078,8 @@
             document.querySelectorAll('.color-swatch').forEach(btn => btn.addEventListener('click', () => { state.routeColor = btn.dataset.color; if (customColorPicker) customColorPicker.value = btn.dataset.color; document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-zinc-900')); btn.classList.add('ring-2', 'ring-offset-1', 'ring-zinc-900'); }));
             customColorPicker?.addEventListener('input', (e) => { state.routeColor = e.target.value; document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-zinc-900')); });
 
-            const posOf = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, px: e.clientX - r.left, py: e.clientY - r.top, w: r.width, h: r.height }; };
-            const hitPlayer = (pos) => state.players.slice().reverse().find(p => (p.team !== 'def' || state.showDefense) && Math.hypot(p.x * pos.w - pos.px, p.y * pos.h - pos.py) <= 24);
+            const posOf = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, px: (e.clientX-r.left)/r.width*canvasContainer.clientWidth, py: (e.clientY-r.top)/r.height*canvasContainer.clientHeight, w: canvasContainer.clientWidth, h: canvasContainer.clientHeight }; };
+            const hitPlayer = (pos) => state.players.slice().reverse().find(p => (p.team !== 'def' || state.showDefense) && Math.hypot(p.x * pos.w - pos.px, p.y * pos.h - pos.py) <= (state.format === "11v11" ? Math.max(7,Math.min(13,pos.w*.024,pos.h*.035)) : 24));
 
             let activePointer = null;
             function startPointer(e) {
@@ -1099,6 +1114,20 @@
                 if (draggingPlayer) { const clickedPlayer = !didDragPlayer ? draggingPlayer : null; draggingPlayer = null; dragStartPos = null; didDragPlayer = false; if (clickedPlayer && !cancelled) openPlayerEditor(clickedPlayer); }
                 if (currentRoute) { if (!cancelled && currentRoute.points.length >= 2) state.routes.push(currentRoute); currentRoute = null; snapIndicator = null; render(); }
             }
+            let fieldZoom=1, fieldX=0, fieldY=0, panMode=false, gesture=null, mousePan=null;
+            function applyFieldView(){const w=canvasContainer.clientWidth,h=canvasContainer.clientHeight;fieldX=Math.max(w*(1-fieldZoom),Math.min(0,fieldX));fieldY=Math.max(h*(1-fieldZoom),Math.min(0,fieldY));canvas.style.transformOrigin='0 0';canvas.style.transform=`translate(${fieldX}px,${fieldY}px) scale(${fieldZoom})`;$('zoomReset').textContent=Math.round(fieldZoom*100)+'%';}
+            function zoomField(z,x=canvasContainer.clientWidth/2,y=canvasContainer.clientHeight/2){z=Math.max(1,Math.min(3,z));fieldX=x-(x-fieldX)*z/fieldZoom;fieldY=y-(y-fieldY)*z/fieldZoom;fieldZoom=z;applyFieldView();}
+            $('zoomIn').onclick=()=>zoomField(fieldZoom+.25);$('zoomOut').onclick=()=>zoomField(fieldZoom-.25);$('zoomReset').onclick=()=>zoomField(1);
+            $('focusField').onclick=()=>{const on=viewDesigner.classList.toggle('focus-field');$('focusField').textContent=on?'Exit Full Screen':'Full Screen';requestAnimationFrame(resizeCanvas);};
+            $('focusDefense').onclick=()=>$('toggleDefenseBtn').click();
+            $('panField').onclick=()=>{panMode=!panMode;$('panField').setAttribute('aria-pressed',String(panMode));$('panField').style.background=panMode?'#ddd':'';};
+            function touchCenter(ts){const a=ts[0],b=ts[1]||a;return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1};}
+            canvas.addEventListener('touchstart',e=>{if(e.touches.length<2&&!panMode)return;e.preventDefault();e.stopImmediatePropagation();if(touchId!==null){finishPointer({pointerId:'touch-'+touchId,pointerType:'touch'},true);touchId=null;}gesture=touchCenter(e.touches);gesture.count=e.touches.length;},{capture:true,passive:false});
+            window.addEventListener('touchmove',e=>{if(!gesture)return;e.preventDefault();e.stopImmediatePropagation();const n=touchCenter(e.touches),r=canvasContainer.getBoundingClientRect();if(gesture.count===e.touches.length){fieldX+=n.x-gesture.x;fieldY+=n.y-gesture.y;if(e.touches.length>1)zoomField(fieldZoom*n.d/gesture.d,n.x-r.left,n.y-r.top);else applyFieldView();}gesture={...n,count:e.touches.length};},{capture:true,passive:false});
+            for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{if(!gesture)return;e.stopImmediatePropagation();gesture=e.touches.length?{...touchCenter(e.touches),count:e.touches.length}:null;},{capture:true,passive:false});
+            canvas.addEventListener('pointerdown',e=>{if(!panMode||e.pointerType==='touch')return;e.stopImmediatePropagation();mousePan={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);},true);
+            canvas.addEventListener('pointermove',e=>{if(!mousePan)return;e.stopImmediatePropagation();fieldX+=e.clientX-mousePan.x;fieldY+=e.clientY-mousePan.y;mousePan={x:e.clientX,y:e.clientY};applyFieldView();},true);
+            for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{mousePan=null;},true);
             // Native touch events explicitly cancel scrolling, including on Safari.
             let touchId = null;
             const touchEvent = (e, t) => ({clientX:t.clientX, clientY:t.clientY, pointerId:'touch-'+t.identifier, pointerType:'touch', isPrimary:true, button:0, preventDefault:()=>{if(e.cancelable)e.preventDefault();}});
@@ -1129,17 +1158,17 @@
             canvas.addEventListener('pointercancel', e => finishPointer(e, true));
             canvas.addEventListener('lostpointercapture', e => finishPointer(e, true));
 
-            window.addEventListener('resize', () => { if (!viewDesigner.classList.contains('hidden')) resizeCanvas(); });
+            window.addEventListener('resize', () => { if (!viewDesigner.classList.contains('hidden')) {resizeCanvas();applyFieldView();} });
 
 
             const DRAFT_KEY='ffp_draft_v1';
             let baseline='';
-            function snapshot(){return {id:editingSavedPlayId,title:playNameInput.value,category:playCategorySelect.value,notes:coachingNotes.value,format:state.format,fieldLength:state.fieldLength,showDefense:state.showDefense,showEndZone:state.showEndZone,players:state.players,routes:state.routes,labels:state.labels};}
+            function snapshot(){return {id:editingSavedPlayId,title:playNameInput.value,category:playCategorySelect.value,notes:coachingNotes.value,format:state.format,losFraction:state.losFraction,fieldLength:state.fieldLength,showDefense:state.showDefense,showEndZone:state.showEndZone,players:state.players,routes:state.routes,labels:state.labels};}
             function clearDraft(){baseline=JSON.stringify(snapshot());try{localStorage.removeItem(scopedKey(DRAFT_KEY))}catch{} updateResume();}
             function updateResume(){ $('resumeDraft').classList.toggle('hidden',!readStorage(DRAFT_KEY)?.players); }
             function saveDraft(){if(viewDesigner.classList.contains('hidden'))return;const d=snapshot();if(JSON.stringify(d)!==baseline)writeStorage(DRAFT_KEY,d);}
             function newPlay(){editingSavedPlayId=null;playNameInput.value='New Play';coachingNotes.value='';playCategorySelect.value='Pass';state.history=[];loadFormation(true);baseline=JSON.stringify(snapshot());showView('designer');}
-            $('resumeDraft').onclick=()=>{const d=readStorage(DRAFT_KEY);if(!d?.players)return;editingSavedPlayId=savedPlays.some(p=>p.id===d.id)?d.id:null;playNameInput.value=d.title;playCategorySelect.value=d.category;coachingNotes.value=d.notes;Object.assign(state,{format:d.format,fieldLength:d.fieldLength,showDefense:d.showDefense,showEndZone:d.showEndZone,players:d.players,routes:d.routes,labels:d.labels,history:[]});fieldLengthSelect.value=String(d.fieldLength);defenseStatus.textContent=d.showDefense?'ON':'OFF';endZoneStatus.textContent=d.showEndZone?'ON':'OFF';[btn5v5,btn7v7].forEach((b,i)=>{b.className='px-2.5 py-1 font-marker text-xs sm:text-sm '+(state.format===(i?'7v7':'5v5')?'bg-zinc-900 text-white':'text-zinc-900')});baseline='';showView('designer');};
+            $('resumeDraft').onclick=()=>{const d=readStorage(DRAFT_KEY);if(!d?.players)return;editingSavedPlayId=savedPlays.some(p=>p.id===d.id)?d.id:null;playNameInput.value=d.title;playCategorySelect.value=d.category;coachingNotes.value=d.notes;Object.assign(state,{format:d.format,losFraction:d.losFraction ?? 0.68,fieldLength:d.fieldLength,showDefense:d.showDefense,showEndZone:d.showEndZone,players:d.players,routes:d.routes,labels:d.labels,history:[]});fieldLengthSelect.value=String(d.fieldLength);defenseStatus.textContent=d.showDefense?'ON':'OFF';endZoneStatus.textContent=d.showEndZone?'ON':'OFF';syncFormatButtons();baseline='';showView('designer');};
             setInterval(saveDraft,1500);window.addEventListener('pagehide',saveDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
             $('mirrorPlay').onclick=()=>{pushHistory();state.players.forEach(p=>p.x=1-p.x);state.routes.forEach(r=>(r.points||[]).forEach(p=>p.x=1-p.x));state.labels.forEach(p=>p.x=1-p.x);render();saveDraft();};
             $('categoryFilter').onchange=renderSavedPlays;
@@ -1171,10 +1200,11 @@
             $('shareOpenBook').onclick=()=>shareFFP(null,playbooks.find(p=>p.id===viewingPlaybookId));
 
             const tutorialSteps = [
-                ['Create a play','Tap New Play. Choose 5v5 or 7v7, field length, and whether to show the defense or end zone.'],
+                ['Field view','Use Full Screen for more drawing space, + or − to zoom, Pan to move the zoomed field, or pinch with two fingers. Tap the percentage to reset. Defense toggles defenders.'],
+                ['Create a play','Tap New Play. Choose 5v5, 7v7 or 11v11, field length, and whether to show the defense or end zone.'],
                 ['Set your formation','Use the Select tool and drag players into position. Tap a player to edit its details. Use the + tool to add a player.'],
                 ['Draw your routes','Choose the straight arrow or freehand route tool, then drag from a player along the field. Choose a route color and style. Use the eraser to remove mistakes.'],
-                ['Motion and ball transfers','Solid arrows are routes. Dashed arrows are pre-snap motion. Use solid routes for all post-snap movement, including QB runs. Crown the QB to keep the ball. Use H to draw the receiving runner’s entire handoff route, starting at that player. Possession transfers when the animated runner touches the current ball carrier. Use L for laterals: start on the ball carrier’s solid route at the release point and end on the receiving player’s route at the catch point. Both players run their solid routes; the ball transfers when the carrier reaches the lateral start. For RPO plays, crown the runner and passing options: selecting the runner enables the handoff; selecting a receiver or QB skips it.'],
+                ['Motion and ball transfers','Solid arrows are routes. B draws a blocking assignment with a perpendicular end bar. Dashed arrows are pre-snap motion. Use solid routes for all post-snap movement, including QB runs. Crown the QB to keep the ball. Use H to draw the receiving runner’s entire handoff route, starting at that player. Possession transfers when the animated runner touches the current ball carrier. Use L for laterals: start on the ball carrier’s solid route at the release point and end on the receiving player’s route at the catch point. Both players run their solid routes; the ball transfers when the carrier reaches the lateral start. For RPO plays, crown the runner and passing options: selecting the runner enables the handoff; selecting a receiver or QB skips it.'],
                 ['Crown and animate','Crown the intended final receiver or runner, or crown multiple players as alternative options. Tap Animate and choose a recipient if prompted. Tap Replay to choose another option or repeat the same one, or Stop to return to editing. Tap Export Animation after choosing a playback option to create a branded video or looping GIF, then share or download it. Video uses MP4 where supported; use GIF if MP4 is unavailable. Unconnected routes or ambiguous transfers may need adjustment.'],
                 ['Save your play','Tap Save Play, enter a name, select a category and add coaching notes. Find your work in My Plays.'],
                 ['Build and share','Open My Playbooks to group saved plays. Export or share a PDF, or create QB wristbands. Share individual plays as PNG images.'],
