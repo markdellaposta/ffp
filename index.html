@@ -169,7 +169,7 @@
                             <path d="M16 9h4v4"/>
                         </svg>
                     </button>
-                    <button type="button" data-tool="line" title="Straight Arrow Route (22.5° & 17px snap)" aria-label="Route" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
+                    <button type="button" data-tool="line" title="Straight Arrow Route (15° & 17px snap)" aria-label="Route" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
                         <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 18L19 5"/>
                             <path d="M12.5 5H19v6.5"/>
@@ -694,10 +694,10 @@
                 }
                 return null;
             }
-            function snapTo22Point5(anchor, target, w, h) {
+            function snapTo15Degrees(anchor, target, w, h) {
                 const ax = anchor.x * w, ay = anchor.y * h, dx = target.px - ax, dy = target.py - ay, dist = Math.hypot(dx, dy);
                 if (dist < 2) return { x: anchor.x, y: anchor.y };
-                const step = Math.PI / 8, snappedAngle = Math.round(Math.atan2(dy, dx) / step) * step;
+                const step = Math.PI / 12, snappedAngle = Math.round(Math.atan2(dy, dx) / step) * step;
                 return { x: Math.max(0.02, Math.min(0.98, (ax + Math.cos(snappedAngle) * dist) / w)), y: Math.max(0.02, Math.min(0.98, (ay + Math.sin(snappedAngle) * dist) / h)) };
             }
             function openPlayerEditor(p) {
@@ -1146,7 +1146,7 @@
                 const pos = posOf(e);
                 if (isErasing) { if (!eraseSnapshotPushed) { const before = boardHistory(); if (eraseAt(pos)) { redoStack=[]; state.history.push(before); if (state.history.length > 30) state.history.shift(); eraseSnapshotPushed = true; } } else eraseAt(pos); return; }
                 if (draggingPlayer) { if (dragStartPos && Math.hypot(pos.px - dragStartPos.px, pos.py - dragStartPos.py) > 4) { if (!didDragPlayer) pushHistory(); didDragPlayer = true; } if (didDragPlayer) { const nx=Math.max(0.02,Math.min(0.98,pos.x+dragOffset.x)),ny=Math.max(0.02,Math.min(0.98,pos.y+dragOffset.y)),dx=nx-draggingPlayer.x,dy=ny-draggingPlayer.y; for(const r of draggedRoutes||[]){for(const pt of r.points){pt.x+=dx;pt.y+=dy;}} draggingPlayer.x=nx;draggingPlayer.y=ny; render(); } }
-                else if (currentRoute) { if (currentRoute.type === 'line') currentRoute.points[1] = snapTo22Point5(currentRoute.points[0], pos, pos.w, pos.h); else { const last = currentRoute.points[currentRoute.points.length - 1]; if (Math.hypot((pos.x - last.x) * pos.w, (pos.y - last.y) * pos.h) > 4) currentRoute.points.push({ x: pos.x, y: pos.y }); } render(); }
+                else if (currentRoute) { if (currentRoute.type === 'line') currentRoute.points[1] = snapTo15Degrees(currentRoute.points[0], pos, pos.w, pos.h); else { const last = currentRoute.points[currentRoute.points.length - 1]; if (Math.hypot((pos.x - last.x) * pos.w, (pos.y - last.y) * pos.h) > 4) currentRoute.points.push({ x: pos.x, y: pos.y }); } render(); }
                 else if (state.tool === 'line' || state.tool === 'freehand') { const hitSnap = findRouteEndpointSnap(pos), nextSnap = hitSnap ? { x: hitSnap.x, y: hitSnap.y } : null; if (JSON.stringify(nextSnap) !== JSON.stringify(snapIndicator)) { snapIndicator = nextSnap; render(); } }
             }
             function finishPointer(e, cancelled = false) {
