@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ffp.basicapps.app/sitemap.xml
