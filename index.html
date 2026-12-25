@@ -353,6 +353,16 @@
 <div id="recipientModal" role="dialog" aria-modal="true" aria-labelledby="recipientHeading" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-3 max-h-[90vh] overflow-auto"><h2 id="recipientHeading" class="font-marker text-xl">Choose ball recipient</h2><p class="font-hand">Choose a crowned player for this playback.</p><div id="recipientChoices" class="flex flex-col gap-2"></div><button id="recipientCancel" type="button" class="marker-btn font-marker p-2">Cancel</button></div></div>
 <div id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialHeading" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-4 max-h-[90vh] overflow-auto"><div class="flex justify-between items-center"><span id="tutorialCount" class="font-marker text-sm"></span><button id="tutorialSkip" class="marker-btn font-marker px-2 py-1">Close</button></div><h2 id="tutorialHeading" class="font-marker text-2xl"></h2><p id="tutorialText" class="font-hand text-xl"></p><div class="flex gap-2"><button id="tutorialPrev" class="marker-btn font-marker p-2 flex-1">Back</button><button id="tutorialNext" class="marker-btn-dark font-marker p-2 flex-1">Next</button></div></div></div>
 <div id="afterSave" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4"><div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-3"><h2 class="font-marker text-2xl">Play saved!</h2><button id="afterNew" class="marker-btn-dark font-marker p-2">Create another</button><button id="afterBook" class="marker-btn font-marker p-2">Add to playbook</button><button id="afterExport" class="marker-btn font-marker p-2">Export PNG</button><button id="afterEdit" class="marker-btn font-marker p-2">Keep editing</button></div></div>
+<div id="afterBookModal" class="hidden fixed inset-0 z-[100] bg-black/50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="afterBookTitle">
+  <div class="marker-card bg-white p-5 w-full max-w-sm flex flex-col gap-3">
+    <h2 id="afterBookTitle" class="font-marker text-2xl">Add to playbook</h2>
+    <label for="afterBookSelect" class="font-hand text-lg">Choose a playbook</label>
+    <select id="afterBookSelect" class="marker-input font-hand text-lg px-3 py-3 w-full"></select>
+    <p id="afterBookHint" class="font-hand text-sm text-zinc-600" role="status"></p>
+    <button id="afterBookConfirm" type="button" class="marker-btn-dark font-marker p-3">Add to playbook</button>
+    <button id="afterBookCancel" type="button" class="marker-btn font-marker p-2">Back</button>
+  </div>
+</div>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const $ = (id) => document.getElementById(id);
@@ -1213,7 +1223,34 @@
             $('afterNew').onclick=()=>{closeModal('afterSave');newPlay()};
             $('afterEdit').onclick=()=>closeModal('afterSave');
             $('afterExport').onclick=()=>{closeModal('afterSave');$('exportPngBtn').click()};
-            $('afterBook').onclick=()=>{closeModal('afterSave');const options=playbooks.filter(p=>p.format===state.format);const choice=options.length?prompt('Choose playbook number, or 0 to create a new one:\n0. New playbook\n'+options.map((p,i)=>(i+1)+'. '+p.name).join('\n'),'0'):'0';if(choice===null)return;if(choice==='0'){openCreatePlaybookModal(null);pbModalFormatSelect.value=state.format;pbSelectedIds.add(editingSavedPlayId);renderPbChecklist();return;}const pb=options[Number(choice)-1];if(!pb)return;const next=playbooks.map(p=>p.id===pb.id?{...p,playIds:[...new Set([...p.playIds,editingSavedPlayId])]}:p);if(writeStorage(PLAYBOOKS_KEY,next)){playbooks=next;showToast('Added to playbook')}};
+            const afterBookSelect = $('afterBookSelect');
+            let afterBookOptions = [];
+            function updateAfterBookChoice(){
+                const choice = afterBookSelect.value;
+                $('afterBookConfirm').disabled = choice === '';
+                $('afterBookConfirm').textContent = choice === 'new' ? 'Create playbook' : 'Add to playbook';
+            }
+            $('afterBook').onclick=()=>{
+                afterBookOptions=playbooks.filter(p=>p.format===state.format);
+                afterBookSelect.replaceChildren();
+                if(afterBookOptions.length){const placeholder=new Option('Select a playbook…','');placeholder.disabled=true;afterBookSelect.add(placeholder);}
+                afterBookOptions.forEach((p,i)=>afterBookSelect.add(new Option(p.name,String(i))));
+                afterBookSelect.add(new Option('+ Create new playbook','new'));
+                afterBookSelect.value=afterBookOptions.length?'':'new';
+                $('afterBookHint').textContent=afterBookOptions.length?'Showing '+state.format+' playbooks.':'No '+state.format+' playbooks yet. Create one to add this play.';
+                updateAfterBookChoice();closeModal('afterSave');openModal('afterBookModal');afterBookSelect.focus();
+            };
+            afterBookSelect.onchange=updateAfterBookChoice;
+            $('afterBookCancel').onclick=()=>{closeModal('afterBookModal');openModal('afterSave');$('afterBook').focus();};
+            $('afterBookModal').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('afterBookCancel').click();}});
+            $('afterBookConfirm').onclick=()=>{
+                const choice=afterBookSelect.value;if(!choice)return;
+                if(choice==='new'){closeModal('afterBookModal');openCreatePlaybookModal(null);pbModalFormatSelect.value=state.format;pbSelectedIds.add(editingSavedPlayId);renderPbChecklist();return;}
+                const selected=afterBookOptions[Number(choice)];const pb=selected&&playbooks.find(p=>p.id===selected.id&&p.format===state.format);
+                if(!pb){$('afterBookHint').textContent='This playbook is no longer available. Go back and choose again.';return;}
+                const next=playbooks.map(p=>p.id===pb.id?{...p,playIds:[...new Set([...p.playIds,editingSavedPlayId])]}:p);
+                if(writeStorage(PLAYBOOKS_KEY,next)){playbooks=next;closeModal('afterBookModal');showToast('Added to playbook');}
+            };
             $('pbWristband').onclick=()=>{wristbook=playbooks.find(p=>p.id===viewingPlaybookId);closeModal('playbookDetailModal');openArmbandModal()};
             $('backupBtn').onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,savedPlays,playbooks},null,2)],{type:'application/json'}));a.href=url;a.download='ffp-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
             $('restoreBtn').onclick=()=>$('restoreFile').click();
