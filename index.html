@@ -630,11 +630,11 @@
                 const transfers=routes.filter(r=>r.style==='lateral');
                 const rpo=$('playCategorySelect').value==='RPO';
                 const motion=paths.some(x=>x.m.length>1)?1200:0, duration=motion+4000;
-                const routeTime=3000, passRelease=routeTime*.75, passArrival=routeTime;
+                const routeTime=3000;
                 const anchors=new Map();
-                // Relative ratings drive distance-based movement only in defensive modes.
+                // Use the same distance-based route timing in all playback modes.
                 const timing=new Map(), yScale=(getLosYFraction()-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength), xScale=state.format==='11v11'?53.333:25;
-                if(simulationConfig){for(const path of paths){if(path.p.team==='def')continue;
+                {for(const path of paths){if(path.p.team==='def')continue;
                     const list=path.r.length?path.r:path.m, rating=path.p.athletic||{}, speed={Slow:4,Average:5.5,Fast:7}[athleticRating(rating.speed)], accel=5, cut=.65;
                     const seg=[];let total=0, pixels=0;
                     for(let i=1;i<list.length;i++){const dx=(list[i].x-list[i-1].x)*xScale,dy=(list[i].y-list[i-1].y)/yScale,len=Math.hypot(dx,dy),px=dist(list[i],list[i-1]);if(len<1e-7)continue;seg.push({dx,dy,len,px});total+=len;pixels+=px;}
@@ -656,6 +656,28 @@
                     if(target){exchanges.push({t,target});consumed.add(target);holder=target;}
                 }
                 const sim=simulationConfig?{...simulationConfig}:null;
+                // Anticipation: solve for a future receiver position using physical field distances.
+                const passMetric=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/Math.max(.0001,yScale));
+                const passExchanges=exchanges.filter(e=>e.target===recipient||!rpo);
+                const passNeeded=!!(qb&&recipient&&recipient!==qb&&!recipient.handoffs.length&&!passExchanges.some(e=>e.target===recipient));
+                const passer=passExchanges.at(-1)?.target||qb;
+                const earliest=Math.max(motion+650,...passExchanges.map(e=>e.end||e.t));
+                const ballSpeed=20+5*ratingLevel(passer?.p.athletic?.armStrength);
+                function flightMs(release,arrival){return Math.max(180,passMetric(at(passer,release),at(recipient,arrival))/ballSpeed*1000);}
+                function interceptTime(release){for(let t=release+180;t<=duration;t+=10){if(t-release>=flightMs(release,t))return t;}return duration;}
+                let release=earliest,arrival=earliest+180,hurried=false;
+                if(passNeeded){
+                    const list=recipient.r.length?recipient.r:recipient.m;
+                    const depth=list.slice(1).reduce((sum,p,i)=>sum+passMetric(p,list[i]),0);
+                    const targetProgress=depth<=6?.9:depth<=12?.8:.72;
+                    let targetTime=motion+routeTime;
+                    for(let t=motion;t<=motion+routeTime;t+=20){if(baseProgress(recipient,(t-motion)/routeTime)>=targetProgress){targetTime=t;break;}}
+                    targetTime=Math.max(earliest+180,targetTime);
+                    release=earliest;
+                    for(let t=earliest;t<=targetTime-180;t+=10){if(t+flightMs(t,targetTime)<=targetTime)release=t;else break;}
+                    release=Math.min(release,Math.max(earliest,motion+2600));
+                    arrival=interceptTime(release);
+                }
                 const defenders=paths.filter(x=>x.p.team==='def'), attackers=paths.filter(x=>x.p.team!=='def');
                 const samples=[];const step=40;
                 if(sim&&defenders.length){
@@ -665,16 +687,19 @@
                     const deepCount=Number(sim.coverage.slice(-1))||0, deep=sorted.filter(d=>!rushers.has(d)).slice(0,deepCount), underneath=sorted.filter(d=>!rushers.has(d)&&!deep.includes(d));
                     const available=attackers.filter(a=>a!==qb), assignments=new Map();for(const d of underneath){const pool=available.filter(a=>![...assignments.values()].includes(a));assignments.set(d,(pool.length?pool:available).sort((a,b)=>metric(a.p,d.p)-metric(b.p,d.p))[0]);}
                     const homes=defenders.map(d=>{return {x:d.p.x,y:d.p.y};});
-                    let positions=homes.map(p=>({...p}));const velocity={Slow:4,Average:5.5,Fast:7}[sim.speed];
-                    for(let t=0;t<=duration+step;t+=step){samples.push(positions.map(p=>({...p})));if(t<motion+160)continue;positions=positions.map((p,i)=>{const d=defenders[i],home=homes[i];let target=home;const assigned=assignments.get(d);if(rushers.has(d)&&qb)target=at(qb,t-160);else if((sim.coverage==='Man-to-man'||sim.coverage==='Cover 1')&&assigned)target=at(assigned,t-160);else{const candidates=available.map(a=>at(a,t-160)).filter(a=>metric(a,home)<(deep.includes(d)?10:7)).sort((a,b)=>metric(a,p)-metric(b,p));if(candidates.length)target=candidates[0];}const distance=metric(p,target), f=Math.min(1,velocity*step/1000/Math.max(.001,distance));return {x:p.x+(target.x-p.x)*f,y:p.y+(target.y-p.y)*f};});}
+                    let positions=homes.map(p=>({...p}));const topSpeed={Slow:4,Average:5.5,Fast:7}[sim.speed]||5.5; const speeds=homes.map(()=>0);
+                    for(let t=0;t<=duration+step;t+=step){samples.push(positions.map(p=>({...p})));if(t<motion+160)continue;positions=positions.map((p,i)=>{const d=defenders[i],home=homes[i];let target=home;const assigned=assignments.get(d);if(rushers.has(d)&&qb)target=at(qb,t-160);else if((sim.coverage==='Man-to-man'||sim.coverage==='Cover 1')&&assigned)target=at(assigned,t-160);else{const candidates=available.map(a=>at(a,t-160)).filter(a=>metric(a,home)<(deep.includes(d)?10:7)).sort((a,b)=>metric(a,p)-metric(b,p));if(candidates.length)target=candidates[0];}const distance=metric(p,target); speeds[i]=distance<.05?0:Math.min(topSpeed,speeds[i]+5*step/1000); const f=Math.min(1,speeds[i]*step/1000/Math.max(.001,distance));return {x:p.x+(target.x-p.x)*f,y:p.y+(target.y-p.y)*f};});}
                 }
                 const defensiveAt=(path,t)=>{const i=defenders.indexOf(path);return samples.length&&i>=0?samples[Math.min(samples.length-1,Math.floor(t/step))][i]:at(path,t);};
+                if(passNeeded&&samples.length){
+                    for(let t=earliest;t<release;t+=40){const gap=Math.min(...defenders.map(d=>passMetric(at(passer,t),defensiveAt(d,t))));if(gap<2.0){release=t;arrival=interceptTime(release);hurried=true;break;}}
+                }
                 if(sim?.evaluate){
                     if(!qb||!recipient||!samples.length){alert('Simulation requires a QB, a ball recipient and defenders.');return;}
                     const los=getLosYFraction(), yard=(los-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength), fw=state.format==='11v11'?53.3:25;
                     const metric=(a,b)=>Math.hypot((a.x-b.x)*fw,(a.y-b.y)/yard);
                     const gain=p=>(los-p.y)/yard;
-                    const release=motion+passRelease, arrival=motion+passArrival;
+                    
                     const counts={}, trials=100;let total=0, separation=0;
                     // Each trial perturbs defender reaction and reach; these are heuristic, not calibrated probabilities.
                     for(let n=0;n<trials;n++){
@@ -684,7 +709,7 @@
                         let carrier=qb, outcome=null, yards=0, thrown=false, caught=false, flight=null;
                         const actual=exchanges.filter(e=>e.target===recipient||!rpo);
                         const passNeeded=recipient!==qb&&!recipient.handoffs.length&&!actual.some(e=>e.target===recipient);
-                        const throwAt=Math.max(release,...actual.map(e=>e.end||e.t));const arm=ratingLevel(qb.p.athletic?.armStrength), accuracy=ratingLevel(qb.p.athletic?.accuracy);const catchAt=Math.max(throwAt+250,Math.min(duration,throwAt+metric(at(qb,throwAt),at(recipient,arrival))/(20+arm*5)*1000));
+                        const throwAt=release;const arm=ratingLevel(passer.p.athletic?.armStrength), accuracy=ratingLevel(passer.p.athletic?.accuracy)-(hurried?.35:0);const catchAt=arrival;
                         separation+=gap(at(recipient,Math.min(duration,catchAt)),Math.min(duration,catchAt));
                         for(let t=motion;t<=duration;t+=40){
                             for(const e of actual){if(t>=e.t&&t<e.t+40&&!e.lateral)carrier=e.target;if(e.lateral&&t>=e.end&&t<e.end+40)carrier=e.target;}
@@ -731,7 +756,7 @@
                 function drawAt(c,t){const original=state.players, originalRoutes=state.routes,originalDefense=state.showDefense;try{if(sim)state.showDefense=true;state.routes=originalRoutes.filter(r=>!excluded.has(r.id));c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map(path=>({...path.p,...defensiveAt(path,t)}));drawPlayers(c,w,h);}finally{state.players=original;state.routes=originalRoutes;state.showDefense=originalDefense;}
                     if(qb&&(recipient||eligible.length||transfers.length)){let carrier=qb,ball=at(qb,t);const elapsed=t-motion;
                     for(const e of exchanges){if(t<e.t)break;if(e.lateral&&t<e.end){const f=(t-e.t)/Math.max(1,e.end-e.t);ball={x:e.from.x+(e.to.x-e.from.x)*f,y:e.from.y+(e.to.y-e.from.y)*f};break;}carrier=e.target;ball=at(carrier,t);}
-                    if(recipient&&elapsed>=passRelease&&carrier!==recipient&&!recipient.handoffs.length&&!exchanges.some(e=>e.lateral&&t>=e.t&&t<e.end)){const release=Math.max(motion+passRelease,...exchanges.filter(e=>e.t<=t).map(e=>e.end||e.t));const arrival=Math.max(motion+passArrival,release+250);const a=at(carrier,release),b=at(recipient,arrival),f=Math.max(0,Math.min(1,(t-release)/(arrival-release)));ball=f===1?at(recipient,t):{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
+                    if(passNeeded&&t>=release){const a=at(passer,release),b=at(recipient,arrival),f=Math.max(0,Math.min(1,(t-release)/Math.max(1,arrival-release)));ball=f===1?at(recipient,t):{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
                     c.save();c.translate(ball.x*w+9,ball.y*h-8);c.rotate(-.5);c.fillStyle='#92400e';c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.ellipse(0,0,8,5,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}
                 }
                 animationExport={duration,w,h,drawAt,title:$('playTitleInput')?.value||document.querySelector('#playTitle')?.value||'FFP Play',category:$('playCategorySelect').value,recipient:recipient?.p.label||''};
