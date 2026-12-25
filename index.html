@@ -614,11 +614,16 @@
                 const scenarioKey=groups.length?keyFor(selection):null;
                 const stored=anchor?.playerReadScenarios?.[scenarioKey]?.target;
                 const legacy=selected.length===1?selected[0].chain.at(-1)?.readRecipientId:null;
-                if(!chooseOutcome&&recipientIndex===null&&(stored||legacy))recipientIndex=stored||legacy;
-                if((crown.length>1||groups.length||(simulationConfig?.evaluate&&!crown.length)) && recipientIndex===null){
+                if(simulationConfig){
+                    if(!crown.length){alert('Crown an offensive ball recipient before running a defensive simulation.');return;}
+                    if(!crown.some(x=>x.p.id===recipientIndex))recipientIndex=null;
+                    if(recipientIndex===null&&crown.length===1)recipientIndex=crown[0].p.id;
+                    if(recipientIndex===null&&!chooseOutcome)recipientIndex=[stored,legacy].find(id=>crown.some(x=>x.p.id===id))??null;
+                }else if(!chooseOutcome&&recipientIndex===null&&(stored||legacy))recipientIndex=stored||legacy;
+                if((crown.length>1||(!simulationConfig&&groups.length)) && recipientIndex===null){
                     $('recipientHeading').textContent='Choose ball recipient';$('recipientModal').querySelector('p').textContent='Choose the outcome for this playback.';
                     const choices=$('recipientChoices'); choices.replaceChildren();
-                    const options=(groups.length||simulationConfig?.evaluate)?paths.filter(x=>x.p.team!=='def'):crown;
+                    const options=simulationConfig?crown:groups.length?paths.filter(x=>x.p.team!=='def'):crown;
                     for(const path of options){const b=document.createElement('button');b.type='button';b.className='marker-btn font-hand text-lg p-2 flex items-center gap-3';const dot=document.createElement('span');dot.className='rounded-full border-2 border-zinc-900 w-9 h-9 flex items-center justify-center font-marker';dot.style.backgroundColor=path.p.color||'#ffffff';dot.style.color=getContrastText(path.p.color||'#ffffff');dot.textContent=path.p.label||'•';b.append(dot,document.createTextNode(path===qb?'QB keeps the ball':(path.p.label||'Player')));b.onclick=()=>{closeModal('recipientModal');if(anchor){pushHistory();const live=state.routes.find(r=>r.id===anchor.id);if(live){live.playerReadScenarios={...live.playerReadScenarios,[scenarioKey]:{key:scenarioKey,selection:{...selection},target:path.p.id}};saveDraft();}}startPlayback(path.p.id,selection,sequence);};choices.append(b);}openModal('recipientModal');return;
                 }
                 const recipient=recipientIndex!==null?paths.find(x=>x.p.id===recipientIndex):crown[0];
