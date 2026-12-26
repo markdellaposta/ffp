@@ -628,9 +628,12 @@ addRatings(choices);
                 }
                 const recipient=recipientIndex!==null?paths.find(x=>x.p.id===recipientIndex):crown[0];
                 const transfers=routes.filter(r=>r.style==='lateral');
-                const rpo=$('playCategorySelect').value==='RPO';
-                const motion=paths.some(x=>x.m.length>1)?1200:0, duration=motion+4000;
-                const routeTime=3000;
+                const trick=$('playCategorySelect').value==='Trick';
+                const motion=paths.some(x=>x.m.length>1)?1200:0;
+                const routeY=(getLosYFraction()-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength);
+                const routeLength=path=>path.r.slice(1).reduce((sum,p,i)=>sum+Math.hypot((p.x-path.r[i].x)*getFieldWidth(),(p.y-path.r[i].y)/routeY),0);
+                const routeTime=Math.max(4000,Math.ceil((paths.reduce((sum,p)=>sum+routeLength(p),0)/2.6+paths.length*2+transfers.length*2)*1000/20)*20);
+                let duration=motion+routeTime;
                 const anchors=new Map();
                 // Use the same distance-based route timing in all playback modes.
                 const timing=new Map(), yScale=(getLosYFraction()-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength), xScale=getFieldWidth();
@@ -645,25 +648,31 @@ addRatings(choices);
                     timing.set(path,table);
                 }}
                 const baseProgress=(path,f)=>{const table=timing.get(path);if(!table)return f;const n=f*(table.length-1),i=Math.floor(n);return table[i]+((table[Math.min(i+1,table.length-1)]-table[i])*(n-i));};
-                const at=(path,t)=>{if(t<motion)return point(path.m,t/motion);const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const list=anchors.get(path)||[];let prev=[0,0],progress=baseProgress(path,f);for(const next of list){if(f<=next[0]){const a=baseProgress(path,prev[0]),b=baseProgress(path,next[0]);const ratio=b>a?(progress-a)/(b-a):(f-prev[0])/Math.max(.00001,next[0]-prev[0]);return point(path.r.length?path.r:path.m,prev[1]+(next[1]-prev[1])*Math.max(0,Math.min(1,ratio)));}prev=next;}if(list.length){const a=baseProgress(path,prev[0]);progress=prev[1]+Math.max(0,progress-a);}return point(path.r.length?path.r:path.m,progress);};
+                const progressTime=(path,pos)=>{const table=timing.get(path);if(!table)return pos;if(table.at(-1)===0)return 0;let lo=0,hi=table.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(table[mid]>=pos-.000001)hi=mid;else lo=mid+1;}return lo/(table.length-1);};
+                const at=(path,t)=>{if(t<motion)return point(path.m,t/motion);const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const list=anchors.get(path)||[];let prev=[0,0],progress=baseProgress(path,f);for(const next of list){if(f<=next[0]){const a=baseProgress(path,prev[0]),b=baseProgress(path,next[0]);const ratio=b>a?(progress-a)/(b-a):(f-prev[0])/Math.max(.00001,next[0]-prev[0]);return point(path.r.length?path.r:path.m,prev[1]+(next[1]-prev[1])*Math.max(0,Math.min(1,ratio)));}prev=next;}if(list.length){progress=baseProgress(path,Math.min(1,progressTime(path,prev[1])+Math.max(0,f-prev[0])));}return point(path.r.length?path.r:path.m,progress);};
                 const metricExchange=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/yScale);
-                const nearest=(path,p)=>{let best={f:0,d:Infinity};for(let i=0;i<=300;i++){const f=i/300,d=metricExchange(point(path.r.length?path.r:path.m,f),p);if(d<best.d)best={f,d};}return best;};
+                const nearest=(path,p)=>{const list=path.r.length?path.r:path.m;let best={f:0,d:metricExchange(list[0],p)},offset=0;const total=list.slice(1).reduce((n,b,i)=>n+dist(list[i],b),0);for(let i=1;i<list.length;i++){const a=list[i-1],b=list[i],dx=(b.x-a.x)*xScale,dy=(b.y-a.y)/yScale,len=dist(a,b);const u=Math.max(0,Math.min(1,((p.x-a.x)*xScale*dx+(p.y-a.y)/yScale*dy)/(dx*dx+dy*dy||1)));const d=metricExchange({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u},p);if(d<best.d)best={f:total?(offset+u*len)/total:0,d};offset+=len;}return best;};
                 const exchanges=[], consumed=new Set(), usedLaterals=new Set();let holder=qb,busyUntil=motion;
                 const eligible=paths.filter(x=>x.handoffs.length&&x.p.team!=='def');
-                const arrivalFor=(path,pos)=>{const prev=(anchors.get(path)||[]).at(-1)||[0,0];if(pos<prev[1]-.005)return Infinity;const goal=baseProgress(path,prev[0])+Math.max(0,pos-prev[1]);for(let t=Math.ceil(prev[0]*routeTime/10)*10;t<=routeTime;t+=10)if(baseProgress(path,t/routeTime)>=goal-.001)return motion+t;return Infinity;};
+                const arrivalFor=(path,pos)=>{const prev=(anchors.get(path)||[]).at(-1)||[0,0];if(pos<prev[1]-.005)return Infinity;const t=(prev[0]+Math.max(0,progressTime(path,pos)-progressTime(path,prev[1])))*routeTime;return t<=routeTime?motion+t:Infinity;};
                 const anchorAt=(path,t,pos)=>{const list=anchors.get(path)||[];list.push([(t-motion)/routeTime,pos]);anchors.set(path,list);};
+                const canReach=(from,seen=new Set())=>{if(!recipient||from===recipient)return true;if(seen.has(from))return false;seen=new Set(seen);seen.add(from);return paths.some(target=>target!==from&&target.p.team!=='def'&&!seen.has(target)&& (transfers.some(r=>nearest(from,r.points[0]).d<=1.2&&nearest(target,r.points.at(-1)).d<=1.2&&r.points.at(-1).y>=r.points[0].y-.0001)||target.handoffs.some(r=>r.points.some(p=>nearest(from,p).d<=1&&nearest(target,p).d<=1)))&&canReach(target,seen));};
                 for(let count=0;holder&&count<paths.length+transfers.length;count++){
+                    if(recipient&&holder===recipient)break;
                     const options=[];
-                    for(const r of transfers){if(usedLaterals.has(r))continue;const a=nearest(holder,r.points[0]);if(a.d>1.2)continue;for(const target of paths){if(target===holder||target.p.team==='def'||(rpo&&target!==recipient))continue;const b=nearest(target,r.points.at(-1));if(b.d>1.2)continue;const from=point(holder.r,a.f),to=point(target.r,b.f);if(to.y<from.y-.0001)continue;const flight=Math.max(180,metricExchange(from,to)/12*1000);const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f)-flight);if(t+flight>motion+routeTime)continue;options.push({t,end:t+flight,target,a,b,from,to,lateral:true,r,flight,score:a.d+b.d});}}
-                    for(const target of eligible){if(target===holder||consumed.has(target)||(rpo&&target!==recipient))continue;let best=null;for(const r of target.handoffs)for(const p of r.points){const a=nearest(holder,p),b=nearest(target,p);if(a.d>1||b.d>1)continue;const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f));if(t>motion+routeTime)continue;const score=a.d+b.d;if(!best||score<best.score-.05||(Math.abs(score-best.score)<=.05&&t<best.t))best={t,target,a,b,score};}if(best)options.push(best);}
+                    for(const r of transfers){if(usedLaterals.has(r))continue;const a=nearest(holder,r.points[0]);if(a.d>1.2)continue;for(const target of paths){if(target===holder||target.p.team==='def'||(!trick&&recipient&&!canReach(target,new Set([holder]))))continue;const b=nearest(target,r.points.at(-1));if(b.d>1.2)continue;const from=point(holder.r,a.f),to=point(target.r,b.f);if(to.y<from.y-.0001)continue;const flight=Math.max(180,metricExchange(from,to)/12*1000);const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f)-flight);if(t+flight>motion+routeTime)continue;options.push({t,end:t+flight,target,a,b,from,to,lateral:true,r,flight,score:a.d+b.d});}}
+                    for(const target of eligible){if(target===holder||consumed.has(target)||(!trick&&recipient&&!canReach(target,new Set([holder]))))continue;let best=null;for(const r of target.handoffs)for(const p of [r.points.at(-1),...r.points.slice(0,-1)]){const a=nearest(holder,p),b=nearest(target,p);if(a.d>1||b.d>1)continue;const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f));if(t>motion+routeTime)continue;const score=a.d+b.d+(p===r.points.at(-1)?0:2);if(!best||score<best.score-.05||(Math.abs(score-best.score)<=.05&&t<best.t))best={t,target,a,b,score};}if(best)options.push(best);}
                     options.sort((a,b)=>a.t-b.t||a.score-b.score);const e=options[0];if(!e)break;
                     anchorAt(holder,e.t,e.a.f);if(e.lateral){anchorAt(e.target,e.end,e.b.f);if(at(e.target,e.t).y<e.from.y-.0001){anchors.get(holder).pop();anchors.get(e.target).pop();usedLaterals.add(e.r);continue;}usedLaterals.add(e.r);}else{anchorAt(e.target,e.t,e.b.f);consumed.add(e.target);}exchanges.push(e);holder=e.target;busyUntil=e.end||e.t;
                 }
                 const sim=simulationConfig?{...simulationConfig}:null;
                 // Anticipation: solve for a future receiver position using physical field distances.
                 const passMetric=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/Math.max(.0001,yScale));
-                const passExchanges=exchanges.filter(e=>e.target===recipient||!rpo);
-                const passNeeded=!!(qb&&recipient&&recipient!==qb&&!recipient.handoffs.length&&!passExchanges.some(e=>e.target===recipient));
+                const passExchanges=exchanges;
+                const plannedExchange=recipient&&(recipient.handoffs.length>0||transfers.some(r=>nearest(recipient,r.points.at(-1)).d<=1.2));
+                let passNeeded=!!(qb&&recipient&&recipient!==qb&&!plannedExchange&&!passExchanges.some(e=>e.target===recipient)&&(trick||!passExchanges.length));
+                duration=Math.min(duration,Math.max(motion+4000,...paths.filter(p=>p.p.team!=='def').map(p=>{const last=(anchors.get(p)||[]).at(-1)||[0,0];return motion+(last[0]+Math.max(0,progressTime(p,1)-progressTime(p,last[1])))*routeTime+500;})));
+
                 const passer=passExchanges.at(-1)?.target||qb;
                 const earliest=Math.max(motion+650,...passExchanges.map(e=>e.end||e.t));
                 const ballSpeed=20+5*ratingLevel(passer?.p.athletic?.armStrength);
@@ -674,8 +683,8 @@ addRatings(choices);
                     const list=recipient.r.length?recipient.r:recipient.m;
                     const depth=list.slice(1).reduce((sum,p,i)=>sum+passMetric(p,list[i]),0);
                     const targetProgress=depth<=6?.9:depth<=12?.8:.72;
-                    let targetTime=motion+routeTime;
-                    for(let t=motion;t<=motion+routeTime;t+=20){if(baseProgress(recipient,(t-motion)/routeTime)>=targetProgress){targetTime=t;break;}}
+                    let targetTime=duration;
+                    for(let t=motion;t<=duration;t+=20){if(baseProgress(recipient,(t-motion)/routeTime)>=targetProgress){targetTime=t;break;}}
                     targetTime=Math.max(earliest+180,targetTime);
                     release=earliest;
                     for(let t=earliest;t<=targetTime-180;t+=10){if(t+flightMs(t,targetTime)<=targetTime)release=t;else break;}
@@ -698,6 +707,7 @@ addRatings(choices);
                 if(passNeeded&&samples.length){
                     for(let t=earliest;t<release;t+=40){const gap=Math.min(...defenders.map(d=>passMetric(at(passer,t),defensiveAt(d,t))));if(gap<2.0){release=t;arrival=interceptTime(release);hurried=true;break;}}
                 }
+                if(passNeeded&&trick&&at(passer,release).y<getLosYFraction())passNeeded=false;
                 if(sim?.evaluate){
                     if(!qb||!recipient||!samples.length){alert('Simulation requires a QB, a ball recipient and defenders.');return;}
                     const los=getLosYFraction(), yard=(los-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength), fw=getFieldWidth();
@@ -711,8 +721,7 @@ addRatings(choices);
                         const dp=(d,t)=>defensiveAt(d,Math.max(motion,t-delay));
                         const gap=(p,t)=>Math.min(...defenders.map(d=>metric(p,dp(d,t))));
                         let carrier=qb, outcome=null, yards=0, thrown=false, caught=false, flight=null;
-                        const actual=exchanges.filter(e=>e.target===recipient||!rpo);
-                        const passNeeded=recipient!==qb&&!recipient.handoffs.length&&!actual.some(e=>e.target===recipient);
+                        const actual=exchanges;
                         const throwAt=release;const arm=ratingLevel(passer.p.athletic?.armStrength), accuracy=ratingLevel(passer.p.athletic?.accuracy)-(hurried?.35:0);const catchAt=arrival;
                         separation+=gap(at(recipient,Math.min(duration,catchAt)),Math.min(duration,catchAt));
                         for(let t=motion;t<=duration;t+=40){
@@ -847,6 +856,12 @@ $('animatePlay').textContent='■ Stop';$('animationStatus').textContent='Playin
                     for(const pt of [r.points.at(-1),r.points[0]]){const d=Math.hypot(pt.x*pos.w-pos.px,pt.y*pos.h-pos.py);if(d<bestDistance){bestDistance=d;best={x:pt.x,y:pt.y,playerId:r.playerId,color:r.color};}}}
                 return best;
             }
+function findExchangeSnap(pos, excludeOwner=null, excludeRoute=null) {
+ let best=null, distance=24/Math.max(1,fieldZoom);
+ for(const r of state.routes){if(!movementRoute(r)||r.id===excludeRoute||r.style==='block'||(excludeOwner&&r.playerId===excludeOwner)||state.players.some(p=>p.id===r.playerId&&p.team==='def'))continue;
+ for(let i=1;i<r.points.length;i++){const a=r.points[i-1],b=r.points[i],dx=(b.x-a.x)*pos.w,dy=(b.y-a.y)*pos.h;const t=Math.max(0,Math.min(1,((pos.px-a.x*pos.w)*dx+(pos.py-a.y*pos.h)*dy)/(dx*dx+dy*dy||1)));const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,d=Math.hypot(x*pos.w-pos.px,y*pos.h-pos.py);if(d<distance){distance=d;best={x,y,playerId:r.playerId,routeId:r.id};}}
+ }return best;
+}
 function cleanStroke(route,w,h,joined){
  const pts=route.points,a=pts[0],b=pts.at(-1),x=a.x*w,y=a.y*h,px=b.x*w,py=b.y*h,len=Math.hypot(px-x,py-y);
  if(!joined&&['solid','dashed'].includes(route.style)&&len>=12&&pts.slice(2).every(p=>distToSegment(p.x*w,p.y*h,x,y,px,py)<=Math.max(4,len*.045))){
@@ -1323,11 +1338,12 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             const HOLD_MS=350, DRAG_PX=6;
             function commitGesture(before){redoStack=[];state.history.push(before);if(state.history.length>30)state.history.shift();}
             function beginRoute(pos,p,tool){
-                const snapped=p||state.routeStyle==='lateral'?null:findRouteEndpointSnap(pos);
+                const snapped=state.routeStyle==='lateral'?findExchangeSnap(pos):p?null:findRouteEndpointSnap(pos);
                 const origin=p&&state.routeStyle!=='lateral'?{x:p.x,y:p.y}:snapped?{x:snapped.x,y:snapped.y}:p?{x:p.x,y:p.y}:{x:pos.x,y:pos.y};
                 snapIndicator=snapped?{x:snapped.x,y:snapped.y}:null;
                 const owner=p?.id||snapped?.playerId;
-                currentRoute={id:uid(),type:tool,color:['solid','dashed'].includes(state.routeStyle)?(p?.color||state.players.find(q=>q.id===owner)?.color||snapped?.color||state.routeColor):state.routeColor,style:state.routeStyle,...(state.routeStyle!=='lateral'&&owner?{playerId:owner}:{}),points:[origin,{...origin}]};
+                currentRoute={id:uid(),type:tool,color:['solid','dashed','handoff'].includes(state.routeStyle)?(p?.color||state.players.find(q=>q.id===owner)?.color||snapped?.color||state.routeColor):state.routeColor,style:state.routeStyle,...(state.routeStyle!=='lateral'&&owner?{playerId:owner}:{}),points:[origin,{...origin}]};
+                if(state.routeStyle==='lateral'&&snapped){currentRoute.exchangeStart={routeId:snapped.routeId,playerId:snapped.playerId};}
             }
             function startPointer(e){
                 if(playbackOverlay||activePointer!==null||!e.isPrimary||e.button!==0)return;
@@ -1353,10 +1369,12 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 if(g.mode==='move'){
                     const p=g.player,nx=Math.max(.02,Math.min(.98,pos.x+g.offset.x)),ny=Math.max(.02,Math.min(.98,pos.y+g.offset.y)),dx=nx-p.x,dy=ny-p.y;
                     for(const r of g.routes)for(const pt of r.points){pt.x+=dx;pt.y+=dy;}
+                    for(const r of state.routes.filter(r=>r.style==='lateral'))for(const [key,idx] of [['exchangeStart',0],['exchangeEnd',r.points.length-1]])if(r[key]&&[...g.routes].some(a=>a.id===r[key].routeId)){r.points[idx].x+=dx;r.points[idx].y+=dy;}
                     p.x=nx;p.y=ny;g.changed=true;
                 }else if(g.mode==='erase'){g.changed=eraseAt(pos)||g.changed;}
                 else if(g.mode==='route'){
-                    if(currentRoute.type==='line')currentRoute.points[1]=snapTo5Degrees(currentRoute.points[0],pos,pos.w,pos.h);
+                    if(currentRoute.style==='lateral'){const snap=findExchangeSnap(pos,currentRoute.exchangeStart?.playerId,currentRoute.exchangeStart?.routeId);currentRoute.points=[currentRoute.points[0],snap?{x:snap.x,y:snap.y}:{x:pos.x,y:pos.y}];snapIndicator=snap; }
+                    else if(currentRoute.type==='line')currentRoute.points[1]=snapTo5Degrees(currentRoute.points[0],pos,pos.w,pos.h);
                     else{const last=currentRoute.points.at(-1);if(Math.hypot((pos.x-last.x)*pos.w,(pos.y-last.y)*pos.h)>4)currentRoute.points.push({x:pos.x,y:pos.y});}
                 }
                 render();
@@ -1376,13 +1394,14 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                     else if(g.tool==='player'){pushHistory();state.players.push({id:uid(),team:'off',label:'',x:g.pos.x,y:g.pos.y,color:'#ffffff',hasCrown:false});}
                 }else if(g.mode==='route'&&currentRoute){
                     const pos=posOf(e),r=currentRoute,origin=r.points[0];
-                    if(r.type==='line')r.points[1]=snapTo5Degrees(origin,pos,pos.w,pos.h);
+                    if(r.style==='lateral'){const end=findExchangeSnap(pos,r.exchangeStart?.playerId,r.exchangeStart?.routeId);r.points=[origin,end?{x:end.x,y:end.y}:{x:pos.x,y:pos.y}];if(end)r.exchangeEnd={routeId:end.routeId,playerId:end.playerId};}
+                    else if(r.type==='line')r.points[1]=snapTo5Degrees(origin,pos,pos.w,pos.h);
                     else r.points.push({x:pos.x,y:pos.y});
                     let joined=false;const last=r.points.at(-1),snap=r.style==='lateral'?null:findRouteEndpointSnap(pos,r.playerId,true);
                     if(snap&&!sameJoint(snap,origin)){joined=true;last.x=snap.x;last.y=snap.y;}
-                    if(r.type==='freehand'&&smartDrawing)r.points=cleanStroke(r,pos.w,pos.h,joined);
+                    if(r.style!=='lateral'&&r.type==='freehand'&&smartDrawing)r.points=cleanStroke(r,pos.w,pos.h,joined);
                     r.points=r.points.filter((pt,i,all)=>i===0||!sameJoint(pt,all[i-1]));
-                    if(r.points.length>1){commitGesture(g.before);state.routes.push(r);}
+                    if(r.points.length>1){if(r.style==='handoff'){const receiver=state.players.find(p=>p.id===r.playerId&&p.team!=='def');if(receiver)r.color=receiver.color;else{showToast('Start the handoff at the receiving player or their route.');currentRoute=null;snapIndicator=null;render();return;}}commitGesture(g.before);state.routes.push(r);}
                 }else if(g.changed)commitGesture(g.before);
                 const drawn=!cancelled&&g.mode==='route';currentRoute=null;snapIndicator=null;render();saveDraft();
                 if(drawn&&playerReadGroups(state.players,state.routes).length)quickTip('playerReads');
@@ -1526,8 +1545,8 @@ drawing:['Draw a route','Drag from a player. Straight strokes snap to the neares
 preset:['Preset routes','Choose a route and direction. Break depth sets where the player turns.'],
 qb:['QB routes','Draw a run or rollout before a throw. Crown the QB for a keeper.'],
 motion:['Motion','Draw a dotted path for movement before the snap.'],
-handoff:['Handoff','Draw the runner’s H path through the ball carrier. Their routes are timed to meet at the exchange.'],
-lateral:['Lateral','Start the L line at the carrier’s planned release point and end it behind or level with the carrier, on the receiving runner’s route.'],
+handoff:['Handoff','Start H at the player receiving the ball or their route. H uses that player’s colour. End at the intended exchange point, then draw their solid running route. For another handoff, start H at the next receiver. Exchanges follow ball possession automatically.'],
+lateral:['Lateral','Draw the L line from one running route to another. Both ends snap to nearby routes. End behind or level with the carrier.'],
 animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, or Share to export the animation.'],
 simulation:['Reactive defense','Adjust player attributes in Animate with Defense on. Simulations are estimates.'],
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
