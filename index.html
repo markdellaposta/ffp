@@ -700,7 +700,7 @@
                     const metric=(a,b)=>Math.hypot((a.x-b.x)*fw,(a.y-b.y)/yard);
                     const gain=p=>(los-p.y)/yard;
                     
-                    const counts={}, trials=100;let total=0, separation=0;
+                    const counts={}, trials=100;let total=0, separation=0, completions=0, touchdowns=0;
                     // Each trial perturbs defender reaction and reach; these are heuristic, not calibrated probabilities.
                     for(let n=0;n<trials;n++){
                         const delay=80+Math.random()*240, reach=.65+Math.random()*.7;
@@ -723,21 +723,23 @@
                                 if(Math.random()>probability){outcome='Incomplete';break;}if(Math.random()<(.12-ratingLevel(recipient.p.athletic?.hands)*.09)){outcome='Dropped pass';break;}carrier=recipient;caught=true;
                             }
                             const pos=at(carrier,t);yards=gain(pos);
+                            if(state.showEndZone&&pos.y<=.14&&pos.y>=0&&pos.x>=0&&pos.x<=1&&(!passNeeded||caught)){outcome="Touchdown";yards=state.fieldLength;break;}
                             if(t>motion+200&&gap(pos,t)<reach*(1-ratingLevel(carrier.p.athletic?.agility)*.22)){outcome=passNeeded&&!thrown?'Sack':caught?'Complete (flag pull)':'Flag pull';break;}
                         }
                         if(!outcome)outcome=passNeeded?(caught?'Complete':'Incomplete'):(carrier===recipient?'Run finished':'Exchange missed');
                         if(['Incomplete','Interception','Underthrown','Inaccurate pass','Dropped pass'].includes(outcome))yards=0;
+                        if(caught)completions++;if(outcome==="Touchdown")touchdowns++;
                         counts[outcome]=(counts[outcome]||0)+1;total+=yards;
                     }
                     const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Simulation results';$('recipientModal').querySelector('p').textContent=sim.coverage+' • '+trials+' heuristic trials • Target: '+recipient.p.label;
                     function line(text){const p=document.createElement('p');p.className='font-hand text-lg';p.textContent=text;choices.append(p);}
                     for(const [name,count] of Object.entries(counts).sort((a,b)=>b[1]-a[1]))line(name+': '+count+'%');
-                    if(passNeededForDisplay())line('Completion rate: '+((counts['Complete']||0)+(counts['Complete (flag pull)']||0))+'%');line('Average gain: '+(total/trials).toFixed(1)+' yd');if(passNeededForDisplay())line('Average target separation: '+(separation/trials).toFixed(1)+' yd');
-                    function passNeededForDisplay(){return recipient!==qb&&!recipient.handoffs.length&&!exchanges.some(e=>e.target===recipient);}
+                    if(passNeededForDisplay())line('Completion rate: '+(100*completions/trials).toFixed(0)+'%');if(state.showEndZone)line('Touchdown rate: '+(100*touchdowns/trials).toFixed(0)+'%');line('Average gain: '+(total/trials).toFixed(1)+' yd');if(passNeededForDisplay())line('Average target separation: '+(separation/trials).toFixed(1)+' yd');
+                    function passNeededForDisplay(){return passNeeded;}
                     const passing=passNeededForDisplay(), avgSep=separation/trials, avgGain=total/trials;
                     const heading=document.createElement('h3');heading.className='font-marker text-xl mt-3';heading.textContent='Tactical analysis';choices.append(heading);
                     if(passing){
-                        const completed=(counts['Complete']||0)+(counts['Complete (flag pull)']||0);
+                        const completed=100*completions/trials;
                         line(completed>=65?'Why it works: The selected target is caught consistently against '+sim.coverage+' in this model.':completed>=40?'Mixed results: The selected route produces some catches against '+sim.coverage+', but is not consistently reliable.':'Why it struggles: The selected target is difficult to complete a pass to against '+sim.coverage+' in this model.');
                         line(avgSep>=3?'Spacing: The target has room from the nearest defender around the modeled catch time.':avgSep>=1.5?'Spacing: The target has a modest window, so timing and accuracy matter.':'Spacing: A defender stays close to the target around the modeled catch time, limiting the passing window.');
                     }else{
