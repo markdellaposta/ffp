@@ -120,7 +120,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-3 mb-4">
                 <input id="savedPlaysSearch" type="text" placeholder="Search saved plays..." class="marker-input flex-1 min-w-[220px] px-3.5 py-2 text-lg font-hand">
-                <select id="categoryFilter" class="marker-input font-hand px-2 py-2"><option value="">All categories</option><option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option></select><span id="savedPlaysCountBadge" class="font-marker text-sm text-zinc-700 px-2">0 plays</span>
+                <select id="categoryFilter" class="marker-input font-hand px-2 py-2"><option value="">All categories</option><option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option><option>Defense</option></select><span id="savedPlaysCountBadge" class="font-marker text-sm text-zinc-700 px-2">0 plays</span>
             </div>
             <div id="savedPlaysGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto pb-4 pr-1"></div>
         </section>
@@ -140,7 +140,7 @@
                     <button type="button" class="back-home-btn marker-btn px-3 py-1 font-marker text-xs sm:text-sm">← Home</button>
                     <input id="playNameInput" type="text" maxlength="50" value="New Play" class="marker-input px-2.5 py-1 text-base font-marker w-36 sm:w-48">
                     <select id="playCategorySelect" class="marker-input px-2 py-1 text-sm font-hand font-bold">
-                        <option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option>
+                        <option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option><option>Defense</option>
                     </select>
                     <div class="flex items-center border-2 border-zinc-900 rounded-lg overflow-hidden bg-white">
                         <button type="button" id="btn5v5" class="px-2.5 py-1 font-marker text-xs sm:text-sm bg-zinc-900 text-white">5v5</button>
@@ -261,7 +261,7 @@
             <div class="flex items-center justify-between mb-3"><h3 class="font-marker text-2xl">Save Play</h3><button type="button" id="savePlayModalClose" class="marker-btn px-2 py-0.5 text-xs font-marker">✕</button></div>
             <div class="flex flex-col gap-3 mb-4">
                 <input id="savePlayTitleInput" type="text" maxlength="50" class="marker-input px-3 py-2 text-lg font-hand">
-                <select id="savePlayTypeSelect" class="marker-input px-3 py-2 text-lg font-hand"><option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option></select>
+                <select id="savePlayTypeSelect" class="marker-input px-3 py-2 text-lg font-hand"><option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option><option>Defense</option></select>
                 <textarea id="savePlayNotesInput" rows="3" class="marker-input lined-notes px-3 py-2 text-base font-hand resize-none"></textarea>
             </div>
             <div class="flex justify-end gap-2"><button type="button" id="savePlayModalCancel" class="marker-btn px-3.5 py-1.5 font-marker text-sm">Cancel</button><button type="button" id="savePlayModalConfirm" class="marker-btn-dark px-4 py-1.5 font-marker text-sm">Save to Saved Plays</button></div>
@@ -332,7 +332,7 @@
         <div class="marker-card bg-[#fcfcfa] w-full max-w-xs p-5 max-h-[90dvh] overflow-y-auto">
             <h3 class="font-marker text-xl mb-3">Edit Player</h3>
             <input id="modalPlayerLabel" type="text" maxlength="4" placeholder="Label (optional)" class="marker-input w-full px-3 py-2 text-lg font-marker uppercase mb-3">
-            <label class="flex items-center gap-2 font-hand text-base mb-3 cursor-pointer"><input id="modalPlayerCrown" type="checkbox" class="w-4 h-4 accent-zinc-900"><span>Crown (hasCrown)</span></label>
+            <label class="flex items-center gap-2 font-hand text-base mb-3 cursor-pointer"><input id="modalPlayerCrown" type="checkbox" class="w-4 h-4 accent-zinc-900"><span>Crown (ball recipient)</span></label>
             <div id="modalColorPicker" class="flex flex-wrap items-center gap-2 mb-4">
                 <button type="button" data-pcolor="#ffffff" class="w-6 h-6 rounded-full bg-white border-2 border-zinc-900"></button>
                 <button type="button" data-pcolor="#111827" class="w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-900"></button>
@@ -526,7 +526,7 @@
             function drawRoutes(c, w, h, scale = 1) {
                 const all = currentRoute ? [...state.routes, currentRoute] : state.routes;
                 all.forEach(r => {
-                    if (!r.points || r.points.length < 2) return;
+                    if (!r.points || r.points.length < 2 || (!state.showDefense&&state.players.some(p=>p.team==='def'&&p.id===r.playerId))) return;
                     const color = r.color || '#111827', lw = (r.style === 'thick' ? 6.5 : 3.6) * scale;
                     c.save(); c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
                     if (r.style === 'dashed') c.setLineDash([10 * scale, 7 * scale]);
@@ -565,7 +565,7 @@
                         c.strokeStyle = '#dc2626'; c.lineWidth = compact ? 3 : 4;
                         c.beginPath(); c.moveTo(px - xr, py - xr); c.lineTo(px + xr, py + xr); c.moveTo(px + xr, py - xr); c.lineTo(px - xr, py + xr); c.stroke();
                     }
-                    if (p.hasCrown) {
+                    if (p.hasCrown && p.team !== 'def') {
                         const cw = r * 0.55, ch = r * 0.62;
                         c.fillStyle = '#facc15'; c.strokeStyle = '#1a1a1a'; c.lineWidth = compact ? 1.5 : 2;
                         c.beginPath(); c.moveTo(px - cw, py - r - 3); c.lineTo(px - cw * 1.15, py - r - ch); c.lineTo(px, py - r - ch * 0.55); c.lineTo(px + cw * 1.15, py - r - ch); c.lineTo(px + cw, py - r - 3); c.closePath(); c.fill(); c.stroke();
@@ -583,17 +583,158 @@
                 walk(player,[]);return result;
             }
             function playerReadGroups(players,routes){return players.filter(p=>p.team!=='def'&&['QB','SNP','RB'].includes(p.label?.trim().toUpperCase())).map(player=>({player,reads:playerReadPaths(player,routes)})).filter(g=>g.reads.length>1);}
-            let simulationConfig=null;
+            const crownCount=players=>players.filter(p=>p.team!=='def'&&p.hasCrown).length;
+            let simulationConfig=null, cancelEvaluation=()=>{};
             function chooseSimulation(){
-                const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Animate / Simulate';$('recipientModal').querySelector('p').textContent='Choose standard animation, reactive defense or play evaluation (beta).';
+                cancelEvaluation();const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Animate / Simulate';$('recipientModal').querySelector('p').textContent='Choose standard animation, reactive defense or play evaluation (beta).';
                 const standard=document.createElement('button');standard.className='marker-btn font-hand p-2';standard.textContent='Standard animation';standard.onclick=()=>{simulationConfig=null;closeModal('recipientModal');startPlayback();};choices.append(standard);
                 const coverage=state.defenseScheme||'Custom zone';if(!state.showDefense){const note=document.createElement('p');note.textContent='Choose a formation using Defense to enable reactive playback.';choices.append(note);openModal('recipientModal');return;}const note=document.createElement('p');note.textContent='Defense: '+coverage;choices.append(note);
                 const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Advanced settings';details.append(summary);
                 function setting(label,values){const l=document.createElement('label');l.className='block font-hand';l.textContent=label;const select=document.createElement('select');select.className='marker-btn w-full p-2';for(const v of values)select.add(new Option(v,v));l.append(select);details.append(l);return select;}
                 const rush=setting('Rushers',['0','1','2']);rush.value=coverage==='Double Rush'?'2':'1';const speed=setting('Defensive speed',['Slow','Average','Fast']);speed.value='Average';choices.append(details);
 addRatings(choices);
-                const simulate=document.createElement('button');simulate.className='marker-btn-dark font-hand p-2';simulate.textContent='Reactive defense • free beta';simulate.onclick=()=>{simulationConfig={coverage:coverage,rush:Number(rush.value),speed:speed.value};closeModal('recipientModal');startPlayback();quickTip('simulation');};choices.append(simulate);const evaluate=document.createElement('button');evaluate.className='marker-btn-dark font-hand p-2';evaluate.textContent='Simulate play • 100 trials';evaluate.onclick=()=>{simulationConfig={coverage,rush:Number(rush.value),speed:speed.value,evaluate:true};closeModal('recipientModal');startPlayback();};choices.append(evaluate);openModal('recipientModal');
+                const simulate=document.createElement('button');simulate.className='marker-btn-dark font-hand p-2';simulate.textContent='Reactive defense • free beta';simulate.onclick=()=>{simulationConfig={coverage:coverage,rush:Number(rush.value),speed:speed.value};closeModal('recipientModal');startPlayback();quickTip('simulationV2');};choices.append(simulate);const evaluate=document.createElement('button');evaluate.className='marker-btn-dark font-hand p-2';evaluate.textContent='Simulate play • 100 trials';evaluate.onclick=()=>{simulationConfig={coverage,rush:Number(rush.value),speed:speed.value,evaluate:true};closeModal('recipientModal');startPlayback();quickTip('simulationV2');};choices.append(evaluate);openModal('recipientModal');
             }
+            // Shared yard-based movement model for reactive playback and repeatable trials.
+            const FFP_SPEED={Slow:4,Average:5.5,Fast:7}, FFP_ACCEL=5;
+            function footballStep(p,target,speed,dt,stop=true){
+                const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy);
+                const desired=Math.min(speed,stop?Math.sqrt(2*FFP_ACCEL*d):speed,d/dt);
+                const vx=d?dx/d*desired:0,vy=d?dy/d*desired:0;
+                const ax=vx-p.vx,ay=vy-p.vy,a=Math.hypot(ax,ay),f=a?Math.min(1,FFP_ACCEL*dt/a):1;
+                p.vx+=ax*f;p.vy+=ay*f;
+                p.x+=p.vx*dt;p.y+=p.vy*dt;
+            }
+            function footballTrial(cfg,seed,record=false){
+                let rng=seed>>>0;
+                const random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
+                const {paths,homes,qb,recipient,passer,passNeeded,exchanges,motion,duration,los,xScale,yScale,endZone,fieldLength,coverage,rush,speed,manual,scripted,defenseOnly,trick,release,earliest}=cfg;
+                const dt=.05,step=50,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),metric=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),toY=p=>({x:p.x*xScale,y:(los-p.y)/yScale}),toN=p=>({x:p.x/xScale,y:los-p.y*yScale});
+                const bottom=(los-1)/yScale,top=los/yScale;
+                const bodies=paths.map((p,i)=>({...toY(homes[i]),vx:0,vy:0,i,off:p.p.team!=='def',speed:FFP_SPEED[athleticRating(p.p.team==='def'?speed:p.p.athletic?.speed)],reaction:150+random()*180,home:toY(homes[i])}));
+                const D=bodies.filter(p=>!p.off),O=bodies.filter(p=>p.off),q=bodies[qb],target=bodies[recipient],thrower=bodies[passer];
+                const closest=(a,list=D)=>list.reduce((best,b)=>!best||metric(a,b)<metric(a,best)?b:best,null);
+                const gap=p=>{const d=closest(p);return d?metric(p,d):99;};
+                const rushers=new Set([...D].sort((a,b)=>(Number(homes[b.i].label==='RSH')-Number(homes[a.i].label==='RSH'))||metric(a,q||{x:xScale/2,y:0})-metric(b,q||{x:xScale/2,y:0})).slice(0,rush));
+                const deep=new Set(D.filter(d=>!rushers.has(d)).sort((a,b)=>b.y-a.y).slice(0,Number(coverage.slice(-1))||0));
+                const assigned=new Map(),pool=O.filter(a=>a!==q);
+                for(const d of D){if(rushers.has(d)||deep.has(d))continue;const available=pool.filter(a=>![...assigned.values()].includes(a));assigned.set(d,closest(d,available.length?available:pool));}
+                const pursuit=(d,a,lead=.22)=>({x:a.x+a.vx*lead,y:a.y+a.vy*lead});
+                const bounds=(p,behind=false)=>{const maxY=behind?-.12:top;if(p.x<0||p.x>xScale){p.x=clamp(p.x,0,xScale);p.vx=0;}if(p.y<bottom||p.y>maxY){p.y=clamp(p.y,bottom,maxY);p.vy=0;}};
+                let escapeAim=null;
+                let carrier=q,ball=q?{x:q.x,y:q.y}:null,flight=null,caught=false,passLaunched=false,outcome='',yards=0,pressure=null,escape=0,throwTime=null,sep=null,throwDistance=null,catchTime=null,exchangeCount=0,exchangeIndex=0,window=null,nearestName='',lastTime=0,flagContact=0,securedAt=motion,pressureGap=99;
+                const frames=[],snap=(t)=>{if(record)frames.push({t,positions:bodies.map(toN),ball:ball?toN(ball):null});};
+                const planned=(b,t)=>scripted[Math.min(scripted.length-1,Math.max(0,Math.round(t/step)))][b.i];
+                const maxTime=Math.min(Math.max(duration,passNeeded?motion+8500:duration),motion+25000);
+                const result=()=>({outcome,yards,caught,pressure,escape,throwTime,sep,throwDistance,catchTime,exchangeCount,window,nearestName,pressureGap,duration:lastTime,frames,seed});
+                const invalidPass=new Set(['Incomplete','Interception','Underthrown','Dropped pass','No passing window']);
+                for(let t=0;t<=maxTime;t+=step){
+                    lastTime=t;
+                    if(t===0){snap(t);continue;}
+                    const live=t>=motion;
+                    // The offense follows its designed timing; the same acceleration/speed cap applies to both teams.
+                    for(const b of O){
+                        let aim=planned(b,t+200),auto=false;
+                        if(defenseOnly){const desired=planned(b,t);b.vx=(desired.x-b.x)/dt;b.vy=(desired.y-b.y)/dt;b.x=desired.x;b.y=desired.y;continue;}
+                        if(!defenseOnly&&live&&passNeeded&&carrier===q&&thrower===q&&!flight&&!passLaunched&&!exchanges.length&&q.y<0){
+                            const g=gap(q);if(g<pressureGap)pressureGap=g;
+                            if(g<3.8){
+                                if(pressure===null)pressure=t-motion;
+                                let best=aim,score=-Infinity;
+                                for(let k=0;k<12;k++){
+                                    const angle=k*Math.PI/6,c={x:clamp(q.x+Math.cos(angle)*2.2,.45,xScale-.45),y:clamp(q.y+Math.sin(angle)*2.2,bottom+.15,-.18)};
+                                    const clearance=Math.min(...D.map(d=>metric(c,{x:d.x,y:d.y})));
+                                    const future=Math.min(...D.map(d=>metric(c,{x:d.x+d.vx*.45,y:d.y+d.vy*.45})));
+                                    const s=clearance*.1+future-Math.max(0,-c.y-8)*.19+Math.min(c.x,xScale-c.x)*.035-metric(c,aim)*.045;
+                                    if(s>score){score=s;best=c;}
+                                }
+                                aim=best;escapeAim=best;auto=true;escape+=step;
+                            }else if(escapeAim){aim=escapeAim;auto=true;}
+                        }
+                        if(flight&&b===flight.receiver&&flight.end-t<400&&metric(b,flight.to)<2.2)aim=flight.to;
+                        footballStep(b,aim,b.speed,dt,true);bounds(b,auto);
+                    }
+                    for(const d of D){
+                        let aim=d.home;
+                        const m=manual[d.i];
+                        if(m?.target!=null&&bodies[m.target]){if(t>=motion+d.reaction)aim=pursuit(d,bodies[m.target]);}
+                        else if(m?.drawn){aim=planned(d,t+200);if(!defenseOnly&&live&&carrier&&metric(d,aim)<.75&&metric(d,carrier)<5)aim=pursuit(d,carrier);}
+                        else if(!defenseOnly&&live&&t>=motion+d.reaction){
+                            if(flight&&flight.kind==='pass'&&t>=flight.start+d.reaction&&metric(d,flight.to)<7)aim=flight.to;
+                            else if(carrier&&(caught||carrier!==q||!passNeeded&&carrier.y>0))aim=pursuit(d,carrier,.38);
+                            else if(rushers.has(d)&&q)aim=pursuit(d,q,.25);
+                            else if((coverage==='Man-to-man'||coverage==='Cover 1')&&assigned.get(d))aim=pursuit(d,assigned.get(d));
+                            else{const radius=deep.has(d)?9:6;const nearby=pool.filter(a=>metric(a,d.home)<radius);const a=closest(d,nearby);if(a){const p=pursuit(d,a,.12),len=metric(p,d.home),f=Math.min(1,radius/Math.max(.01,len));aim={x:d.home.x+(p.x-d.home.x)*f,y:d.home.y+(p.y-d.home.y)*f};}}
+                        }
+                        footballStep(d,aim,d.speed,dt,true);bounds(d);
+                    }
+                    if(defenseOnly){snap(t);if(t>=duration)break;continue;}
+                    if(!live||!q||!target){if(carrier)ball={x:carrier.x,y:carrier.y};snap(t);continue;}
+                    const next=exchanges[exchangeIndex];
+                    if(!flight&&next&&t>=next.t-100&&carrier===bodies[next.fromIndex]){
+                        const receiver=bodies[next.toIndex],intended=next.from?toY(next.from):planned(carrier,next.t);
+                        if(next.lateral&&t<=next.t+900&&metric(carrier,intended)<1.15&&receiver.y<=carrier.y+.05){
+                            const end=toY(next.to);flight={kind:'lateral',from:{x:carrier.x,y:carrier.y},to:end,start:t,end:t+Math.max(180,metric(carrier,end)/12*1000),receiver};carrier=null;
+                        }else if(!next.lateral&&t<=next.t+900&&metric(carrier,receiver)<1.25){carrier=receiver;securedAt=t;exchangeCount++;exchangeIndex++;}
+                        else if(t>next.t+900){outcome='Exchange missed';}
+                    }
+                    if(!outcome&&!flight&&passNeeded&&!passLaunched&&carrier===thrower&&exchangeIndex===exchanges.length&&t>=earliest){
+                        const g=gap(carrier),a=ratingLevel(paths[carrier.i].p.athletic?.accuracy),arm=ratingLevel(paths[carrier.i].p.athletic?.armStrength),ballSpeed=20+5*arm;
+                        if(g<3.8&&pressure===null)pressure=t-motion;
+                        const project=when=>{const predicted={...target};for(let tick=t+step;tick<=when+step/2;tick+=step){footballStep(predicted,planned(target,tick+200),target.speed,dt,true);bounds(predicted);}return {x:predicted.x,y:predicted.y};};
+                        let arrival=t+250,aim=project(arrival);
+                        for(let k=0;k<3;k++){arrival=t+Math.max(180,metric(carrier,aim)/ballSpeed*1000);aim=project(arrival);}
+                        const distance=metric(carrier,aim);
+                        const projected=D.map(d=>({x:d.x+d.vx*Math.min(.45,(arrival-t)/1000),y:d.y+d.vy*Math.min(.45,(arrival-t)/1000)}));
+                        const separation=Math.min(...projected.map(d=>metric(d,aim)));
+                        const lane=Math.min(...projected.map(d=>{const dx=aim.x-carrier.x,dy=aim.y-carrier.y,u=clamp(((d.x-carrier.x)*dx+(d.y-carrier.y)*dy)/(distance*distance||1),.15,.85);return metric(d,{x:carrier.x+u*dx,y:carrier.y+u*dy});}));
+                        if(separation>1.3&&lane>.65&&window===null)window=t-motion;
+                        const ready=t>=release-200&&separation>1.05&&lane>.55;
+                        const quick=g<2.55&&t>=motion+600&&separation>1.55&&lane>.75;
+                        if(carrier.y<=.05&&(ready||quick||t>=motion+6400)&&distance<=30+arm*10){
+                            passLaunched=true;throwTime=t-motion;throwDistance=distance;
+                            const error=(.18+distance*.024)*(1-a*.28)*(g<2.5?1.6:1),angle=random()*Math.PI*2,miss=error*Math.sqrt(random())*2;
+                            const to={x:aim.x+Math.cos(angle)*miss,y:aim.y+Math.sin(angle)*miss};
+                            flight={kind:'pass',from:{x:carrier.x,y:carrier.y},to,start:t,end:t+Math.max(180,metric(carrier,to)/ballSpeed*1000),receiver:target};carrier=null;
+                        }else if(t>=motion+7000){outcome=distance>30+arm*10?'Underthrown':'No passing window';}
+                    }
+                    if(!outcome&&flight){
+                        const f=clamp((t-flight.start)/(flight.end-flight.start),0,1);
+                        ball={x:flight.from.x+(flight.to.x-flight.from.x)*f,y:flight.from.y+(flight.to.y-flight.from.y)*f};
+                        const d=closest(ball);
+                        if(flight.kind==='pass'&&f>.12&&f<.95&&d&&metric(d,ball)<.7&&random()<.16){outcome='Interception';nearestName=homes[d.i].label||'Defender';}
+                        else if(f>=1){
+                            const receiver=flight.receiver,miss=metric(receiver,ball);sep=gap(receiver);
+                            if(flight.kind==='pass'){
+                                catchTime=t-motion;const hands=ratingLevel(paths[receiver.i].p.athletic?.hands);
+                                if(ball.x<0||ball.x>xScale||ball.y>top||miss>1.12+hands*.24)outcome='Incomplete';
+                                else if(random()<Math.max(.02,.075-hands*.035))outcome='Dropped pass';
+                                else if(sep<2&&random()<(2-sep)*.22)outcome='Incomplete';
+                                else{caught=true;carrier=receiver;securedAt=t;}
+                            }else if(miss>1.35){outcome='Exchange missed';}else{carrier=receiver;securedAt=t;exchangeCount++;exchangeIndex++;}
+                            flight=null;
+                        }
+                    }
+                    if(!outcome&&carrier){
+                        ball={x:carrier.x,y:carrier.y};yards=carrier.y;
+                        const d=closest(carrier),g=d?metric(d,carrier):99,ag=ratingLevel(paths[carrier.i].p.athletic?.agility);
+                        if(endZone&&yards>=fieldLength){outcome='Touchdown';yards=fieldLength;}
+                        else if((carrier.x<=.015||carrier.x>=xScale-.015)&&yards>0){outcome='Out of bounds';}
+                        else if(t>=securedAt+140&&g<.95-ag*.14){
+                            flagContact+=dt;const approach=d?Math.hypot(d.vx-carrier.vx,d.vy-carrier.vy):0;
+                            if(flagContact>.10+ag*.035&&random()<clamp(.40+approach*.025-ag*.10,.12,.75)){outcome=passNeeded&&!passLaunched?'Sack':caught?'Complete (flag pull)':'Flag pull';nearestName=homes[d.i].label||'Defender';}
+                        }else flagContact=0;
+                    }
+                    if(outcome){if(invalidPass.has(outcome))yards=0;snap(t);break;}
+                    snap(t);
+                    if(t>=duration&&!flight&&(!passNeeded||passLaunched)){outcome=passNeeded?(caught?'Complete':'Incomplete'):(carrier===target?'Run finished':'Exchange missed');break;}
+                }
+                if(!outcome)outcome=passNeeded?(caught?'Complete':'No passing window'):(carrier===target?'Run finished':'Exchange missed');
+                if(invalidPass.has(outcome))yards=0;
+                if(defenseOnly)outcome='Defense animation';
+                return result();
+            }
+
             function startPlayback(recipientIndex=null,readIndex=null,sequence=false,chooseOutcome=false){
                 stopPlayback(); if(activePointer!==null)return;
                 const w=canvasContainer.clientWidth,h=canvasContainer.clientHeight;if(!w||!h)return;
@@ -602,15 +743,15 @@ addRatings(choices);
                 const keyFor=selection=>JSON.stringify(groups.map(g=>[g.player.id,g.reads[selection[g.player.id]||0].map(r=>r.id)]));
                 const anchor=groups[0]?.reads[0]?.[0];
                 const saved=Object.values(anchor?.playerReadScenarios||{}).filter(x=>groups.every(g=>Number.isInteger(x.selection[g.player.id])&&g.reads[x.selection[g.player.id]])&&x.key===keyFor(x.selection)&&players.some(p=>p.id===x.target));
-                if(groups.length&&readIndex===null){const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Choose player reads';$('recipientModal').querySelector('p').textContent='Select one path for each player.';const selection={};for(const g of groups){const label=document.createElement('label');label.className='font-hand text-lg';label.textContent=g.player.label;const select=document.createElement('select');select.className='marker-btn font-hand w-full p-2';g.reads.forEach((chain,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Read '+(i+1);select.append(o);});selection[g.player.id]=0;select.onchange=()=>selection[g.player.id]=Number(select.value);label.append(select);choices.append(label);}const next=document.createElement('button');next.className='marker-btn font-hand p-2';next.textContent='Choose ball recipient';next.onclick=()=>{closeModal('recipientModal');startPlayback(null,selection,false,true);};choices.append(next);if(saved.length&&!simulationConfig?.evaluate){const all=document.createElement('button');all.className='marker-btn font-hand p-2';all.textContent='Animate all saved scenarios';all.onclick=()=>{closeModal('recipientModal');startPlayback(saved[0].target,saved[0].selection,saved.slice(1));};choices.append(all);}openModal('recipientModal');return;}
+                if(groups.length&&readIndex===null){const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Choose player reads';$('recipientModal').querySelector('p').textContent='Select one path for each player.';const selection={};for(const g of groups){const label=document.createElement('label');label.className='font-hand text-lg';label.textContent=g.player.label;const select=document.createElement('select');select.className='marker-btn font-hand w-full p-2';g.reads.forEach((chain,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Read '+(i+1);select.append(o);});selection[g.player.id]=0;select.onchange=()=>selection[g.player.id]=Number(select.value);label.append(select);choices.append(label);}const next=document.createElement('button');next.className='marker-btn font-hand p-2';next.textContent=crownCount(players)>1?'Choose ball recipient':'Continue';next.onclick=()=>{closeModal('recipientModal');startPlayback(null,selection,false,true);};choices.append(next);if(saved.length&&!simulationConfig?.evaluate){const all=document.createElement('button');all.className='marker-btn font-hand p-2';all.textContent='Animate all saved scenarios';all.onclick=()=>{closeModal('recipientModal');startPlayback(saved[0].target,saved[0].selection,saved.slice(1));};choices.append(all);}openModal('recipientModal');return;}
                 const selection=readIndex||{};
                 const selected=groups.map(g=>({player:g.player,chain:g.reads[selection[g.player.id]||0]}));
                 const excluded=new Set(selected.flatMap(g=>routes.filter(r=>r.playerId===g.player.id&&movementRoute(r)&&!g.chain.includes(r)).map(r=>r.id)));
                 const dist=(a,b)=>Math.hypot((a.x-b.x)*w,(a.y-b.y)*h);
-                const paths=players.map(p=>({p,m:[p],r:[],handoffs:[]}));
-                for(const style of ['dashed','solid']) for(const path of paths){if(path.p.team==='def')continue; let end=path.m.at(-1); if(style==='solid')path.r=[end]; const list=style==='dashed'?path.m:path.r; for(let j=0;j<routes.length;j++){const candidates=routes.filter(r=>!excluded.has(r.id)&&!used.has(r)&&(!r.playerId||r.playerId===path.p.id)&& (style==='solid'? !['dashed','lateral'].includes(r.style):r.style==='dashed')).sort((a,b)=>dist(a.points[0],end)-dist(b.points[0],end));const r=candidates[0];if(!r||dist(r.points[0],end)>(state.format === "11v11" ? Math.max(7,Math.min(13,w*.024,h*.035)) : 28))break;used.add(r);if(r.style==='handoff')path.handoffs.push(r);list.push(...(sameJoint(end,r.points[0])?r.points.slice(1):r.points));end=list.at(-1);}}
+                const paths=players.map(p=>({p,m:[p],r:[p],handoffs:[]}));
+                for(const style of ['dashed','solid']) for(const path of paths){if(path.p.team==='def'&&!state.showDefense)continue; let end=path.m.at(-1); if(style==='solid')path.r=[end]; const list=style==='dashed'?path.m:path.r; for(let j=0;j<routes.length;j++){const candidates=routes.filter(r=>!excluded.has(r.id)&&!used.has(r)&&(!r.playerId||r.playerId===path.p.id)&&(path.p.team!=='def'||['solid','dashed'].includes(r.style))&& (style==='solid'? !['dashed','lateral'].includes(r.style):r.style==='dashed')).sort((a,b)=>dist(a.points[0],end)-dist(b.points[0],end));const r=candidates[0];if(!r||dist(r.points[0],end)>(state.format === "11v11" ? Math.max(7,Math.min(13,w*.024,h*.035)) : 28))break;used.add(r);if(r.style==='handoff')path.handoffs.push(r);list.push(...(sameJoint(end,r.points[0])?r.points.slice(1):r.points));end=list.at(-1);}}
                 function point(list,t){if(list.length<2)return list[0];const lengths=list.slice(1).map((p,i)=>dist(p,list[i]));let d=lengths.reduce((a,b)=>a+b,0)*Math.max(0,Math.min(1,t));for(let i=0;i<lengths.length;i++){if(d<=lengths[i]&&lengths[i]>0){const f=d/lengths[i];return {x:list[i].x+(list[i+1].x-list[i].x)*f,y:list[i].y+(list[i+1].y-list[i].y)*f};}d-=lengths[i];}return list.at(-1);}
-                const qb=paths.find(x=>x.p.label?.trim().toUpperCase()==='QB'), crown=paths.filter(x=>x.p.hasCrown&&x.p.team!=='def');
+                const qb=paths.find(x=>x.p.team!=='def'&&x.p.label?.trim().toUpperCase()==='QB'), crown=paths.filter(x=>x.p.hasCrown&&x.p.team!=='def');
                 const scenarioKey=groups.length?keyFor(selection):null;
                 const stored=anchor?.playerReadScenarios?.[scenarioKey]?.target;
                 const legacy=selected.length===1?selected[0].chain.at(-1)?.readRecipientId:null;
@@ -619,11 +760,11 @@ addRatings(choices);
                     if(!crown.some(x=>x.p.id===recipientIndex))recipientIndex=null;
                     if(recipientIndex===null&&crown.length===1)recipientIndex=crown[0].p.id;
                     if(recipientIndex===null&&!chooseOutcome)recipientIndex=[stored,legacy].find(id=>crown.some(x=>x.p.id===id))??null;
-                }else if(!chooseOutcome&&recipientIndex===null&&(stored||legacy))recipientIndex=stored||legacy;
-                if((crown.length>1||(!simulationConfig&&groups.length)) && recipientIndex===null){
+                }else if(!chooseOutcome&&recipientIndex===null&&(stored||legacy))recipientIndex=crown.some(x=>x.p.id===(stored||legacy))?(stored||legacy):null;
+                if(crown.length>1 && recipientIndex===null){
                     $('recipientHeading').textContent='Choose ball recipient';$('recipientModal').querySelector('p').textContent='Choose the outcome for this playback.';
                     const choices=$('recipientChoices'); choices.replaceChildren();
-                    const options=simulationConfig?crown:groups.length?paths.filter(x=>x.p.team!=='def'):crown;
+                    const options=crown;
                     for(const path of options){const b=document.createElement('button');b.type='button';b.className='marker-btn font-hand text-lg p-2 flex items-center gap-3';const dot=document.createElement('span');dot.className='rounded-full border-2 border-zinc-900 w-9 h-9 flex items-center justify-center font-marker';dot.style.backgroundColor=path.p.color||'#ffffff';dot.style.color=getContrastText(path.p.color||'#ffffff');dot.textContent=path.p.label||'•';b.append(dot,document.createTextNode(path===qb?'QB keeps the ball':(path.p.label||'Player')));b.onclick=()=>{closeModal('recipientModal');if(anchor){pushHistory();const live=state.routes.find(r=>r.id===anchor.id);if(live){live.playerReadScenarios={...live.playerReadScenarios,[scenarioKey]:{key:scenarioKey,selection:{...selection},target:path.p.id}};saveDraft();}}startPlayback(path.p.id,selection,sequence);};choices.append(b);}openModal('recipientModal');return;
                 }
                 const recipient=recipientIndex!==null?paths.find(x=>x.p.id===recipientIndex):crown[0];
@@ -637,8 +778,8 @@ addRatings(choices);
                 const anchors=new Map();
                 // Use the same distance-based route timing in all playback modes.
                 const timing=new Map(), yScale=(getLosYFraction()-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength), xScale=getFieldWidth();
-                {for(const path of paths){if(path.p.team==='def')continue;
-                    const list=path.r.length?path.r:path.m, rating=path.p.athletic||{}, speed={Slow:4,Average:5.5,Fast:7}[athleticRating(rating.speed)], accel=5, cut=.65;
+                {for(const path of paths){if(path.p.team==='def'&&!state.showDefense)continue;
+                    const list=path.r.length?path.r:path.m, rating=path.p.athletic||{}, speed=FFP_SPEED[athleticRating(rating.speed)], accel=FFP_ACCEL, cut=.65;
                     const seg=[];let total=0, pixels=0;
                     for(let i=1;i<list.length;i++){const dx=(list[i].x-list[i-1].x)*xScale,dy=(list[i].y-list[i-1].y)/yScale,len=Math.hypot(dx,dy),px=dist(list[i],list[i-1]);if(len<1e-7)continue;seg.push({dx,dy,len,px});total+=len;pixels+=px;}
                     let index=0,offset=0,v=0,done=0;const table=[0];
@@ -660,7 +801,7 @@ addRatings(choices);
                 for(let count=0;holder&&count<paths.length+transfers.length;count++){
                     if(recipient&&holder===recipient)break;
                     const options=[];
-                    for(const r of transfers){if(usedLaterals.has(r))continue;const a=nearest(holder,r.points[0]);if(a.d>1.2)continue;for(const target of paths){if(target===holder||target.p.team==='def'||(!trick&&recipient&&!canReach(target,new Set([holder]))))continue;const b=nearest(target,r.points.at(-1));if(b.d>1.2)continue;const from=point(holder.r,a.f),to=point(target.r,b.f);if(to.y<from.y-.0001)continue;const flight=Math.max(180,metricExchange(from,to)/12*1000);const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f)-flight);if(t+flight>motion+routeTime)continue;options.push({t,end:t+flight,target,a,b,from,to,lateral:true,r,flight,score:a.d+b.d});}}
+                    for(const r of transfers){if(usedLaterals.has(r)||r.exchangeStart?.playerId&&r.exchangeStart.playerId!==holder.p.id)continue;const a=nearest(holder,r.points[0]);if(a.d>1.2)continue;for(const target of paths){if(target===holder||target.p.team==='def'||r.exchangeEnd?.playerId&&r.exchangeEnd.playerId!==target.p.id||(!trick&&recipient&&!canReach(target,new Set([holder]))))continue;const b=nearest(target,r.points.at(-1));if(b.d>1.2)continue;const from=point(holder.r,a.f),to=point(target.r,b.f);if(to.y<from.y-.0001)continue;const flight=Math.max(180,metricExchange(from,to)/12*1000);const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f)-flight);if(t+flight>motion+routeTime)continue;options.push({t,end:t+flight,target,a,b,from,to,lateral:true,r,flight,score:a.d+b.d});}}
                     for(const target of eligible){if(target===holder||consumed.has(target)||(!trick&&recipient&&!canReach(target,new Set([holder]))))continue;let best=null;for(const r of target.handoffs)for(const p of [r.points.at(-1),...r.points.slice(0,-1)]){const a=nearest(holder,p),b=nearest(target,p);if(a.d>1||b.d>1)continue;const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f));if(t>motion+routeTime)continue;const score=a.d+b.d+(p===r.points.at(-1)?0:2);if(!best||score<best.score-.05||(Math.abs(score-best.score)<=.05&&t<best.t))best={t,target,a,b,score};}if(best)options.push(best);}
                     options.sort((a,b)=>a.t-b.t||a.score-b.score);const e=options[0];if(!e)break;
                     anchorAt(holder,e.t,e.a.f);if(e.lateral){anchorAt(e.target,e.end,e.b.f);if(at(e.target,e.t).y<e.from.y-.0001){anchors.get(holder).pop();anchors.get(e.target).pop();usedLaterals.add(e.r);continue;}usedLaterals.add(e.r);}else{anchorAt(e.target,e.t,e.b.f);consumed.add(e.target);}exchanges.push(e);holder=e.target;busyUntil=e.end||e.t;
@@ -671,7 +812,7 @@ addRatings(choices);
                 const passExchanges=exchanges;
                 const plannedExchange=recipient&&(recipient.handoffs.length>0||transfers.some(r=>nearest(recipient,r.points.at(-1)).d<=1.2));
                 let passNeeded=!!(qb&&recipient&&recipient!==qb&&!plannedExchange&&!passExchanges.some(e=>e.target===recipient)&&(trick||!passExchanges.length));
-                duration=Math.min(duration,Math.max(motion+4000,...paths.filter(p=>p.p.team!=='def').map(p=>{const last=(anchors.get(p)||[]).at(-1)||[0,0];return motion+(last[0]+Math.max(0,progressTime(p,1)-progressTime(p,last[1])))*routeTime+500;})));
+                duration=Math.min(duration,Math.max(motion+4000,...paths.filter(p=>p.p.team!=='def'||state.showDefense).map(p=>{const last=(anchors.get(p)||[]).at(-1)||[0,0];return motion+(last[0]+Math.max(0,progressTime(p,1)-progressTime(p,last[1])))*routeTime+500;})));
 
                 const passer=passExchanges.at(-1)?.target||qb;
                 const earliest=Math.max(motion+650,...passExchanges.map(e=>e.end||e.t));
@@ -691,96 +832,106 @@ addRatings(choices);
                     release=Math.min(release,Math.max(earliest,motion+2600));
                     arrival=interceptTime(release);
                 }
-                const defenders=paths.filter(x=>x.p.team==='def'), attackers=paths.filter(x=>x.p.team!=='def');
-                const samples=[];const step=40;
-                if(sim&&defenders.length){
-                    const los=getLosYFraction(), yard=(los-(state.showEndZone ? .14 : 0))/Math.max(1,state.fieldLength||20), fieldWidth=getFieldWidth();
-                    const metric=(a,b)=>Math.hypot((a.x-b.x)*fieldWidth,(a.y-b.y)/yard);
-                    const sorted=[...defenders].sort((a,b)=>a.p.y-b.p.y), rushers=new Set([...defenders].sort((a,b)=>(Number(b.p.label==='RSH')-Number(a.p.label==='RSH'))||metric(a.p,qb?.p||{x:.5,y:los})-metric(b.p,qb?.p||{x:.5,y:los})).slice(0,sim.rush));
-                    const deepCount=Number(sim.coverage.slice(-1))||0, deep=sorted.filter(d=>!rushers.has(d)).slice(0,deepCount), underneath=sorted.filter(d=>!rushers.has(d)&&!deep.includes(d));
-                    const available=attackers.filter(a=>a!==qb), assignments=new Map();for(const d of underneath){const pool=available.filter(a=>![...assignments.values()].includes(a));assignments.set(d,(pool.length?pool:available).sort((a,b)=>metric(a.p,d.p)-metric(b.p,d.p))[0]);}
-                    const homes=defenders.map(d=>{return {x:d.p.x,y:d.p.y};});
-                    let positions=homes.map(p=>({...p}));const topSpeed={Slow:4,Average:5.5,Fast:7}[sim.speed]||5.5; const speeds=homes.map(()=>0);
-                    for(let t=0;t<=duration+step;t+=step){samples.push(positions.map(p=>({...p})));if(t<motion+160)continue;positions=positions.map((p,i)=>{const d=defenders[i],home=homes[i];let target=home;const assigned=assignments.get(d);if(rushers.has(d)&&qb)target=at(qb,t-160);else if((sim.coverage==='Man-to-man'||sim.coverage==='Cover 1')&&assigned)target=at(assigned,t-160);else{const candidates=available.map(a=>at(a,t-160)).filter(a=>metric(a,home)<(deep.includes(d)?10:7)).sort((a,b)=>metric(a,p)-metric(b,p));if(candidates.length)target=candidates[0];}const distance=metric(p,target); speeds[i]=distance<.05?0:Math.min(topSpeed,speeds[i]+5*step/1000); const f=Math.min(1,speeds[i]*step/1000/Math.max(.001,distance));return {x:p.x+(target.x-p.x)*f,y:p.y+(target.y-p.y)*f};});}
-                }
-                const defensiveAt=(path,t)=>{const i=defenders.indexOf(path);return samples.length&&i>=0?samples[Math.min(samples.length-1,Math.floor(t/step))][i]:at(path,t);};
-                if(passNeeded&&samples.length){
-                    for(let t=earliest;t<release;t+=40){const gap=Math.min(...defenders.map(d=>passMetric(at(passer,t),defensiveAt(d,t))));if(gap<2.0){release=t;arrival=interceptTime(release);hurried=true;break;}}
-                }
-                if(passNeeded&&trick&&at(passer,release).y<getLosYFraction())passNeeded=false;
-                if(sim?.evaluate){
-                    if(!qb||!recipient||!samples.length){alert('Simulation requires a QB, a ball recipient and defenders.');return;}
-                    const los=getLosYFraction(), yard=(los-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength), fw=getFieldWidth();
-                    const metric=(a,b)=>Math.hypot((a.x-b.x)*fw,(a.y-b.y)/yard);
-                    const gain=p=>(los-p.y)/yard;
-                    
-                    const counts={}, trials=100;let total=0, separation=0, completions=0, touchdowns=0;
-                    // Each trial perturbs defender reaction and reach; these are heuristic, not calibrated probabilities.
-                    for(let n=0;n<trials;n++){
-                        const delay=80+Math.random()*240, reach=.65+Math.random()*.7;
-                        const dp=(d,t)=>defensiveAt(d,Math.max(motion,t-delay));
-                        const gap=(p,t)=>Math.min(...defenders.map(d=>metric(p,dp(d,t))));
-                        let carrier=qb, outcome=null, yards=0, thrown=false, caught=false, flight=null;
-                        const actual=exchanges;
-                        const throwAt=release;const arm=ratingLevel(passer.p.athletic?.armStrength), accuracy=ratingLevel(passer.p.athletic?.accuracy)-(hurried?.35:0);const catchAt=arrival;
-                        separation+=gap(at(recipient,Math.min(duration,catchAt)),Math.min(duration,catchAt));
-                        for(let t=motion;t<=duration;t+=40){
-                            for(const e of actual){if(t>=e.t&&t<e.t+40&&!e.lateral)carrier=e.target;if(e.lateral&&t>=e.end&&t<e.end+40)carrier=e.target;}
-                            const lateral=actual.find(e=>e.lateral&&t>=e.t&&t<e.end);
-                            if(lateral)continue;
-                            if(passNeeded&&!thrown&&t>=throwAt){thrown=true;flight={from:at(carrier,throwAt),to:at(recipient,catchAt)};const length=metric(flight.from,flight.to);if(length>30+arm*10){outcome='Underthrown';break;}if(Math.random()>Math.max(.2,Math.min(.98,.87+accuracy*.09-length*.004))){outcome='Inaccurate pass';break;}}
-                            if(thrown&&!caught){const f=Math.min(1,(t-throwAt)/(catchAt-throwAt)), ball={x:flight.from.x+(flight.to.x-flight.from.x)*f,y:flight.from.y+(flight.to.y-flight.from.y)*f};
-                                if(gap(ball,t)<reach*.7&&Math.random()<(.18-accuracy*.05)){outcome='Interception';break;}
-                                if(t<catchAt)continue;
-                                const sep=gap(at(recipient,t),t), probability=Math.max(.15,Math.min(.96,.48+sep*.13-metric(flight.from,flight.to)*.004));
-                                if(Math.random()>probability){outcome='Incomplete';break;}if(Math.random()<(.12-ratingLevel(recipient.p.athletic?.hands)*.09)){outcome='Dropped pass';break;}carrier=recipient;caught=true;
-                            }
-                            const pos=at(carrier,t);yards=gain(pos);
-                            if(state.showEndZone&&pos.y<=.14&&pos.y>=0&&pos.x>=0&&pos.x<=1&&(!passNeeded||caught)){outcome="Touchdown";yards=state.fieldLength;break;}
-                            if(t>motion+200&&gap(pos,t)<reach*(1-ratingLevel(carrier.p.athletic?.agility)*.22)){outcome=passNeeded&&!thrown?'Sack':caught?'Complete (flag pull)':'Flag pull';break;}
+                const defenders=paths.filter(x=>x.p.team==='def');
+                const defensePlay=state.showDefense&&defenders.some(p=>p.r.length>1||p.m.length>1);
+                const indexOf=p=>paths.indexOf(p);
+                const manual={};
+                for(const d of defenders){const r=routes.filter(r=>r.playerId===d.p.id&&['solid','dashed'].includes(r.style));const assigned=r.filter(r=>r.defenseTargetId).at(-1);if(r.length)manual[indexOf(d)]={drawn:true,target:assigned?paths.findIndex(p=>p.p.team!=='def'&&p.p.id===assigned.defenseTargetId):null};}
+                const step=50,scripted=[];
+                const scriptEnd=Math.min(Math.max(duration,motion+8500),motion+25000)+500;
+                for(let t=0;t<=scriptEnd;t+=step)scripted.push(paths.map(p=>{const pt=at(p,Math.min(t,duration));return {x:pt.x*xScale,y:(getLosYFraction()-pt.y)/yScale};}));
+                const exchangePlan=exchanges.map((e,i)=>({...e,fromIndex:indexOf(i?exchanges[i-1].target:qb),toIndex:indexOf(e.target)}));
+                const trialBase={paths,homes:paths.map(p=>({...p.p})),qb:indexOf(qb),recipient:indexOf(recipient),passer:indexOf(passer),passNeeded,exchanges:exchangePlan,motion,duration,los:getLosYFraction(),xScale,yScale,endZone:state.showEndZone,fieldLength:state.fieldLength,coverage:sim?.coverage||state.defenseScheme,rush:sim?.rush??0,speed:sim?.speed||'Average',manual,scripted,defenseOnly:!sim,trick,release,earliest};
+                const seed=()=>Math.floor(Math.random()*4294967296);
+                function playTrial(trial=null,coverage=sim?.coverage){
+                    stopPlayback();
+                    const playDuration=trial?trial.duration:duration;
+                    playbackOverlay=document.createElement('canvas');playbackOverlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:5;background:white;touch-action:none';const dpr=window.devicePixelRatio||1;playbackOverlay.width=w*dpr;playbackOverlay.height=h*dpr;canvasContainer.append(playbackOverlay);applyFieldView();const c=playbackOverlay.getContext('2d');c.scale(dpr,dpr);
+                    $('animatePlay').textContent='■ Stop';$('animationStatus').textContent='Playing';
+                    let start=null;
+                    function drawAt(c,t){
+                        const history=trial?.frames, f=history?.length?history[Math.min(history.length-1,Math.floor(t/step))]:null;
+                        const original=state.players,originalRoutes=state.routes,originalDefense=state.showDefense;
+                        try{if(sim)state.showDefense=true;state.routes=originalRoutes.filter(r=>!excluded.has(r.id));c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map((path,i)=>({...path.p,...(f&&(!trialBase.defenseOnly||path.p.team==='def')?f.positions[i]:at(path,t))}));drawPlayers(c,w,h);}finally{state.players=original;state.routes=originalRoutes;state.showDefense=originalDefense;}
+                        let ball=null;
+                        if(trial&&!trialBase.defenseOnly)ball=f?.ball;
+                        else if(qb&&(recipient||eligible.length||transfers.length)){
+                            let carrier=qb;ball=at(qb,t);
+                            for(const e of exchanges){if(t<e.t)break;if(e.lateral&&t<e.end){const q=(t-e.t)/Math.max(1,e.end-e.t);ball={x:e.from.x+(e.to.x-e.from.x)*q,y:e.from.y+(e.to.y-e.from.y)*q};break;}carrier=e.target;ball=at(carrier,t);}
+                            if(passNeeded&&t>=release){const a=at(passer,release),b=at(recipient,arrival),q=Math.max(0,Math.min(1,(t-release)/Math.max(1,arrival-release)));ball=q===1?at(recipient,t):{x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q};}
                         }
-                        if(!outcome)outcome=passNeeded?(caught?'Complete':'Incomplete'):(carrier===recipient?'Run finished':'Exchange missed');
-                        if(['Incomplete','Interception','Underthrown','Inaccurate pass','Dropped pass'].includes(outcome))yards=0;
-                        if(caught)completions++;if(outcome==="Touchdown")touchdowns++;
-                        counts[outcome]=(counts[outcome]||0)+1;total+=yards;
+                        if(ball){c.save();c.translate(ball.x*w+9,ball.y*h-8);c.rotate(-.5);c.fillStyle='#92400e';c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.ellipse(0,0,8,5,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}
                     }
-                    const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Simulation results';$('recipientModal').querySelector('p').textContent=sim.coverage+' • '+trials+' heuristic trials • Target: '+recipient.p.label;
-                    function line(text){const p=document.createElement('p');p.className='font-hand text-lg';p.textContent=text;choices.append(p);}
-                    for(const [name,count] of Object.entries(counts).sort((a,b)=>b[1]-a[1]))line(name+': '+count+'%');
-                    if(passNeededForDisplay())line('Completion rate: '+(100*completions/trials).toFixed(0)+'%');if(state.showEndZone)line('Touchdown rate: '+(100*touchdowns/trials).toFixed(0)+'%');line('Average gain: '+(total/trials).toFixed(1)+' yd');if(passNeededForDisplay())line('Average target separation: '+(separation/trials).toFixed(1)+' yd');
-                    function passNeededForDisplay(){return passNeeded;}
-                    const passing=passNeededForDisplay(), avgSep=separation/trials, avgGain=total/trials;
-                    const heading=document.createElement('h3');heading.className='font-marker text-xl mt-3';heading.textContent='Tactical analysis';choices.append(heading);
-                    if(passing){
-                        const completed=100*completions/trials;
-                        line(completed>=65?'Why it works: The selected target is caught consistently against '+sim.coverage+' in this model.':completed>=40?'Mixed results: The selected route produces some catches against '+sim.coverage+', but is not consistently reliable.':'Why it struggles: The selected target is difficult to complete a pass to against '+sim.coverage+' in this model.');
-                        line(avgSep>=3?'Spacing: The target has room from the nearest defender around the modeled catch time.':avgSep>=1.5?'Spacing: The target has a modest window, so timing and accuracy matter.':'Spacing: A defender stays close to the target around the modeled catch time, limiting the passing window.');
-                    }else{
-                        line(avgGain>=5?'Why it works: The modeled ball-carrier path gains useful ground before the play ends.':avgGain>0?'Mixed results: The ball-carrier path gains some ground but offers limited average yardage.':'Why it struggles: The modeled ball-carrier path does not consistently gain ground.');
+                    animationExport={duration:playDuration,w,h,drawAt,title:playNameInput.value||'FFP Play',category:$('playCategorySelect').value,recipient:recipient?.p.label||''};
+                    $('exportAnimation').classList.remove('hidden');
+                    function frame(now){if(!playbackOverlay)return;if(start===null)start=now;const t=Math.min(playDuration,now-start);drawAt(c,t);if(t<playDuration)playbackFrame=requestAnimationFrame(frame);else{$('animationStatus').textContent=trial&&!trialBase.defenseOnly?coverage+' • '+trial.outcome+' • '+trial.yards.toFixed(1)+' yd':'Finished • Stop to edit';playbackFrame=null;if(Array.isArray(sequence)&&sequence.length)startPlayback(sequence[0].target,sequence[0].selection,sequence.slice(1));}}
+                    playbackFrame=requestAnimationFrame(frame);
+                }
+                if(sim?.evaluate){
+                    if(!qb||!recipient||!defenders.length){showToast('Simulation requires a QB, a crowned offensive target and defenders.');return;}
+                    const seeds=Array.from({length:100},seed), schemes=['Man-to-man','Cover 1','Cover 2','Cover 3','Cover 4','Double Rush'];
+                    const choices=$('recipientChoices');let generation=0;cancelEvaluation=()=>{generation++;};
+                    const mean=(rows,key)=>{const values=rows.map(r=>r[key]).filter(v=>v!==null&&Number.isFinite(v));return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;};
+                    const success=r=>r.outcome==='Touchdown'||(passNeeded?r.caught:(!['Exchange missed','Sack'].includes(r.outcome)&&r.yards>=3));
+                    function summarize(rows){const counts={};for(const r of rows)counts[r.outcome]=(counts[r.outcome]||0)+1;return {counts,gain:mean(rows,'yards')||0,completion:rows.filter(r=>r.caught).length,scores:rows.filter(r=>r.outcome==='Touchdown').length,success:rows.filter(success).length};}
+                    function line(s,parent=choices){const p=document.createElement('p');p.className='font-hand text-base';p.textContent=s;parent.append(p);return p;}
+                    function heading(s){const h=document.createElement('h3');h.className='font-marker text-xl mt-3';h.textContent=s;choices.append(h);}
+                    function button(label,action,dark=false){const b=document.createElement('button');b.className=(dark?'marker-btn-dark':'marker-btn')+' font-hand p-2';b.textContent=label;b.onclick=action;choices.append(b);return b;}
+                    function presetConfig(name){
+                        const oldP=state.players,oldR=state.routes;
+                        let homes;
+                        try{state.players=trialBase.homes.map(p=>({...p}));state.routes=[];arrangeDefense(name);homes=state.players.map(p=>({...p}));}finally{state.players=oldP;state.routes=oldR;}
+                        return {...trialBase,homes,manual:{},coverage:name,rush:name==='Double Rush'?2:1};
                     }
-                    const issues=[['Sack','Pressure reaches the quarterback before the modeled release.','Try a shorter target route, fewer pre-throw movements, or a different quarterback path.'],['Interception','Defenders threaten the modeled passing lane.','Try a different target or a route that creates a clearer throwing lane.'],['Underthrown','The throw exceeds the modeled quarterback range.','Shorten the throw or move the quarterback closer to the target.'],['Inaccurate pass','Throw distance and quarterback accuracy limit completions.','Try a shorter throw or a more suitable quarterback rating.'],['Dropped pass','The target’s modeled catching ability contributes to failed catches.','Consider a receiver with stronger hands.'],['Incomplete','The model penalizes tight coverage and longer throws.','Try a route with more separation or a shorter throw.'],['Flag pull','Defenders reach the ball carrier before the route finishes.','Try a different running lane or use motion to change the starting matchup.'],['Complete (flag pull)','Defenders close on the receiver after the catch.','Try a route that leaves more room to run after the catch.'],['Exchange missed','The modeled exchange does not deliver the ball to the selected carrier.','Check that the handoff or lateral paths meet at the intended exchange point.']].filter(x=>counts[x[0]]).sort((a,b)=>counts[b[0]]-counts[a[0]]);
-                    if(issues.length){line('Main limitation: '+issues[0][1]);line('Coaching adjustment: '+issues[0][2]);}else{line('Coaching adjustment: Test the same play against a different coverage or defensive speed to check whether the advantage holds.');}
-                    const note=document.createElement('p');note.className='font-hand text-sm opacity-70';note.textContent='Analysis reflects simplified simulated outcomes, not verified game performance.';choices.append(note);
-                    const watch=document.createElement('button');watch.className='marker-btn-dark font-hand p-2';watch.textContent='Watch reactive animation';watch.onclick=()=>{simulationConfig={...sim,evaluate:false};closeModal('recipientModal');startPlayback(recipient.p.id,selection);};choices.append(watch);
-                    const again=document.createElement('button');again.className='marker-btn font-hand p-2';again.textContent='Change reads / settings';again.onclick=chooseSimulation;choices.append(again);
-                    openModal('recipientModal');return;
+                    async function run(config,token,progress){const rows=[];for(let i=0;i<100;i++){if(token!==generation)return null;rows.push(footballTrial(config,seeds[i]));if(i%10===9){progress(i+1);await new Promise(r=>setTimeout(r,0));}}return rows;}
+                    function results(rows){
+                        choices.replaceChildren();$('recipientHeading').textContent='Simulation results';$('recipientModal').querySelector('p').textContent=sim.coverage+' • 100 modeled trials • Target: '+recipient.p.label;
+                        const s=summarize(rows);if(passNeeded)line('Completion rate: '+s.completion+'%');else line('Runs of 3+ yards / touchdowns: '+s.success+'%');
+                        line('Average gain: '+s.gain.toFixed(1)+' yd');if(state.showEndZone)line('Touchdown rate: '+s.scores+'%');
+                        for(const [name,count] of Object.entries(s.counts).sort((a,b)=>b[1]-a[1]))line(name+': '+count+'%');
+                        heading('What happened');
+                        const pressured=rows.filter(r=>r.pressure!==null),escaped=rows.filter(r=>r.escape>0),meanPressure=mean(rows,'pressure'),throws=mean(rows,'throwTime'),separation=mean(rows,'sep'),dist=mean(rows,'throwDistance'),windows=rows.filter(r=>r.window!==null),ex=mean(rows,'exchangeCount');
+                        if(pressured.length)line('Pressure reached the ball holder in '+pressured.length+' trials, first at '+(meanPressure/1000).toFixed(1)+' s on average. '+(escaped.length?'The QB attempted to escape in '+escaped.length+' of them.':'The designed movement did not include an automatic escape.'));
+                        if(passNeeded){
+                            if(throws!==null)line('Release averaged '+(throws/1000).toFixed(1)+' s at '+dist.toFixed(1)+' yd down the throwing lane. '+(windows.length?'A viable projected window appeared in '+windows.length+' trials.':'The target rarely opened before release.'));
+                            if(separation!==null)line('At ball arrival the target averaged '+separation.toFixed(1)+' yd of separation. '+(separation<1.5?'Tight coverage made the catch difficult.':separation<3?'Timing and hands mattered in the modest window.':'The route created space to receive the pass.'));
+                        }else{
+                            if(exchanges.length)line('Designed exchanges: '+exchanges.length+'. Average completed: '+ex.toFixed(1)+'. '+(ex<exchanges.length-.3?'Check whether the paths meet at the same time.':'The paths generally synchronized.'));
+                            const stopped=rows.filter(r=>['Flag pull','Sack'].includes(r.outcome)),stopGain=mean(stopped,'yards'),finished=rows.filter(r=>['Run finished','Touchdown'].includes(r.outcome)).length;
+                            if(stopped.length)line('Defenders pulled the flag in '+stopped.length+' trials at an average of '+stopGain.toFixed(1)+' yd relative to the line of scrimmage. '+(stopGain<0?'The rush disrupted the run in the backfield.':stopGain<3?'The defense closed the initial running lane.':'The runner found space before pursuit caught up.'));
+                            if(finished)line('The carrier reached the designed route finish or end zone in '+finished+' trials; the running lane stayed open long enough in those attempts.');
+                        }
+                        const failed=Object.entries(s.counts).filter(([k])=>['Sack','Incomplete','Underthrown','Interception','Dropped pass','Exchange missed','No passing window','Flag pull'].includes(k)).sort((a,b)=>b[1]-a[1])[0];
+                        const advice={'Sack':'Try an earlier break or a release away from the rush.','Incomplete':'Shorten the throw or create a clearer catch window.','Underthrown':'Reduce throw distance or adjust the QB position.','Interception':'Change the passing angle to move the ball away from the defender.','Dropped pass':'Create more separation or test a receiver with stronger hands.','Exchange missed':'Align the running paths and exchange point; the recipient must arrive in time.','No passing window':'Use a quicker route or motion to open a passing lane before the modeled seven-second clock.','Flag pull':'Try a lane away from the nearest defender or use motion to change the matchup.'};
+                        if(failed)line('Main adjustment: '+advice[failed[0]]+' ('+failed[1]+' trials: '+failed[0]+'.)');else line('Test another coverage to see whether the advantage holds.');
+                        const matchups={};for(const r of rows)if(r.nearestName)matchups[r.nearestName]=(matchups[r.nearestName]||0)+1;
+                        const leading=Object.entries(matchups).sort((a,b)=>b[1]-a[1])[0];if(leading)line('Key defender role: '+leading[0]+' was involved in '+leading[1]+' modeled stops or interceptions.');
+                        line('These are coaching estimates, not measured game probabilities. Both teams use the same speed and acceleration scale.');
+                        heading('Watch a trial');
+                        const good=rows.find(success),bad=rows.find(r=>!success(r));
+                        const watch=(r)=>{closeModal('recipientModal');playTrial(footballTrial(trialBase,r.seed,true),sim.coverage);};
+                        if(good)button('Replay successful trial',()=>watch(good),true);
+                        if(bad)button('Replay unsuccessful trial',()=>watch(bad),true);
+                        button('Compare defensive schemes',async()=>{
+                            const token=++generation;choices.replaceChildren();heading('Compare defensive schemes');line('Preset alignments • 100 trials each • same offensive reads and ratings. One rusher per preset, two for Double Rush. Manual defensive routes are excluded from the presets.');
+                            const progress=line('Preparing…');const original=button('Back to results',()=>{generation++;results(rows);});
+                            for(const name of schemes){if(token!==generation)return;const comparison=presetConfig(name),r=await run(comparison,token,n=>progress.textContent=name+' • '+n+'/100');if(!r)return;const v=summarize(r);line(name+': '+v.gain.toFixed(1)+' yd avg • '+(passNeeded?v.completion+'% complete':v.success+'% gain 3+ yd / TD')+(state.showEndZone?' • '+v.scores+'% TD':''));}
+                            progress.textContent='Comparison complete';
+                        });
+                        button('Change reads / settings',()=>{generation++;chooseSimulation();});
+                    }
+                    choices.replaceChildren();$('recipientHeading').textContent='Simulating play';$('recipientModal').querySelector('p').textContent='Running independent modeled trials…';const progress=line('0 / 100');openModal('recipientModal');
+                    const token=++generation;
+                    run(trialBase,token,n=>progress.textContent=n+' / 100').then(rows=>{if(rows&&token===generation&&!$('recipientModal').classList.contains('hidden'))results(rows);}).catch(e=>{console.error(e);showToast('Unable to finish simulation.');closeModal('recipientModal');});
+                    return;
                 }
-                playbackOverlay=document.createElement('canvas');playbackOverlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:5;background:white;touch-action:none';const dpr=window.devicePixelRatio||1;playbackOverlay.width=w*dpr;playbackOverlay.height=h*dpr;canvasContainer.append(playbackOverlay);applyFieldView();const c=playbackOverlay.getContext('2d');c.scale(dpr,dpr);
-$('animatePlay').textContent='■ Stop';$('animationStatus').textContent='Playing';
-                let start=null;
-                function drawAt(c,t){const original=state.players, originalRoutes=state.routes,originalDefense=state.showDefense;try{if(sim)state.showDefense=true;state.routes=originalRoutes.filter(r=>!excluded.has(r.id));c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map(path=>({...path.p,...defensiveAt(path,t)}));drawPlayers(c,w,h);}finally{state.players=original;state.routes=originalRoutes;state.showDefense=originalDefense;}
-                    if(qb&&(recipient||eligible.length||transfers.length)){let carrier=qb,ball=at(qb,t);const elapsed=t-motion;
-                    for(const e of exchanges){if(t<e.t)break;if(e.lateral&&t<e.end){const f=(t-e.t)/Math.max(1,e.end-e.t);ball={x:e.from.x+(e.to.x-e.from.x)*f,y:e.from.y+(e.to.y-e.from.y)*f};break;}carrier=e.target;ball=at(carrier,t);}
-                    if(passNeeded&&t>=release){const a=at(passer,release),b=at(recipient,arrival),f=Math.max(0,Math.min(1,(t-release)/Math.max(1,arrival-release)));ball=f===1?at(recipient,t):{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
-                    c.save();c.translate(ball.x*w+9,ball.y*h-8);c.rotate(-.5);c.fillStyle='#92400e';c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.ellipse(0,0,8,5,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}
-                }
-                animationExport={duration,w,h,drawAt,title:playNameInput.value||'FFP Play',category:$('playCategorySelect').value,recipient:recipient?.p.label||''};
-                $('exportAnimation').classList.remove('hidden');
-                function frame(now){if(!playbackOverlay)return;if(start===null)start=now;const t=Math.min(duration,now-start);drawAt(c,t);
-                    if(t<duration)playbackFrame=requestAnimationFrame(frame);else{$('animationStatus').textContent=(sim?'Defense beta • '+sim.coverage+' • Stop to change defense':'Finished • Stop to edit');playbackFrame=null;if(Array.isArray(sequence)&&sequence.length)startPlayback(sequence[0].target,sequence[0].selection,sequence.slice(1));}}
-                playbackFrame=requestAnimationFrame(frame);
+                if(sim){
+                    if(!qb||!recipient||!defenders.length){showToast('Choose a crowned offensive target and enable defenders.');return;}
+                    playTrial(footballTrial(trialBase,seed(),true));
+                }else if(defensePlay)playTrial(footballTrial({...trialBase,defenseOnly:true},1,true));
+                else playTrial();
             }
-            $('recipientCancel').onclick=()=>{closeModal('recipientModal');$('animatePlay').focus();}; $('animatePlay').onclick=()=>{if(playbackOverlay)return stopPlayback();if(!playerReadGroups(state.players,state.routes).length)quickTip('animation');chooseSimulation();};
+            $('recipientCancel').onclick=()=>{cancelEvaluation();closeModal('recipientModal');$('animatePlay').focus();}; $('animatePlay').onclick=()=>{if(playbackOverlay)return stopPlayback();if(!playerReadGroups(state.players,state.routes).length)quickTip('animation');chooseSimulation();};
 
             let animationFile=null, exportingAnimation=false;
             $('exportAnimation').onclick=()=>{for(const id of ['makeVideo','makeGif']){$(id).disabled=!animationExport;$(id).style.opacity=animationExport?1:.45;} animationFile=null; $('exportAnimationStatus').textContent=animationExport?'Choose a format.':'Tap Animate first to enable MP4 and GIF.'; for(const id of ['shareAnimationFile','downloadAnimationFile'])$(id).classList.add('hidden');openModal('animationExportModal');};
@@ -892,7 +1043,7 @@ function addRatings(choices){
  picker.onchange=refresh;refresh();
 }
             function openPlayerEditor(p) {
-                editingPlayerId = p.id; selectedModalColor = p.color || '#ffffff'; modalPlayerLabel.value = p.label || ''; modalPlayerCrown.checked = !!p.hasCrown; 
+                editingPlayerId = p.id; selectedModalColor = p.color || '#ffffff'; modalPlayerLabel.value = p.label || ''; modalPlayerCrown.checked = p.team!=='def'&&!!p.hasCrown; modalPlayerCrown.disabled=p.team==='def'; 
                 document.querySelectorAll('#modalColorPicker [data-pcolor]').forEach(btn => { const active = btn.dataset.pcolor === selectedModalColor; btn.classList.toggle('ring-2', active); btn.classList.toggle('ring-offset-1', active); btn.classList.toggle('ring-zinc-900', active); });
                 setupPreset(p); openModal('playerModal');quickTip('player');
             }
@@ -901,7 +1052,7 @@ function addRatings(choices){
             function setupPreset(p){const qb=p.label?.toUpperCase()==='QB';$('presetPanel').hidden=p.team==='def';$('presetPanel').open=false;$('presetKind').replaceChildren(...(qb?['Dropback','Rollout','Run']:Object.keys(presetDefaults).slice(0,8)).map(k=>new Option(k,k)));$('presetReplace').checked=false;$('presetError').textContent='';updatePreset();}
             function updatePreset(){const k=$('presetKind').value, straight=['Go','Dropback','Run'].includes(k);$('presetDepth').value=presetDefaults[k];$('presetAfter').value=5;$('presetAfterWrap').hidden=straight;$('presetDirWrap').hidden=['Go','Dropback'].includes(k);$('presetDepthLabel').textContent=straight?'Total distance':'Break depth';}
             $('presetKind').onchange=updatePreset;
-            $('presetAdd').onclick=()=>{const p=state.players.find(x=>x.id===editingPlayerId);if(!p||p.team==='def')return;const k=$('presetKind').value,d=Number($('presetDepth').value),a=Number($('presetAfter').value),sign=Number($('presetDir').value),straight=['Go','Dropback','Run'].includes(k);const error=$('presetError');if(!(d>0)||(!straight&&!(a>0))){error.textContent='Enter positive yardage.';return;}const sy=(getLosYFraction()-(state.showEndZone ? .14 : 0))/state.fieldLength,sx=1/(getFieldWidth());let pts=[[0,0]];const add=(x,y)=>pts.push([x,y]);const diag=a/Math.sqrt(2);switch(k){case 'Go':add(0,-d);break;case 'Dropback':add(0,d);break;case 'Run':add(sign*d/Math.sqrt(2),-d/Math.sqrt(2));break;case 'Slant':case 'Post / Corner':add(0,-d);add(sign*diag,-d-diag);break;case 'In / Out':add(0,-d);add(sign*a,-d);break;case 'Curl / Hitch':add(0,-d);add(sign*diag,-d+diag);break;case 'Comeback':add(0,-d);add(sign*diag,-d+diag);break;case 'Drag / Flat':for(let i=1;i<=8;i++){const t=i/8;add(sign*a*t,-d*(2*t-t*t));}break;case 'Wheel':add(sign*a,0);add(sign*a,-d);break;case 'Rollout':add(0,d);add(sign*a,d);break;}const points=pts.map(([x,y])=>({x:p.x+x*sx,y:p.y+y*sy}));if(points.some(q=>q.x<0||q.x>1||q.y<0||q.y>1)){error.textContent='Route exceeds the field. Reduce yardage or change direction.';return;}pushHistory();stopPlayback();p.label=modalPlayerLabel.value.trim().toUpperCase().slice(0,4);p.color=selectedModalColor;p.hasCrown=modalPlayerCrown.checked;if($('presetReplace').checked)state.routes=state.routes.filter(r=>r.playerId!==p.id||!movementRoute(r));state.routes.push({id:uid(),playerId:p.id,style:'solid',type:'freehand',color:p.color,points});editingPlayerId=null;closeModal('playerModal');render();saveDraft();};
+            $('presetAdd').onclick=()=>{const p=state.players.find(x=>x.id===editingPlayerId);if(!p||p.team==='def')return;const k=$('presetKind').value,d=Number($('presetDepth').value),a=Number($('presetAfter').value),sign=Number($('presetDir').value),straight=['Go','Dropback','Run'].includes(k);const error=$('presetError');if(!(d>0)||(!straight&&!(a>0))){error.textContent='Enter positive yardage.';return;}const sy=(getLosYFraction()-(state.showEndZone ? .14 : 0))/state.fieldLength,sx=1/(getFieldWidth());let pts=[[0,0]];const add=(x,y)=>pts.push([x,y]);const diag=a/Math.sqrt(2);switch(k){case 'Go':add(0,-d);break;case 'Dropback':add(0,d);break;case 'Run':add(sign*d/Math.sqrt(2),-d/Math.sqrt(2));break;case 'Slant':case 'Post / Corner':add(0,-d);add(sign*diag,-d-diag);break;case 'In / Out':add(0,-d);add(sign*a,-d);break;case 'Curl / Hitch':add(0,-d);add(sign*diag,-d+diag);break;case 'Comeback':add(0,-d);add(sign*diag,-d+diag);break;case 'Drag / Flat':for(let i=1;i<=8;i++){const t=i/8;add(sign*a*t,-d*(2*t-t*t));}break;case 'Wheel':add(sign*a,0);add(sign*a,-d);break;case 'Rollout':add(0,d);add(sign*a,d);break;}const points=pts.map(([x,y])=>({x:p.x+x*sx,y:p.y+y*sy}));if(points.some(q=>q.x<0||q.x>1||q.y<0||q.y>1)){error.textContent='Route exceeds the field. Reduce yardage or change direction.';return;}pushHistory();stopPlayback();p.label=modalPlayerLabel.value.trim().toUpperCase().slice(0,4);p.color=selectedModalColor;p.hasCrown=p.team!=='def'&&modalPlayerCrown.checked;if($('presetReplace').checked)state.routes=state.routes.filter(r=>r.playerId!==p.id||!movementRoute(r));state.routes.push({id:uid(),playerId:p.id,style:'solid',type:'freehand',color:p.color,points});editingPlayerId=null;closeModal('playerModal');render();saveDraft();};
             let pbSelectedIds = new Set();
             function openCreatePlaybookModal(id = null) {
                 editingPlaybookId = id; const existing = id ? playbooks.find(p => p.id === id) : null;
@@ -1295,12 +1446,14 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
 
             $('playerModalCancel')?.addEventListener('click', () => { editingPlayerId = null; closeModal('playerModal'); });
             document.querySelectorAll('#modalColorPicker [data-pcolor]').forEach(btn => btn.addEventListener('click', () => { selectedModalColor = btn.dataset.pcolor; document.querySelectorAll('#modalColorPicker [data-pcolor]').forEach(b => { const active = b.dataset.pcolor === selectedModalColor; b.classList.toggle('ring-2', active); b.classList.toggle('ring-offset-1', active); b.classList.toggle('ring-zinc-900', active); }); }));
-            $('playerModalSave')?.addEventListener('click', () => { const p = state.players.find(x => x.id === editingPlayerId); if (p) { pushHistory(); p.label = modalPlayerLabel.value.trim().toUpperCase().slice(0, 4); p.hasCrown = modalPlayerCrown.checked; p.color = selectedModalColor;  render(); saveDraft(); } editingPlayerId = null; closeModal('playerModal'); });
+            $('playerModalSave')?.addEventListener('click', () => { const p = state.players.find(x => x.id === editingPlayerId); if (p) { pushHistory(); p.label = modalPlayerLabel.value.trim().toUpperCase().slice(0, 4); p.hasCrown = p.team!=='def'&&modalPlayerCrown.checked; p.color = selectedModalColor;  render(); saveDraft(); } editingPlayerId = null; closeModal('playerModal'); });
 
             function syncFormatButtons(){syncWidth();viewDesigner.classList.toggle('wide-field',state.format==='11v11');requestAnimationFrame(resizeCanvas);['5v5','6v6','7v7'].forEach(f=>{const b=$('btn'+f);b.className='px-2.5 py-1 font-marker text-xs sm:text-sm '+(state.format===f?'bg-zinc-900 text-white':'text-zinc-900');b.setAttribute('aria-pressed',String(state.format===f));});}
             ['5v5','6v6','7v7'].forEach(f=>$('btn'+f).addEventListener('click',()=>{if(state.format===f)return;stopPlayback();if((state.routes.length||state.labels.length)&&!confirm('Change formation and clear current routes and labels?'))return;state.format=f;syncFormatButtons();loadFormation(true);state.history=[];redoStack=[];}));
+            playCategorySelect.addEventListener('change',()=>{if(playCategorySelect.value==='Defense'&&!state.showDefense){pushHistory();state.showDefense=true;if(state.defenseScheme==='Custom zone'){state.defenseScheme='Man-to-man';arrangeDefense(state.defenseScheme);}render();}saveDraft();if(playCategorySelect.value==='Defense')quickTip('defensiveRoutes');});
             fieldLengthSelect?.addEventListener('change', (e) => { pushHistory(); state.fieldLength = parseInt(e.target.value, 10) || 30; render(); });
-            $('fieldWidthSelect').addEventListener('change',e=>{stopPlayback();pushHistory();const old=getFieldWidth();state.fieldWidth=Number(e.target.value);const ratio=old/getFieldWidth(),los=getLosYFraction();const shifts=new Map(), updates=new Map();for(const p of state.players){const onLine=p.team==='off'&&Math.abs(p.y-los)<.00001&&p.label!=='QB'&&p.label!=='RB';const x=(onLine||p.team==='def')?p.x:.5+(p.x-.5)*ratio;shifts.set(p.id,x-(.5+(p.x-.5)*ratio));updates.set(p,x);}for(const r of state.routes){const shift=shifts.get(r.playerId)||0;for(const p of r.points||[])updates.set(p,.5+(p.x-.5)*ratio+shift);}for(const p of state.labels)updates.set(p,.5+(p.x-.5)*ratio);if([...updates.values()].some(x=>x<0||x>1)){state.fieldWidth=old;state.history.pop();syncWidth();showToast('Some players or routes would be outside the field. Move them inward first.');return;}for(const [p,x] of updates)p.x=x;render();saveDraft();});
+            $('fieldWidthSelect').addEventListener('change',e=>{stopPlayback();pushHistory();const old=getFieldWidth();state.fieldWidth=Number(e.target.value);const ratio=old/getFieldWidth(),los=getLosYFraction();const shifts=new Map(), updates=new Map();for(const p of state.players){const onLine=p.team==='off'&&Math.abs(p.y-los)<.00001&&p.label!=='QB'&&p.label!=='RB';const x=(onLine||p.team==='def')?p.x:.5+(p.x-.5)*ratio;shifts.set(p.id,x-(.5+(p.x-.5)*ratio));updates.set(p,x);}for(const r of state.routes){const shift=shifts.get(r.playerId)||0;for(const p of r.points||[])updates.set(p,.5+(p.x-.5)*ratio+shift);}for(const p of state.labels)updates.set(p,.5+(p.x-.5)*ratio);if([...updates.values()].some(x=>x<0||x>1)){state.fieldWidth=old;state.history.pop();syncWidth();showToast('Some players or routes would be outside the field. Move them inward first.');return;}for(const [p,x] of updates)p.x=x;syncDefenseTargets();render();saveDraft();});
+            function syncDefenseTargets(){for(const r of state.routes){const p=state.players.find(p=>p.id===r.defenseTargetId&&p.team!=='def');if(p&&r.points?.length>1)r.points[r.points.length-1]={x:p.x,y:p.y};}}
             function arrangeDefense(scheme){
                 const ds=state.players.filter(p=>p.team==='def'); if(!ds.length||scheme==='Custom zone')return;
                 const los=getLosYFraction(), top=state.showEndZone?.14:0, yard=(los-top)/Math.max(1,state.fieldLength), clamp=y=>Math.max(top+.025,Math.min(los-.025,y));
@@ -1313,7 +1466,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 short.forEach((p,i)=>{const a=off[Math.min(off.length-1,Math.floor(i*off.length/Math.max(1,short.length)))];place(p,(scheme==='Man-to-man'||scheme==='Cover 1')&&a?Math.max(.05,Math.min(.95,a.x)):(i+.5)/short.length,clamp(los-yard*((scheme==='Man-to-man'||scheme==='Cover 1')?2:4)),i===0||i===short.length-1?'CB':'LB');});
             }
             function chooseDefense(){stopPlayback();const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Defense';$('recipientModal').querySelector('p').textContent='Choose a defensive formation. Defenders can still be moved manually.';
-                for(const name of ['No Defense','Man-to-man','Cover 1','Cover 2','Cover 3','Cover 4','Double Rush']){const b=document.createElement('button');b.type='button';b.className='marker-btn font-hand p-2';b.textContent=name;const selected=state.showDefense?name===state.defenseScheme:name==='No Defense';if(selected)b.textContent+=' ✓';b.onclick=()=>{pushHistory();state.showDefense=name!=='No Defense';if(state.showDefense){state.defenseScheme=name;arrangeDefense(name);}closeModal('recipientModal');render();saveDraft();};choices.append(b);}openModal('recipientModal');}
+                for(const name of ['No Defense','Man-to-man','Cover 1','Cover 2','Cover 3','Cover 4','Double Rush']){const b=document.createElement('button');b.type='button';b.className='marker-btn font-hand p-2';b.textContent=name;const selected=state.showDefense?name===state.defenseScheme:name==='No Defense';if(selected)b.textContent+=' ✓';b.onclick=()=>{pushHistory();state.showDefense=name!=='No Defense';if(state.showDefense){state.defenseScheme=name;arrangeDefense(name);}syncDefenseTargets();closeModal('recipientModal');render();saveDraft();};choices.append(b);}openModal('recipientModal');}
             $('toggleDefenseBtn')?.addEventListener('click',chooseDefense);
             $('toggleEndZoneBtn')?.addEventListener('click', () => { pushHistory(); state.showEndZone = !state.showEndZone; endZoneStatus.textContent = state.showEndZone ? 'ON' : 'OFF'; render(); });
             $('undoBtn')?.addEventListener('click', () => { if (!state.history.length || activePointer!==null) return; redoStack.push(boardHistory()); restoreBoard(state.history.pop()); });
@@ -1370,7 +1523,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                     const p=g.player,nx=Math.max(.02,Math.min(.98,pos.x+g.offset.x)),ny=Math.max(.02,Math.min(.98,pos.y+g.offset.y)),dx=nx-p.x,dy=ny-p.y;
                     for(const r of g.routes)for(const pt of r.points){pt.x+=dx;pt.y+=dy;}
                     for(const r of state.routes.filter(r=>r.style==='lateral'))for(const [key,idx] of [['exchangeStart',0],['exchangeEnd',r.points.length-1]])if(r[key]&&[...g.routes].some(a=>a.id===r[key].routeId)){r.points[idx].x+=dx;r.points[idx].y+=dy;}
-                    p.x=nx;p.y=ny;g.changed=true;
+                    p.x=nx;p.y=ny;syncDefenseTargets();g.changed=true;
                 }else if(g.mode==='erase'){g.changed=eraseAt(pos)||g.changed;}
                 else if(g.mode==='route'){
                     if(currentRoute.style==='lateral'){const snap=findExchangeSnap(pos,currentRoute.exchangeStart?.playerId,currentRoute.exchangeStart?.routeId);currentRoute.points=[currentRoute.points[0],snap?{x:snap.x,y:snap.y}:{x:pos.x,y:pos.y}];snapIndicator=snap; }
@@ -1389,7 +1542,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 }else if(g.mode==='pending'){
                     const p=g.player;
                     if(g.tool==='erase'){const before=boardHistory();if(eraseAt(g.pos))commitGesture(before);}
-                    else if(g.tool==='crown'&&p){pushHistory();p.hasCrown=!p.hasCrown;showToast(p.hasCrown?'Crown added':'Crown removed');}
+                    else if(g.tool==='crown'&&p){if(p.team==='def'){showToast('Only offensive players can be crowned.');return;}pushHistory();p.hasCrown=!p.hasCrown;showToast(p.hasCrown?'Crown added':'Crown removed');}
                     else if(p)openPlayerEditor(p);
                     else if(g.tool==='player'){pushHistory();state.players.push({id:uid(),team:'off',label:'',x:g.pos.x,y:g.pos.y,color:'#ffffff',hasCrown:false});}
                 }else if(g.mode==='route'&&currentRoute){
@@ -1397,11 +1550,12 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                     if(r.style==='lateral'){const end=findExchangeSnap(pos,r.exchangeStart?.playerId,r.exchangeStart?.routeId);r.points=[origin,end?{x:end.x,y:end.y}:{x:pos.x,y:pos.y}];if(end)r.exchangeEnd={routeId:end.routeId,playerId:end.playerId};}
                     else if(r.type==='line')r.points[1]=snapTo5Degrees(origin,pos,pos.w,pos.h);
                     else r.points.push({x:pos.x,y:pos.y});
-                    let joined=false;const last=r.points.at(-1),snap=r.style==='lateral'?null:findRouteEndpointSnap(pos,r.playerId,true);
+                    let joined=false;const last=r.points.at(-1),owner=state.players.find(p=>p.id===r.playerId),defTarget=owner?.team==='def'&&['solid','dashed'].includes(r.style)?state.players.filter(p=>p.team!=='def').map(p=>({p,d:Math.hypot(p.x*pos.w-pos.px,p.y*pos.h-pos.py)})).filter(q=>q.d<24).sort((a,b)=>a.d-b.d)[0]?.p:null;
+                    const snap=defTarget|| (r.style==='lateral'?null:findRouteEndpointSnap(pos,r.playerId,true));if(defTarget)r.defenseTargetId=defTarget.id;
                     if(snap&&!sameJoint(snap,origin)){joined=true;last.x=snap.x;last.y=snap.y;}
                     if(r.style!=='lateral'&&r.type==='freehand'&&smartDrawing)r.points=cleanStroke(r,pos.w,pos.h,joined);
                     r.points=r.points.filter((pt,i,all)=>i===0||!sameJoint(pt,all[i-1]));
-                    if(r.points.length>1){if(r.style==='handoff'){const receiver=state.players.find(p=>p.id===r.playerId&&p.team!=='def');if(receiver)r.color=receiver.color;else{showToast('Start the handoff at the receiving player or their route.');currentRoute=null;snapIndicator=null;render();return;}}commitGesture(g.before);state.routes.push(r);}
+                    if(defTarget&&r.points.length>1)r.points[r.points.length-1]={x:defTarget.x,y:defTarget.y};if(r.points.length>1){if(owner?.team==='def'&&!['solid','dashed'].includes(r.style)){showToast('Defenders use route or motion lines.');currentRoute=null;snapIndicator=null;render();return;}if(r.style==='handoff'){const receiver=state.players.find(p=>p.id===r.playerId&&p.team!=='def');if(receiver)r.color=receiver.color;else{showToast('Start the handoff at the receiving player or their route.');currentRoute=null;snapIndicator=null;render();return;}}commitGesture(g.before);state.routes.push(r);}
                 }else if(g.changed)commitGesture(g.before);
                 const drawn=!cancelled&&g.mode==='route';currentRoute=null;snapIndicator=null;render();saveDraft();
                 if(drawn&&playerReadGroups(state.players,state.routes).length)quickTip('playerReads');
@@ -1540,7 +1694,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
 const quickTips={
 welcome:['Quick tips','Tips appear once as you use each tool. Reset them from the main menu.'],
 gestures:['Field controls','Tap a player to edit. Use Touch to drag players immediately, or hold briefly in a drawing tool before dragging. Drag to draw in a route tool. Pinch to zoom and pan with two fingers. On desktop, scroll to zoom and hold Space while dragging to pan.'],
-player:['Edit a player','Tap a player to edit. Drag immediately to draw; hold briefly before dragging to reposition. Crown and Eraser still use their own tools.'],
+player:['Edit a player','Tap a player to edit. Drag immediately to draw; hold briefly before dragging to reposition. Crown and Eraser still use their own tools. Only offensive players may be crowned.'],
 drawing:['Draw a route','Drag from a player. Straight strokes snap to the nearest 5°. Draw a curve to keep it curved.'],
 preset:['Preset routes','Choose a route and direction. Break depth sets where the player turns.'],
 qb:['QB routes','Draw a run or rollout before a throw. Crown the QB for a keeper.'],
@@ -1548,7 +1702,8 @@ motion:['Motion','Draw a dotted path for movement before the snap.'],
 handoff:['Handoff','Start H at the player receiving the ball or their route. H uses that player’s colour. End at the intended exchange point, then draw their solid running route. For another handoff, start H at the next receiver. Exchanges follow ball possession automatically.'],
 lateral:['Lateral','Draw the L line from one running route to another. Both ends snap to nearby routes. End behind or level with the carrier.'],
 animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, or Share to export the animation.'],
-simulation:['Reactive defense','Adjust player attributes in Animate with Defense on. Simulations are estimates.'],
+simulationV2:['Reactive defense','Crown an offensive target, choose Animate / Simulate and adjust ratings if needed. The QB can evade pressure before throwing. Evaluate 100 trials, compare coverages and replay a successful or unsuccessful trial. Results are coaching estimates, not game predictions.'],
+defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from an X to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Defenders cannot be crowned. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
 books:['Playbooks','Group saved plays and share a PDF or create a QB wristband.'],
