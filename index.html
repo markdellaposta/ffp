@@ -162,16 +162,8 @@
 
             <div id="designerToolbar" class="w-full bg-zinc-100/85 border-2 border-zinc-900 rounded-xl px-2.5 py-2">
                 <div class="flex flex-nowrap items-center flex-1 min-w-max gap-1.5 sm:gap-2">
-                    <button type="button" data-tool="move" title="Select / Move / Edit Player" aria-label="Select" class="tool-btn tool-active flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 whitespace-nowrap flex items-center justify-center">
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/>
-                            <path d="M12 10.5a1.5 1.5 0 0 1 3 0V11"/>
-                            <path d="M15 11a1.5 1.5 0 0 1 3 0v1.5"/>
-                            <path d="M18 12.5a1.5 1.5 0 0 1 2 1.4V16.5a4.5 4.5 0 0 1-4.5 4.5H12a5.5 5.5 0 0 1-4.8-2.8l-1.9-3.4a1.5 1.5 0 0 1 2.2-2L9 14"/>
-                        </svg>
-                    </button>
                     <button type="button" data-tool="player" title="Add Blank Player" aria-label="Player" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-lg sm:text-xl font-marker shrink-0 whitespace-nowrap flex items-center justify-center">+</button>
-                    <button type="button" data-tool="freehand" title="Draw route" aria-label="Draw route" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
+                    <button type="button" data-tool="freehand" title="Draw route" aria-label="Draw route" class="tool-btn tool-active flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
                         <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 16c2-4 4-4 6 0s4 4 6 0 3-5 5-7"/>
                             <path d="M16 9h4v4"/>
@@ -241,7 +233,7 @@
             </div>
 
             <div class="flex items-center gap-1 flex-wrap" id="fieldViewControls"><button id="animatePlay" type="button" class="marker-btn-dark font-marker px-3 py-1">▶ Animate / Simulate</button><button type="button" id="focusField" class="marker-btn px-2 py-1 font-hand font-bold">Full Screen</button><button type="button" id="zoomOut" class="marker-btn px-3 py-1" aria-label="Zoom out">−</button><button type="button" id="zoomReset" class="marker-btn px-2 py-1">100%</button><button type="button" id="zoomIn" class="marker-btn px-3 py-1" aria-label="Zoom in">+</button><button type="button" id="focusDefense" class="marker-btn px-2 py-1 font-hand font-bold">Defense</button><button id="exportAnimation" type="button" class="marker-btn font-marker px-3 py-1">Share</button><span id="animationStatus" class="font-hand" aria-live="polite"></span></div><div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
-                <canvas id="fieldCanvas" class="cursor-move-tool"></canvas>
+                <canvas id="fieldCanvas" tabindex="0" aria-label="Play designer field" class="cursor-draw-tool"></canvas>
             </div>
         </section>
     </div>
@@ -386,7 +378,7 @@
             const savePlayTitleInput = $('savePlayTitleInput'), savePlayTypeSelect = $('savePlayTypeSelect'), savePlayNotesInput = $('savePlayNotesInput');
 
             let savedPlays = [], playbooks = [], editingSavedPlayId = null, editingPlaybookId = null, viewingPlaybookId = null, editingPlayerId = null, selectedModalColor = '#ffffff';
-            let state = { format: '5v5', fieldLength: 20, fieldWidth:25, showDefense: false, defenseScheme:'Custom zone', showEndZone: false, tool: 'move', routeColor: '#111827', routeStyle: 'solid', players: [], routes: [], labels: [], history: [] };
+            let state = { format: '5v5', fieldLength: 20, fieldWidth:25, showDefense: false, defenseScheme:'Custom zone', showEndZone: false, tool: 'freehand', routeColor: '#111827', routeStyle: 'solid', players: [], routes: [], labels: [], history: [] };
             let draggingPlayer = null, dragStartPos = null, dragOffset = { x: 0, y: 0 }, didDragPlayer = false;
             let currentRoute = null, isErasing = false, eraseSnapshotPushed = false, snapIndicator = null;
 
@@ -432,7 +424,7 @@
                 if (name === 'designer') { updateEditingBadge(); requestAnimationFrame(resizeCanvas); }
                 if (name === 'savedPlays') renderSavedPlays();
                 if (name === 'playbooks') {renderPlaybooks();quickTip('books');}
-                if(name==='designer')quickTip('designer');
+                if(name==='designer')quickTip('gestures');
             }
 
             function getFieldWidth(){return state.format==='11v11'?53.333:Math.max(25,Math.min(50,Number(state.fieldWidth)||25));}
@@ -754,7 +746,7 @@ addRatings(choices);
                     const again=document.createElement('button');again.className='marker-btn font-hand p-2';again.textContent='Change reads / settings';again.onclick=chooseSimulation;choices.append(again);
                     openModal('recipientModal');return;
                 }
-                playbackOverlay=document.createElement('canvas');playbackOverlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:5;background:white;touch-action:none';const dpr=window.devicePixelRatio||1;playbackOverlay.width=w*dpr;playbackOverlay.height=h*dpr;canvasContainer.append(playbackOverlay);const c=playbackOverlay.getContext('2d');c.scale(dpr,dpr);
+                playbackOverlay=document.createElement('canvas');playbackOverlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:5;background:white;touch-action:none';const dpr=window.devicePixelRatio||1;playbackOverlay.width=w*dpr;playbackOverlay.height=h*dpr;canvasContainer.append(playbackOverlay);applyFieldView();const c=playbackOverlay.getContext('2d');c.scale(dpr,dpr);
 $('animatePlay').textContent='■ Stop';$('animationStatus').textContent='Playing';
                 let start=null;
                 function drawAt(c,t){const original=state.players, originalRoutes=state.routes,originalDefense=state.showDefense;try{if(sim)state.showDefense=true;state.routes=originalRoutes.filter(r=>!excluded.has(r.id));c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map(path=>({...path.p,...defensiveAt(path,t)}));drawPlayers(c,w,h);}finally{state.players=original;state.routes=originalRoutes;state.showDefense=originalDefense;}
@@ -1317,89 +1309,137 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             const posOf = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, px: (e.clientX-r.left)/r.width*canvasContainer.clientWidth, py: (e.clientY-r.top)/r.height*canvasContainer.clientHeight, w: canvasContainer.clientWidth, h: canvasContainer.clientHeight }; };
             const hitPlayer = (pos) => state.players.slice().reverse().find(p => (p.team !== 'def' || state.showDefense) && Math.hypot(p.x * pos.w - pos.px, p.y * pos.h - pos.py) <= (state.format === "11v11" ? Math.max(7,Math.min(13,pos.w*.024,pos.h*.035)) : 24));
 
-            let activePointer = null, draggedRoutes = null;
-            function startPointer(e) {
-                if (playbackOverlay) return;
-                if (activePointer !== null || !e.isPrimary || e.button !== 0) return;
+            let activePointer=null, pending=null, fieldZoom=1, fieldX=0, fieldY=0, gesture=null, mousePan=null, spaceHeld=false;
+            const HOLD_MS=350, DRAG_PX=6;
+            function commitGesture(before){redoStack=[];state.history.push(before);if(state.history.length>30)state.history.shift();}
+            function beginRoute(pos,p,tool){
+                const snapped=p||state.routeStyle==='lateral'?null:findRouteEndpointSnap(pos);
+                const origin=p&&state.routeStyle!=='lateral'?{x:p.x,y:p.y}:snapped?{x:snapped.x,y:snapped.y}:p?{x:p.x,y:p.y}:{x:pos.x,y:pos.y};
+                snapIndicator=snapped?{x:snapped.x,y:snapped.y}:null;
+                const owner=p?.id||snapped?.playerId;
+                currentRoute={id:uid(),type:tool,color:['solid','dashed'].includes(state.routeStyle)?(p?.color||state.players.find(q=>q.id===owner)?.color||snapped?.color||state.routeColor):state.routeColor,style:state.routeStyle,...(state.routeStyle!=='lateral'&&owner?{playerId:owner}:{}),points:[origin,{...origin}]};
+            }
+            function startPointer(e){
+                if(playbackOverlay||activePointer!==null||!e.isPrimary||e.button!==0)return;
+                e.preventDefault();activePointer=e.pointerId;
+                if(e.pointerType!=='touch')try{canvas.setPointerCapture(e.pointerId);}catch{}
+                const pos=posOf(e);
+                pending={pos,player:hitPlayer(pos),x:e.clientX,y:e.clientY,started:performance.now(),tool:state.tool,mode:'pending',before:null,changed:false};
+            }
+            function movePointer(e){
+                if(activePointer!==e.pointerId||!pending)return;
                 e.preventDefault();
-                activePointer = e.pointerId;
-                if (e.pointerType !== 'touch') { try { canvas.setPointerCapture(e.pointerId); } catch {} }
-                const pos = posOf(e), p = hitPlayer(pos);
-                if (state.tool === 'erase') { isErasing = true; eraseSnapshotPushed = false; const before = boardHistory(); if (eraseAt(pos)) { redoStack=[]; state.history.push(before); if (state.history.length > 30) state.history.shift(); eraseSnapshotPushed = true; } return; }
-                if (state.tool === 'crown' && p) { pushHistory(); p.hasCrown = !p.hasCrown; showToast(p.hasCrown ? `Crown added to ${p.label || 'player'}` : `Crown removed from ${p.label || 'player'}`); return render(); }
-                if (state.tool === 'player') { pushHistory(); state.players.push({ id: uid(), team: 'off', label: '', x: pos.x, y: pos.y, color: '#ffffff', hasCrown: false }); return render(); }
-                if (state.tool === 'move' && p) { draggingPlayer = p; draggedRoutes = attachedRoutes(p,pos.w,pos.h); dragStartPos = { px: pos.px, py: pos.py }; dragOffset = { x: p.x - pos.x, y: p.y - pos.y }; didDragPlayer = false; return; }
-                if (state.tool === 'line' || state.tool === 'freehand') { pushHistory(); const snapped = p || state.routeStyle==='lateral' ? null : findRouteEndpointSnap(pos), origin = p && state.routeStyle!=='lateral' ? {x:p.x,y:p.y} : (snapped ? {x:snapped.x,y:snapped.y} : null) || (p ? { x: p.x, y: p.y } : { x: pos.x, y: pos.y }); snapIndicator = snapped ? { x: snapped.x, y: snapped.y } : null; currentRoute = { id: uid(), type: state.tool, color: ['solid','dashed'].includes(state.routeStyle) ? (p?.color || state.players.find(q=>q.id===snapped?.playerId)?.color || snapped?.color || state.routeColor) : state.routeColor, style: state.routeStyle, ...(state.routeStyle!=='lateral'&&(p?.id||snapped?.playerId)?{playerId:p?.id||snapped.playerId}:{}), points: [origin, { x: pos.x, y: pos.y }] }; render(); }
+                const g=pending,pos=posOf(e);
+                if(g.mode==='pending'){
+                    if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<DRAG_PX)return;
+                    g.before=boardHistory();
+                    if(g.player&&g.tool!=='erase'&&performance.now()-g.started>=HOLD_MS){
+                        g.mode='move';g.routes=attachedRoutes(g.player,g.pos.w,g.pos.h);
+                        g.offset={x:g.player.x-g.pos.x,y:g.player.y-g.pos.y};
+                    }else if(g.tool==='erase'){g.mode='erase';g.changed=eraseAt(g.pos);}
+                    else if(g.tool==='freehand'||g.tool==='line'){g.mode='route';beginRoute(g.pos,g.player,g.tool);}
+                    else{g.mode='ignore';return;}
+                }
+                if(g.mode==='move'){
+                    const p=g.player,nx=Math.max(.02,Math.min(.98,pos.x+g.offset.x)),ny=Math.max(.02,Math.min(.98,pos.y+g.offset.y)),dx=nx-p.x,dy=ny-p.y;
+                    for(const r of g.routes)for(const pt of r.points){pt.x+=dx;pt.y+=dy;}
+                    p.x=nx;p.y=ny;g.changed=true;
+                }else if(g.mode==='erase'){g.changed=eraseAt(pos)||g.changed;}
+                else if(g.mode==='route'){
+                    if(currentRoute.type==='line')currentRoute.points[1]=snapTo5Degrees(currentRoute.points[0],pos,pos.w,pos.h);
+                    else{const last=currentRoute.points.at(-1);if(Math.hypot((pos.x-last.x)*pos.w,(pos.y-last.y)*pos.h)>4)currentRoute.points.push({x:pos.x,y:pos.y});}
+                }
+                render();
             }
-            canvas.addEventListener('dblclick', (e) => { const p = hitPlayer(posOf(e)); if (p) openPlayerEditor(p); });
-            function movePointer(e) {
-                if (activePointer !== e.pointerId && (activePointer !== null || e.pointerType !== 'mouse')) return;
-                if (activePointer !== null) e.preventDefault();
-                if (viewDesigner.classList.contains('hidden')) return;
-                const pos = posOf(e);
-                if (isErasing) { if (!eraseSnapshotPushed) { const before = boardHistory(); if (eraseAt(pos)) { redoStack=[]; state.history.push(before); if (state.history.length > 30) state.history.shift(); eraseSnapshotPushed = true; } } else eraseAt(pos); return; }
-                if (draggingPlayer) { if (dragStartPos && Math.hypot(pos.px - dragStartPos.px, pos.py - dragStartPos.py) > 4) { if (!didDragPlayer) pushHistory(); didDragPlayer = true; } if (didDragPlayer) { const nx=Math.max(0.02,Math.min(0.98,pos.x+dragOffset.x)),ny=Math.max(0.02,Math.min(0.98,pos.y+dragOffset.y)),dx=nx-draggingPlayer.x,dy=ny-draggingPlayer.y; for(const r of draggedRoutes||[]){for(const pt of r.points){pt.x+=dx;pt.y+=dy;}} draggingPlayer.x=nx;draggingPlayer.y=ny; render(); } }
-                else if (currentRoute) { if (currentRoute.type === 'line') currentRoute.points[1] = snapTo5Degrees(currentRoute.points[0], pos, pos.w, pos.h); else { const last = currentRoute.points[currentRoute.points.length - 1]; if (Math.hypot((pos.x - last.x) * pos.w, (pos.y - last.y) * pos.h) > 4) currentRoute.points.push({ x: pos.x, y: pos.y }); } render(); }
-                else if (state.tool === 'line' || state.tool === 'freehand') { const hitSnap = findRouteEndpointSnap(pos), nextSnap = hitSnap ? { x: hitSnap.x, y: hitSnap.y } : null; if (JSON.stringify(nextSnap) !== JSON.stringify(snapIndicator)) { snapIndicator = nextSnap; render(); } }
+            function finishPointer(e,cancelled=false){
+                if(activePointer!==e.pointerId||!pending)return;
+                if(!cancelled)movePointer(e);
+                const g=pending;pending=null;activePointer=null;
+                if(e.pointerType!=='touch'&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+                if(cancelled){
+                    if(g.before&&g.changed){const b=JSON.parse(g.before);state.players=b.players;state.routes=b.routes;state.labels=b.labels;}
+                }else if(g.mode==='pending'){
+                    const p=g.player;
+                    if(g.tool==='erase'){const before=boardHistory();if(eraseAt(g.pos))commitGesture(before);}
+                    else if(g.tool==='crown'&&p){pushHistory();p.hasCrown=!p.hasCrown;showToast(p.hasCrown?'Crown added':'Crown removed');}
+                    else if(p)openPlayerEditor(p);
+                    else if(g.tool==='player'){pushHistory();state.players.push({id:uid(),team:'off',label:'',x:g.pos.x,y:g.pos.y,color:'#ffffff',hasCrown:false});}
+                }else if(g.mode==='route'&&currentRoute){
+                    const pos=posOf(e),r=currentRoute,origin=r.points[0];
+                    if(r.type==='line')r.points[1]=snapTo5Degrees(origin,pos,pos.w,pos.h);
+                    else r.points.push({x:pos.x,y:pos.y});
+                    let joined=false;const last=r.points.at(-1),snap=r.style==='lateral'?null:findRouteEndpointSnap(pos,r.playerId,true);
+                    if(snap&&!sameJoint(snap,origin)){joined=true;last.x=snap.x;last.y=snap.y;}
+                    if(r.type==='freehand'&&smartDrawing)r.points=cleanStroke(r,pos.w,pos.h,joined);
+                    r.points=r.points.filter((pt,i,all)=>i===0||!sameJoint(pt,all[i-1]));
+                    if(r.points.length>1){commitGesture(g.before);state.routes.push(r);}
+                }else if(g.changed)commitGesture(g.before);
+                const drawn=!cancelled&&g.mode==='route';currentRoute=null;snapIndicator=null;render();saveDraft();
+                if(drawn&&playerReadGroups(state.players,state.routes).length)quickTip('playerReads');
             }
-            function finishPointer(e, cancelled = false) {
-                if (activePointer !== e.pointerId) return;
-                activePointer = null;
-                if (e.pointerType !== 'touch' && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
-                isErasing = false; eraseSnapshotPushed = false;
-                if (draggingPlayer) { const clickedPlayer = !didDragPlayer ? draggingPlayer : null; draggingPlayer = null; draggedRoutes=null; dragStartPos = null; didDragPlayer = false; if (clickedPlayer && !cancelled) openPlayerEditor(clickedPlayer); }
-                if (currentRoute) { if (!cancelled && currentRoute.points.length >= 2) {let joined=false;const pos=posOf(e);if(currentRoute.type==='line'&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))currentRoute.points[1]=snapTo5Degrees(currentRoute.points[0],pos,pos.w,pos.h);const last=currentRoute.points.at(-1); if(Number.isFinite(pos.x)&&Number.isFinite(pos.y)){const snap=currentRoute.style==='lateral'?null:findRouteEndpointSnap(pos,currentRoute.playerId,true);if(snap&&!sameJoint(snap,currentRoute.points[0])){joined=true;last.x=snap.x;last.y=snap.y;}} if(!sameJoint(currentRoute.points[0],last)||currentRoute.points.length>2){if(smartDrawing&&currentRoute.type==='freehand')currentRoute.points=cleanStroke(currentRoute,pos.w,pos.h,joined);state.routes.push(currentRoute);}} currentRoute = null; snapIndicator = null; render(); if(playerReadGroups(state.players,state.routes).length>0)quickTip('playerReads'); }
+            function applyFieldView(){
+                const w=canvasContainer.clientWidth,h=canvasContainer.clientHeight;
+                fieldX=Math.max(w*(1-fieldZoom),Math.min(0,fieldX));fieldY=Math.max(h*(1-fieldZoom),Math.min(0,fieldY));
+                for(const layer of [canvas,playbackOverlay])if(layer){layer.style.transformOrigin='0 0';layer.style.transform='translate('+fieldX+'px,'+fieldY+'px) scale('+fieldZoom+')';}
+                $('zoomReset').textContent=Math.round(fieldZoom*100)+'%';
             }
-            let fieldZoom=1, fieldX=0, fieldY=0, gesture=null;
-            function applyFieldView(){const w=canvasContainer.clientWidth,h=canvasContainer.clientHeight;fieldX=w*(1-fieldZoom)/2;fieldY=Math.max(h*(1-fieldZoom),Math.min(0,fieldY));canvas.style.transformOrigin='0 0';canvas.style.transform=`translate(${fieldX}px,${fieldY}px) scale(${fieldZoom})`;$('zoomReset').textContent=Math.round(fieldZoom*100)+'%';}
-            function zoomField(z,x=canvasContainer.clientWidth/2,y=canvasContainer.clientHeight/2){z=Math.max(1,Math.min(3,z));fieldX=x-(x-fieldX)*z/fieldZoom;fieldY=y-(y-fieldY)*z/fieldZoom;fieldZoom=z;applyFieldView();}
+            function localCenter(x,y){const r=canvasContainer.getBoundingClientRect();return {x:x-r.left-canvasContainer.clientLeft,y:y-r.top-canvasContainer.clientTop};}
+            function zoomField(z,x=canvasContainer.clientWidth/2,y=canvasContainer.clientHeight/2,fromX=x,fromY=y){
+                z=Math.max(1,Math.min(3,z));fieldX=x-(fromX-fieldX)*z/fieldZoom;fieldY=y-(fromY-fieldY)*z/fieldZoom;fieldZoom=z;applyFieldView();
+            }
             $('zoomIn').onclick=()=>zoomField(fieldZoom+.25);$('zoomOut').onclick=()=>zoomField(fieldZoom-.25);$('zoomReset').onclick=()=>zoomField(1);
-            $('focusField').onclick=()=>{const on=viewDesigner.classList.toggle('focus-field');$('focusField').textContent=on?'Exit Full Screen':'Full Screen';requestAnimationFrame(resizeCanvas);};
+            $('focusField').onclick=()=>{const on=viewDesigner.classList.toggle('focus-field');$('focusField').textContent=on?'Exit Full Screen':'Full Screen';requestAnimationFrame(()=>{resizeCanvas();applyFieldView();});};
             $('focusDefense').onclick=()=>$('toggleDefenseBtn').click();
             function touchCenter(ts){const a=ts[0],b=ts[1]||a;return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1};}
-            canvas.addEventListener('touchstart',e=>{if(e.touches.length<2)return;e.preventDefault();e.stopImmediatePropagation();if(touchId!==null){finishPointer({pointerId:'touch-'+touchId,pointerType:'touch'},true);touchId=null;}gesture=touchCenter(e.touches);gesture.count=e.touches.length;},{capture:true,passive:false});
-            window.addEventListener('touchmove',e=>{if(!gesture)return;e.preventDefault();e.stopImmediatePropagation();const n=touchCenter(e.touches),r=canvasContainer.getBoundingClientRect();if(gesture.count===e.touches.length){fieldY+=n.y-gesture.y;if(e.touches.length>1)zoomField(fieldZoom*n.d/gesture.d,n.x-r.left,n.y-r.top);else applyFieldView();}gesture={...n,count:e.touches.length};},{capture:true,passive:false});
-            for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{if(!gesture)return;e.stopImmediatePropagation();gesture=e.touches.length?{...touchCenter(e.touches),count:e.touches.length}:null;},{capture:true,passive:false});
-canvas.addEventListener('wheel',e=>{if(fieldZoom>1&&!e.ctrlKey){e.preventDefault();fieldY-=e.deltaY;applyFieldView();}},{passive:false});
-            // Native touch events explicitly cancel scrolling, including on Safari.
-            let touchId = null;
-            const touchEvent = (e, t) => ({clientX:t.clientX, clientY:t.clientY, pointerId:'touch-'+t.identifier, pointerType:'touch', isPrimary:true, button:0, preventDefault:()=>{if(e.cancelable)e.preventDefault();}});
-            canvas.addEventListener('touchstart', e => {
-                if(e.cancelable) e.preventDefault();
-                if(touchId !== null || activePointer !== null) return;
-                const t = e.changedTouches[0]; if(!t) return;
-                touchId = t.identifier; startPointer(touchEvent(e,t));
-            }, {passive:false});
-            window.addEventListener('touchmove', e => {
-                if(touchId === null) return;
-                if(e.cancelable) e.preventDefault();
-                const t = Array.from(e.touches).find(t=>t.identifier===touchId);
-                if(t) movePointer(touchEvent(e,t));
-            }, {passive:false, capture:true});
-            function endTouch(e, cancelled) {
-                const t = Array.from(e.changedTouches).find(t=>t.identifier===touchId);
-                if(!t) return;
-                if(e.cancelable) e.preventDefault();
-                const ev = touchEvent(e,t); if(!cancelled) movePointer(ev);
-                touchId = null; finishPointer(ev,cancelled);
+            let touchId=null;
+            const touchEvent=(e,t)=>({clientX:t.clientX,clientY:t.clientY,pointerId:'touch-'+t.identifier,pointerType:'touch',isPrimary:true,button:0,preventDefault:()=>{if(e.cancelable)e.preventDefault();}});
+            canvasContainer.addEventListener('touchstart',e=>{
+                if(e.cancelable)e.preventDefault();
+                if(e.touches.length>=2){
+                    if(touchId!==null){finishPointer({pointerId:'touch-'+touchId,pointerType:'touch'},true);touchId=null;}
+                    gesture={...touchCenter(e.touches),count:e.touches.length};return;
+                }
+                if(gesture||touchId!==null||activePointer!==null)return;
+                const t=e.changedTouches[0];if(!t)return;touchId=t.identifier;startPointer(touchEvent(e,t));
+            },{passive:false});
+            window.addEventListener('touchmove',e=>{
+                if(gesture){if(e.cancelable)e.preventDefault();if(e.touches.length>=2){const n=touchCenter(e.touches);if(gesture.count===e.touches.length){const a=localCenter(n.x,n.y),b=localCenter(gesture.x,gesture.y);zoomField(fieldZoom*n.d/gesture.d,a.x,a.y,b.x,b.y);}gesture={...n,count:e.touches.length};}return;}
+                if(touchId===null)return;if(e.cancelable)e.preventDefault();const t=Array.from(e.touches).find(t=>t.identifier===touchId);if(t)movePointer(touchEvent(e,t));
+            },{passive:false,capture:true});
+            function endTouch(e,cancelled){
+                if(gesture){if(e.cancelable)e.preventDefault();gesture=e.touches.length?{...touchCenter(e.touches),count:e.touches.length}:null;return;}
+                const t=Array.from(e.changedTouches).find(t=>t.identifier===touchId);if(!t)return;touchId=null;finishPointer(touchEvent(e,t),cancelled);
             }
-            window.addEventListener('touchend', e=>endTouch(e,false), {passive:false});
-            window.addEventListener('touchcancel', e=>endTouch(e,true), {passive:false});
-            canvas.addEventListener('pointerdown', e=>{if(e.pointerType!=='touch') startPointer(e);});
-            canvas.addEventListener('pointermove', e=>{if(e.pointerType!=='touch') movePointer(e);});
-            canvas.addEventListener('pointerup', e => finishPointer(e));
-            canvas.addEventListener('pointercancel', e => finishPointer(e, true));
-            canvas.addEventListener('lostpointercapture', e => finishPointer(e, true));
-
-            window.addEventListener('resize', () => { if (!viewDesigner.classList.contains('hidden')) {resizeCanvas();applyFieldView();} });
-
+            window.addEventListener('touchend',e=>endTouch(e,false),{passive:false});
+            window.addEventListener('touchcancel',e=>endTouch(e,true),{passive:false});
+            canvasContainer.addEventListener('wheel',e=>{if(activePointer!==null)return;e.preventDefault();const p=localCenter(e.clientX,e.clientY),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvasContainer.clientHeight:1);zoomField(fieldZoom*Math.exp(-delta*.0025),p.x,p.y);},{passive:false});
+            document.addEventListener('keydown',e=>{if(e.code==='Space'&&!viewDesigner.classList.contains('hidden')&&!e.target.closest('input,textarea,select,[contenteditable]')&&activePointer===null){spaceHeld=true;if(!e.target.closest('button'))e.preventDefault();}});
+            document.addEventListener('keyup',e=>{if(e.code==='Space')spaceHeld=false;});
+            window.addEventListener('blur',()=>{spaceHeld=false;mousePan=null;if(pending&&activePointer!==null)finishPointer({pointerId:activePointer,pointerType:typeof activePointer==='string'?'touch':'mouse'},true);});
+            canvasContainer.addEventListener('pointerdown',e=>{
+                if(e.pointerType==='touch')return;
+                if((spaceHeld&&e.button===0)||e.button===1){if(activePointer!==null)return;e.preventDefault();mousePan={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvasContainer.setPointerCapture(e.pointerId);}catch{}return;}
+                if(e.target===canvas){canvas.focus({preventScroll:true});startPointer(e);}
+            });
+            canvasContainer.addEventListener('pointermove',e=>{
+                if(e.pointerType==='touch')return;
+                if(mousePan?.id===e.pointerId){fieldX+=e.clientX-mousePan.x;fieldY+=e.clientY-mousePan.y;mousePan.x=e.clientX;mousePan.y=e.clientY;applyFieldView();return;}
+                movePointer(e);
+            });
+            for(const type of ['pointerup','pointercancel','lostpointercapture'])canvasContainer.addEventListener(type,e=>{
+                if(e.pointerType==='touch')return;
+                if(mousePan?.id===e.pointerId){mousePan=null;if(canvasContainer.hasPointerCapture(e.pointerId))canvasContainer.releasePointerCapture(e.pointerId);return;}
+                finishPointer(e,type!=='pointerup');
+            });
+            canvasContainer.addEventListener('contextmenu',e=>e.preventDefault());
+            window.addEventListener('resize',()=>{if(!viewDesigner.classList.contains('hidden')){resizeCanvas();applyFieldView();}});
 
             const DRAFT_KEY='ffp_draft_v1';
             let baseline='';
             function snapshot(){return {id:editingSavedPlayId,title:playNameInput.value,category:playCategorySelect.value,notes:coachingNotes.value,format:state.format,losFraction:state.losFraction,fieldLength:state.fieldLength,fieldWidth:state.fieldWidth,showDefense:state.showDefense,defenseScheme:state.defenseScheme,showEndZone:state.showEndZone,players:state.players,routes:state.routes,labels:state.labels};}
             function clearDraft(){baseline=JSON.stringify(snapshot());try{localStorage.removeItem(scopedKey(DRAFT_KEY))}catch{} updateResume();}
             function updateResume(){ $('resumeDraft').classList.toggle('hidden',!readStorage(DRAFT_KEY)?.players); }
-            function saveDraft(){if(viewDesigner.classList.contains('hidden'))return;const d=snapshot();if(JSON.stringify(d)!==baseline)writeStorage(DRAFT_KEY,d);}
+            function saveDraft(){if(activePointer!==null)return;if(viewDesigner.classList.contains('hidden'))return;const d=snapshot();if(JSON.stringify(d)!==baseline)writeStorage(DRAFT_KEY,d);}
             function newPlay(){editingSavedPlayId=null;playNameInput.value='New Play';coachingNotes.value='';playCategorySelect.value='Pass';state.fieldLength=20;state.fieldWidth=25;syncWidth();state.showDefense=false;state.defenseScheme='Custom zone';state.showEndZone=false;fieldLengthSelect.value='20';endZoneStatus.textContent='OFF';state.history=[];redoStack=[];loadFormation(true);state.history=[];redoStack=[];baseline=JSON.stringify(snapshot());showView('designer');}
             $('resumeDraft').onclick=()=>{const d=readStorage(DRAFT_KEY);if(!d?.players)return;editingSavedPlayId=savedPlays.some(p=>p.id===d.id)?d.id:null;playNameInput.value=d.title;playCategorySelect.value=d.category;coachingNotes.value=d.notes;Object.assign(state,{format:d.format,losFraction:d.losFraction ?? 0.68,fieldLength:d.fieldLength,fieldWidth:d.fieldWidth||25,showDefense:d.showDefense,defenseScheme:d.defenseScheme||'Custom zone',showEndZone:d.showEndZone,players:d.players,routes:d.routes,labels:d.labels,history:[]});redoStack=[];fieldLengthSelect.value=String(d.fieldLength);defenseStatus.textContent=d.showDefense?'ON':'OFF';endZoneStatus.textContent=d.showEndZone?'ON':'OFF';syncFormatButtons();baseline='';showView('designer');};
             setInterval(saveDraft,1500);window.addEventListener('pagehide',saveDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
@@ -1470,9 +1510,9 @@ canvas.addEventListener('wheel',e=>{if(fieldZoom>1&&!e.ctrlKey){e.preventDefault
             try { const q=JSON.parse(localStorage.getItem(quickKey)||'null'); if(q&&Array.isArray(q.seen))quickState={seen:q.seen,disabled:!!q.disabled}; } catch(e){}
 const quickTips={
 welcome:['Quick tips','Tips appear once as you use each tool. Reset them from the main menu.'],
-designer:['Set up your play','Choose team size and field width. Pinch to zoom and slide two fingers up or down.'],
-player:['Edit a player','Change the label or colour, add a crown, or choose a preset route.'],
-drawing:['Draw a route','Drag from a player. Straight strokes snap to the nearest 15°. Draw a curve to keep it curved.'],
+gestures:['Field controls','Tap a player to edit. Drag to draw. Hold briefly, then drag to move a player. Pinch to zoom and pan with two fingers. On desktop, scroll to zoom and hold Space while dragging to pan.'],
+player:['Edit a player','Tap a player to edit. Drag immediately to draw; hold briefly before dragging to reposition. Crown and Eraser still use their own tools.'],
+drawing:['Draw a route','Drag from a player. Straight strokes snap to the nearest 5°. Draw a curve to keep it curved.'],
 preset:['Preset routes','Choose a route and direction. Break depth sets where the player turns.'],
 qb:['QB routes','Draw a run or rollout before a throw. Crown the QB for a keeper.'],
 motion:['Motion','Draw a dotted path for movement before the snap.'],
