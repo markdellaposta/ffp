@@ -342,7 +342,7 @@
                 <button type="button" data-pcolor="#2563eb" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-zinc-900"></button>
                 <button type="button" data-pcolor="#9333ea" class="w-6 h-6 rounded-full bg-purple-600 border-2 border-zinc-900"></button>
             </div>
-<template id="ratingsTemplate">            <details id="athleticPanel" class="border-t-2 border-zinc-900 pt-2 mb-3 font-hand"><summary class="font-marker cursor-pointer">Player Attributes</summary><p class="text-sm mt-2">Changes apply immediately to this play’s simulations and reactive defense.</p><div class="grid gap-2 mt-2"><label id="wrapSpeed">Speed<select id="athleticSpeed" class="marker-input w-full p-1"><option>Slow</option><option>Average</option><option>Fast</option></select></label><label id="wrapAgility">Agility<select id="athleticAgility" class="marker-input w-full p-1"><option>Low</option><option>Average</option><option>High</option></select></label><label id="wrapHands">Hands<select id="athleticHands" class="marker-input w-full p-1"><option>Poor</option><option>Average</option><option>Excellent</option></select></label><label id="wrapAccuracy">Accuracy<select id="athleticAccuracy" class="marker-input w-full p-1"><option>Poor</option><option>Average</option><option>Excellent</option></select></label><label id="wrapArmStrength">Arm Strength<select id="athleticArmStrength" class="marker-input w-full p-1"><option>Weak</option><option>Average</option><option>Strong</option></select></label></div></details></template><details id="presetPanel" class="border-t-2 border-zinc-900 pt-2 mb-3 font-hand"><summary class="font-marker cursor-pointer">Preset Route</summary><div class="grid gap-2 mt-2"><select id="presetKind" class="marker-input w-full p-2"></select><label><span id="presetDepthLabel">Break depth</span> (yd)<input id="presetDepth" type="number" min="0.5" max="100" step="0.5" class="marker-input w-full p-1"></label><label id="presetAfterWrap">Distance after break (yd)<input id="presetAfter" type="number" min="0.5" max="100" step="0.5" value="5" class="marker-input w-full p-1"></label><label id="presetDirWrap">Direction<select id="presetDir" class="marker-input w-full p-1"><option value="-1">Left</option><option value="1">Right</option></select></label><label><input id="presetReplace" type="checkbox"> Replace existing movement routes</label><button id="presetAdd" type="button" class="marker-btn-dark p-2 font-marker">Add Route</button><p id="presetError" role="status" class="text-red-700"></p></div></details><div class="flex justify-end gap-2"><button type="button" id="playerModalCancel" class="marker-btn px-3 py-1 font-marker text-sm">Cancel</button><button type="button" id="playerModalSave" class="marker-btn-dark px-4 py-1 font-marker text-sm">Save</button></div>
+<button id="zoneAssignment" type="button" hidden class="marker-btn w-full p-2 mb-3 font-marker">Create Zone Assignment</button><template id="ratingsTemplate">            <details id="athleticPanel" class="border-t-2 border-zinc-900 pt-2 mb-3 font-hand"><summary class="font-marker cursor-pointer">Player Attributes</summary><p class="text-sm mt-2">Changes apply immediately to this play’s simulations and reactive defense.</p><div class="grid gap-2 mt-2"><label id="wrapSpeed">Speed<select id="athleticSpeed" class="marker-input w-full p-1"><option>Slow</option><option>Average</option><option>Fast</option></select></label><label id="wrapAgility">Agility<select id="athleticAgility" class="marker-input w-full p-1"><option>Low</option><option>Average</option><option>High</option></select></label><label id="wrapHands">Hands<select id="athleticHands" class="marker-input w-full p-1"><option>Poor</option><option>Average</option><option>Excellent</option></select></label><label id="wrapAccuracy">Accuracy<select id="athleticAccuracy" class="marker-input w-full p-1"><option>Poor</option><option>Average</option><option>Excellent</option></select></label><label id="wrapArmStrength">Arm Strength<select id="athleticArmStrength" class="marker-input w-full p-1"><option>Weak</option><option>Average</option><option>Strong</option></select></label></div></details></template><details id="presetPanel" class="border-t-2 border-zinc-900 pt-2 mb-3 font-hand"><summary class="font-marker cursor-pointer">Preset Route</summary><div class="grid gap-2 mt-2"><select id="presetKind" class="marker-input w-full p-2"></select><label><span id="presetDepthLabel">Break depth</span> (yd)<input id="presetDepth" type="number" min="0.5" max="100" step="0.5" class="marker-input w-full p-1"></label><label id="presetAfterWrap">Distance after break (yd)<input id="presetAfter" type="number" min="0.5" max="100" step="0.5" value="5" class="marker-input w-full p-1"></label><label id="presetDirWrap">Direction<select id="presetDir" class="marker-input w-full p-1"><option value="-1">Left</option><option value="1">Right</option></select></label><label><input id="presetReplace" type="checkbox"> Replace existing movement routes</label><button id="presetAdd" type="button" class="marker-btn-dark p-2 font-marker">Add Route</button><p id="presetError" role="status" class="text-red-700"></p></div></details><div class="flex justify-end gap-2"><button type="button" id="playerModalCancel" class="marker-btn px-3 py-1 font-marker text-sm">Cancel</button><button type="button" id="playerModalSave" class="marker-btn-dark px-4 py-1 font-marker text-sm">Save</button></div>
         </div>
     </div>
 
@@ -545,6 +545,16 @@
 
             function drawLabels(c, w, h, scale = 1) { state.labels.forEach(l => { c.save(); c.font = `bold ${Math.round(18 * scale)}px "Permanent Marker", cursive`; c.fillStyle = l.color || '#111827'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(l.text || '', l.x * w, l.y * h); c.restore(); }); }
             function getContrastText(hex) { const clean = (hex || '').replace('#', ''); if (clean.length !== 6) return '#111827'; const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16); return ((r * 299 + g * 587 + b * 114) / 1000) >= 165 ? '#111827' : '#ffffff'; }
+            function drawZones(c,w,h,category=playCategorySelect.value,handles=false){
+                if(category!=='Defense'||!state.showDefense)return;
+                for(const p of state.players){const z=p.zone;if(p.team!=='def'||!z)continue;
+                    const color=p.color==='#ffffff'?'#777777':p.color||'#dc2626';
+                    c.save();c.fillStyle=color;c.globalAlpha=.15;c.fillRect(z.x*w,z.y*h,z.w*w,z.h*h);c.globalAlpha=1;c.strokeStyle=color;c.lineWidth=2;c.strokeRect(z.x*w,z.y*h,z.w*w,z.h*h);
+                    c.setLineDash([3,5]);c.beginPath();c.moveTo(p.x*w,p.y*h);c.lineTo((z.x+z.w/2)*w,(z.y+z.h/2)*h);c.stroke();c.setLineDash([]);
+                    if(handles){for(const a of [0,1])for(const b of [0,1]){const x=(z.x+a*z.w)*w,y=(z.y+b*z.h)*h;c.fillStyle='white';c.fillRect(x-4,y-4,8,8);c.strokeRect(x-4,y-4,8,8);}}c.restore();
+                }
+            }
+            function zoneHit(pos,player){if(playCategorySelect.value!=='Defense'||!state.showDefense)return null;const ps=state.players.filter(p=>p.team==='def'&&p.zone).reverse();for(const p of ps){const z=p.zone;for(const a of [0,1])for(const b of [0,1])if(Math.hypot((pos.x-z.x-a*z.w)*pos.w,(pos.y-z.y-b*z.h)*pos.h)<15)return {p,a,b};}if(!player)for(const p of ps){const z=p.zone;if(pos.x>=z.x&&pos.x<=z.x+z.w&&pos.y>=z.y&&pos.y<=z.y+z.h)return {p};}return null;}
             function drawPlayers(c, w, h, compact = false) {
                 const minDim = Math.min(w, h);
                 const r = state.format === "11v11" ? Math.max(5,Math.min(compact?13:13,w*.024,h*.035)) : (state.format === "7v7" ? 0.88 : state.format === "6v6" ? 0.94 : 1) * (compact
@@ -562,7 +572,7 @@
                         if (p.label) { c.fillStyle = getContrastText(fill); c.font = `bold ${fontSize}px "Permanent Marker", cursive`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.label, px, py + 1); }
                     } else {
                         const xr = state.format === "11v11" ? r*.65 : compact ? r * 0.65 : state.format === "7v7" ? 10.56 : state.format === "6v6" ? 11.28 : 12;
-                        c.strokeStyle = '#dc2626'; c.lineWidth = compact ? 3 : 4;
+                        c.strokeStyle = p.color==='#ffffff'?'#777777':p.color||'#dc2626'; c.lineWidth = compact ? 3 : 4;
                         c.beginPath(); c.moveTo(px - xr, py - xr); c.lineTo(px + xr, py + xr); c.moveTo(px + xr, py - xr); c.lineTo(px - xr, py + xr); c.stroke();
                     }
                     if (p.hasCrown && p.team !== 'def') {
@@ -574,7 +584,7 @@
                 });
             }
 
-            function render() { defenseStatus.textContent=state.showDefense?'ON':'OFF'; endZoneStatus.classList.toggle('text-green-700',state.showEndZone);endZoneStatus.classList.toggle('text-red-600',!state.showEndZone); const w = canvasContainer.clientWidth || 960, h = canvasContainer.clientHeight || 500; ctx.clearRect(0, 0, w, h); drawWhiteboardField(ctx, w, h, null); drawRoutes(ctx, w, h); drawLabels(ctx, w, h); drawPlayers(ctx, w, h); }
+            function render() { defenseStatus.textContent=state.showDefense?'ON':'OFF'; endZoneStatus.classList.toggle('text-green-700',state.showEndZone);endZoneStatus.classList.toggle('text-red-600',!state.showEndZone); const w = canvasContainer.clientWidth || 960, h = canvasContainer.clientHeight || 500; ctx.clearRect(0, 0, w, h); drawWhiteboardField(ctx, w, h, null); drawZones(ctx,w,h,playCategorySelect.value,true); drawRoutes(ctx, w, h); drawLabels(ctx, w, h); drawPlayers(ctx, w, h); }
             let playbackFrame=null, playbackOverlay=null, animationExport=null;
             function stopPlayback(){ animationExport=null;  if(playbackFrame!==null) cancelAnimationFrame(playbackFrame); playbackFrame=null; playbackOverlay?.remove(); playbackOverlay=null;  $('animatePlay').textContent='▶ Animate / Simulate'; $('animationStatus').textContent=''; }
             function playerReadPaths(player,routes){
@@ -608,7 +618,7 @@ addRatings(choices);
             function footballTrial(cfg,seed,record=false){
                 let rng=seed>>>0;
                 const random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
-                const {paths,homes,qb,recipient,passer,passNeeded,exchanges,motion,duration,los,xScale,yScale,endZone,fieldLength,coverage,rush,speed,manual,scripted,defenseOnly,trick,release,earliest}=cfg;
+                const {paths,homes,qb,recipient,passer,passNeeded,exchanges,motion,duration,los,xScale,yScale,endZone,fieldLength,coverage,rush,speed,manual,customZones,scripted,defenseOnly,trick,release,earliest}=cfg;
                 const dt=.05,step=50,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),metric=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),toY=p=>({x:p.x*xScale,y:(los-p.y)/yScale}),toN=p=>({x:p.x/xScale,y:los-p.y*yScale});
                 const bottom=(los-1)/yScale,top=los/yScale;
                 const bodies=paths.map((p,i)=>({...toY(homes[i]),vx:0,vy:0,i,off:p.p.team!=='def',speed:FFP_SPEED[athleticRating(p.p.team==='def'?speed:p.p.athletic?.speed)],reaction:150+random()*180,home:toY(homes[i])}));
@@ -657,7 +667,8 @@ addRatings(choices);
                     for(const d of D){
                         let aim=d.home;
                         const m=manual[d.i];
-                        if(m?.target!=null&&bodies[m.target]){if(t>=motion+d.reaction)aim=pursuit(d,bodies[m.target]);}
+                        if(customZones&&homes[d.i].zone){const z=homes[d.i].zone,inside=a=>{const n=toN(a);return n.x>=z.x&&n.x<=z.x+z.w&&n.y>=z.y&&n.y<=z.y+z.h;};const a=closest(d,O.filter(inside));const n=a&&live&&t>=motion+d.reaction?toN(pursuit(d,a,.12)):{x:z.x+z.w/2,y:z.y+z.h/2};if(live)aim=toY({x:clamp(n.x,z.x,z.x+z.w),y:clamp(n.y,z.y,z.y+z.h)});}
+                        else if(m?.target!=null&&bodies[m.target]){if(t>=motion+d.reaction)aim=pursuit(d,bodies[m.target]);}
                         else if(m?.drawn){aim=planned(d,t+200);if(!defenseOnly&&live&&carrier&&metric(d,aim)<.75&&metric(d,carrier)<5)aim=pursuit(d,carrier);}
                         else if(!defenseOnly&&live&&t>=motion+d.reaction){
                             if(flight&&flight.kind==='pass'&&t>=flight.start+d.reaction&&metric(d,flight.to)<7)aim=flight.to;
@@ -833,7 +844,7 @@ addRatings(choices);
                     arrival=interceptTime(release);
                 }
                 const defenders=paths.filter(x=>x.p.team==='def');
-                const defensePlay=state.showDefense&&defenders.some(p=>p.r.length>1||p.m.length>1);
+                const customZones=playCategorySelect.value==='Defense';const defensePlay=state.showDefense&&defenders.some(p=>p.r.length>1||p.m.length>1||(customZones&&p.p.zone));
                 const indexOf=p=>paths.indexOf(p);
                 const manual={};
                 for(const d of defenders){const r=routes.filter(r=>r.playerId===d.p.id&&['solid','dashed'].includes(r.style));const assigned=r.filter(r=>r.defenseTargetId).at(-1);if(r.length)manual[indexOf(d)]={drawn:true,target:assigned?paths.findIndex(p=>p.p.team!=='def'&&p.p.id===assigned.defenseTargetId):null};}
@@ -841,7 +852,7 @@ addRatings(choices);
                 const scriptEnd=Math.min(Math.max(duration,motion+8500),motion+25000)+500;
                 for(let t=0;t<=scriptEnd;t+=step)scripted.push(paths.map(p=>{const pt=at(p,Math.min(t,duration));return {x:pt.x*xScale,y:(getLosYFraction()-pt.y)/yScale};}));
                 const exchangePlan=exchanges.map((e,i)=>({...e,fromIndex:indexOf(i?exchanges[i-1].target:qb),toIndex:indexOf(e.target)}));
-                const trialBase={paths,homes:paths.map(p=>({...p.p})),qb:indexOf(qb),recipient:indexOf(recipient),passer:indexOf(passer),passNeeded,exchanges:exchangePlan,motion,duration,los:getLosYFraction(),xScale,yScale,endZone:state.showEndZone,fieldLength:state.fieldLength,coverage:sim?.coverage||state.defenseScheme,rush:sim?.rush??0,speed:sim?.speed||'Average',manual,scripted,defenseOnly:!sim,trick,release,earliest};
+                const trialBase={paths,homes:paths.map(p=>({...p.p})),qb:indexOf(qb),recipient:indexOf(recipient),passer:indexOf(passer),passNeeded,exchanges:exchangePlan,motion,duration,los:getLosYFraction(),xScale,yScale,endZone:state.showEndZone,fieldLength:state.fieldLength,coverage:sim?.coverage||state.defenseScheme,rush:sim?.rush??0,speed:sim?.speed||'Average',manual,customZones,scripted,defenseOnly:!sim,trick,release,earliest};
                 const seed=()=>Math.floor(Math.random()*4294967296);
                 function playTrial(trial=null,coverage=sim?.coverage){
                     stopPlayback();
@@ -852,7 +863,7 @@ addRatings(choices);
                     function drawAt(c,t){
                         const history=trial?.frames, f=history?.length?history[Math.min(history.length-1,Math.floor(t/step))]:null;
                         const original=state.players,originalRoutes=state.routes,originalDefense=state.showDefense;
-                        try{if(sim)state.showDefense=true;state.routes=originalRoutes.filter(r=>!excluded.has(r.id));c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map((path,i)=>({...path.p,...(f&&(!trialBase.defenseOnly||path.p.team==='def')?f.positions[i]:at(path,t))}));drawPlayers(c,w,h);}finally{state.players=original;state.routes=originalRoutes;state.showDefense=originalDefense;}
+                        try{if(sim)state.showDefense=true;state.routes=originalRoutes.filter(r=>!excluded.has(r.id));c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawZones(c,w,h,customZones?'Defense':'Pass');drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map((path,i)=>({...path.p,...(f&&(!trialBase.defenseOnly||path.p.team==='def')?f.positions[i]:at(path,t))}));drawPlayers(c,w,h);}finally{state.players=original;state.routes=originalRoutes;state.showDefense=originalDefense;}
                         let ball=null;
                         if(trial&&!trialBase.defenseOnly)ball=f?.ball;
                         else if(qb&&(recipient||eligible.length||transfers.length)){
@@ -952,7 +963,7 @@ addRatings(choices);
                 const off = document.createElement('canvas'); off.width = w; off.height = h; const octx = off.getContext('2d');
                 const scale = compact ? Math.max(0.75, Math.min(1.15, Math.min(w, h) / 360)) : 1;
                 drawWhiteboardField(octx, w, h, header ? { title: pl.title } : null, compact);
-                drawRoutes(octx, w, h, scale);
+                drawZones(octx,w,h,pl.category||'Pass'); drawRoutes(octx, w, h, scale);
                 drawLabels(octx, w, h, scale);
                 drawPlayers(octx, w, h, compact);
                 state.players = prev.p; state.routes = prev.r; state.labels = prev.l; state.format = prev.f; state.fieldLength = prev.fl; state.fieldWidth=prev.fw; state.showEndZone = prev.ez; state.showDefense = prev.def; state.losFraction = prev.los;
@@ -1045,7 +1056,7 @@ function addRatings(choices){
             function openPlayerEditor(p) {
                 editingPlayerId = p.id; selectedModalColor = p.color || '#ffffff'; modalPlayerLabel.value = p.label || ''; modalPlayerCrown.checked = p.team!=='def'&&!!p.hasCrown; modalPlayerCrown.disabled=p.team==='def'; 
                 document.querySelectorAll('#modalColorPicker [data-pcolor]').forEach(btn => { const active = btn.dataset.pcolor === selectedModalColor; btn.classList.toggle('ring-2', active); btn.classList.toggle('ring-offset-1', active); btn.classList.toggle('ring-zinc-900', active); });
-                setupPreset(p); openModal('playerModal');quickTip('player');
+                $('zoneAssignment').hidden=p.team!=='def'||playCategorySelect.value!=='Defense';$('zoneAssignment').textContent=p.zone?'Remove Zone Assignment':'Create Zone Assignment'; setupPreset(p); openModal('playerModal');quickTip('player');
             }
 
             const presetDefaults={Go:15,Slant:5,'In / Out':10,'Post / Corner':15,'Curl / Hitch':5,Comeback:12,'Drag / Flat':3,Wheel:15,Dropback:3,Rollout:5,Run:5};
@@ -1444,13 +1455,14 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 showToast('Armband PNG exported');
             });
 
+            $('zoneAssignment').onclick=()=>{const p=state.players.find(x=>x.id===editingPlayerId);if(!p||p.team!=='def'||playCategorySelect.value!=='Defense')return;pushHistory();p.color=selectedModalColor;p.label=modalPlayerLabel.value.trim().toUpperCase().slice(0,4);if(p.zone)delete p.zone;else{const w=.14,h=Math.min(.25,.14*canvasContainer.clientWidth/Math.max(1,canvasContainer.clientHeight));p.zone={x:Math.max(0,Math.min(1-w,p.x-w/2)),y:Math.max(0,Math.min(1-h,p.y-h-.035)),w,h};}editingPlayerId=null;closeModal('playerModal');render();saveDraft();};
             $('playerModalCancel')?.addEventListener('click', () => { editingPlayerId = null; closeModal('playerModal'); });
             document.querySelectorAll('#modalColorPicker [data-pcolor]').forEach(btn => btn.addEventListener('click', () => { selectedModalColor = btn.dataset.pcolor; document.querySelectorAll('#modalColorPicker [data-pcolor]').forEach(b => { const active = b.dataset.pcolor === selectedModalColor; b.classList.toggle('ring-2', active); b.classList.toggle('ring-offset-1', active); b.classList.toggle('ring-zinc-900', active); }); }));
             $('playerModalSave')?.addEventListener('click', () => { const p = state.players.find(x => x.id === editingPlayerId); if (p) { pushHistory(); p.label = modalPlayerLabel.value.trim().toUpperCase().slice(0, 4); p.hasCrown = p.team!=='def'&&modalPlayerCrown.checked; p.color = selectedModalColor;  render(); saveDraft(); } editingPlayerId = null; closeModal('playerModal'); });
 
             function syncFormatButtons(){syncWidth();viewDesigner.classList.toggle('wide-field',state.format==='11v11');requestAnimationFrame(resizeCanvas);['5v5','6v6','7v7'].forEach(f=>{const b=$('btn'+f);b.className='px-2.5 py-1 font-marker text-xs sm:text-sm '+(state.format===f?'bg-zinc-900 text-white':'text-zinc-900');b.setAttribute('aria-pressed',String(state.format===f));});}
             ['5v5','6v6','7v7'].forEach(f=>$('btn'+f).addEventListener('click',()=>{if(state.format===f)return;stopPlayback();if((state.routes.length||state.labels.length)&&!confirm('Change formation and clear current routes and labels?'))return;state.format=f;syncFormatButtons();loadFormation(true);state.history=[];redoStack=[];}));
-            playCategorySelect.addEventListener('change',()=>{if(playCategorySelect.value==='Defense'&&!state.showDefense){pushHistory();state.showDefense=true;if(state.defenseScheme==='Custom zone'){state.defenseScheme='Man-to-man';arrangeDefense(state.defenseScheme);}render();}saveDraft();if(playCategorySelect.value==='Defense')quickTip('defensiveRoutes');});
+            playCategorySelect.addEventListener('change',()=>{if(playCategorySelect.value==='Defense'&&!state.showDefense){pushHistory();state.showDefense=true;if(state.defenseScheme==='Custom zone'){state.defenseScheme='Man-to-man';arrangeDefense(state.defenseScheme);}render();}render();saveDraft();if(playCategorySelect.value==='Defense')quickTip('defensiveRoutes');});
             fieldLengthSelect?.addEventListener('change', (e) => { pushHistory(); state.fieldLength = parseInt(e.target.value, 10) || 30; render(); });
             $('fieldWidthSelect').addEventListener('change',e=>{stopPlayback();pushHistory();const old=getFieldWidth();state.fieldWidth=Number(e.target.value);const ratio=old/getFieldWidth(),los=getLosYFraction();const shifts=new Map(), updates=new Map();for(const p of state.players){const onLine=p.team==='off'&&Math.abs(p.y-los)<.00001&&p.label!=='QB'&&p.label!=='RB';const x=(onLine||p.team==='def')?p.x:.5+(p.x-.5)*ratio;shifts.set(p.id,x-(.5+(p.x-.5)*ratio));updates.set(p,x);}for(const r of state.routes){const shift=shifts.get(r.playerId)||0;for(const p of r.points||[])updates.set(p,.5+(p.x-.5)*ratio+shift);}for(const p of state.labels)updates.set(p,.5+(p.x-.5)*ratio);if([...updates.values()].some(x=>x<0||x>1)){state.fieldWidth=old;state.history.pop();syncWidth();showToast('Some players or routes would be outside the field. Move them inward first.');return;}for(const [p,x] of updates)p.x=x;syncDefenseTargets();render();saveDraft();});
             function syncDefenseTargets(){for(const r of state.routes){const p=state.players.find(p=>p.id===r.defenseTargetId&&p.team!=='def');if(p&&r.points?.length>1)r.points[r.points.length-1]={x:p.x,y:p.y};}}
@@ -1503,7 +1515,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 e.preventDefault();activePointer=e.pointerId;
                 if(e.pointerType!=='touch')try{canvas.setPointerCapture(e.pointerId);}catch{}
                 const pos=posOf(e);
-                pending={pos,player:hitPlayer(pos),x:e.clientX,y:e.clientY,started:performance.now(),tool:state.tool,mode:'pending',before:null,changed:false};
+                const player=hitPlayer(pos);pending={pos,player,zoneHit:zoneHit(pos,player),x:e.clientX,y:e.clientY,started:performance.now(),tool:state.tool,mode:'pending',before:null,changed:false};
             }
             function movePointer(e){
                 if(activePointer!==e.pointerId||!pending)return;
@@ -1512,14 +1524,14 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 if(g.mode==='pending'){
                     if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<DRAG_PX)return;
                     g.before=boardHistory();
-                    if(g.player&&g.tool!=='erase'&&(g.tool==='touch'||performance.now()-g.started>=HOLD_MS)){
+                    if(g.zoneHit&&g.tool!=='erase'&&g.tool!=='crown'){g.mode='zone';g.originalZone={...g.zoneHit.p.zone};}else if(g.player&&g.tool!=='erase'&&(g.tool==='touch'||performance.now()-g.started>=HOLD_MS)){
                         g.mode='move';g.routes=attachedRoutes(g.player,g.pos.w,g.pos.h);
                         g.offset={x:g.player.x-g.pos.x,y:g.player.y-g.pos.y};
                     }else if(g.tool==='erase'){g.mode='erase';g.changed=eraseAt(g.pos);}
                     else if(g.tool==='freehand'||g.tool==='line'){g.mode='route';beginRoute(g.pos,g.player,g.tool);}
                     else{g.mode='ignore';return;}
                 }
-                if(g.mode==='move'){
+                if(g.mode==='zone'){const {p,a,b}=g.zoneHit,z=g.originalZone,dx=pos.x-g.pos.x,dy=pos.y-g.pos.y,cl=(v,l,h)=>Math.max(l,Math.min(h,v));if(a===undefined){p.zone={...z,x:cl(z.x+dx,0,1-z.w),y:cl(z.y+dy,0,1-z.h)};}else{const x=a?z.x:cl(z.x+dx,0,z.x+z.w-.025),y=b?z.y:cl(z.y+dy,0,z.y+z.h-.025),r=a?cl(z.x+z.w+dx,z.x+.025,1):z.x+z.w,bot=b?cl(z.y+z.h+dy,z.y+.025,1):z.y+z.h;p.zone={x,y,w:r-x,h:bot-y};}g.changed=true;}else if(g.mode==='move'){
                     const p=g.player,nx=Math.max(.02,Math.min(.98,pos.x+g.offset.x)),ny=Math.max(.02,Math.min(.98,pos.y+g.offset.y)),dx=nx-p.x,dy=ny-p.y;
                     for(const r of g.routes)for(const pt of r.points){pt.x+=dx;pt.y+=dy;}
                     for(const r of state.routes.filter(r=>r.style==='lateral'))for(const [key,idx] of [['exchangeStart',0],['exchangeEnd',r.points.length-1]])if(r[key]&&[...g.routes].some(a=>a.id===r[key].routeId)){r.points[idx].x+=dx;r.points[idx].y+=dy;}
@@ -1631,7 +1643,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             function formations(){const f=readStorage(formationKey);return Array.isArray(f)?f:[];}
             $('formationSave').onclick=()=>{const name=prompt('Name this formation (player positions only):');if(!name?.trim())return;const list=formations();const entry={id:uid(),name:name.trim().slice(0,60),format:state.format,players:JSON.parse(JSON.stringify(state.players)),losFraction:state.losFraction,fieldLength:state.fieldLength,fieldWidth:state.fieldWidth,showDefense:state.showDefense,defenseScheme:state.defenseScheme,showEndZone:state.showEndZone};if(writeStorage(formationKey,[...list,entry]))showToast('Formation saved on this device');};
             $('formationLoad').onclick=()=>{const list=formations().filter(f=>f.format===state.format);if(!list.length)return showToast('No saved formations for '+state.format);const choice=prompt('Choose formation number (or D followed by number to delete):\n'+list.map((f,i)=>`${i+1}. ${f.name}`).join('\n'));if(!choice)return;const del=/^d/i.test(choice),f=list[Number(choice.replace(/^d/i,''))-1];if(!f)return;if(del){if(confirm('Delete '+f.name+'?'))writeStorage(formationKey,formations().filter(x=>x.id!==f.id));return;}if((state.routes.length||state.labels.length)&&!confirm('Load formation and clear routes and labels?'))return;pushHistory();stopPlayback();Object.assign(state,{players:JSON.parse(JSON.stringify(f.players)).map(p=>({...p,id:uid(),hasCrown:false})),routes:[],labels:[],losFraction:f.losFraction,fieldLength:f.fieldLength,fieldWidth:f.fieldWidth||25,showDefense:f.showDefense,defenseScheme:f.defenseScheme||'Custom zone',showEndZone:f.showEndZone});restoreBoard(boardHistory());};
-            $('mirrorPlay').onclick=()=>{stopPlayback();pushHistory();state.players.forEach(p=>p.x=1-p.x);state.routes.forEach(r=>(r.points||[]).forEach(p=>p.x=1-p.x));state.labels.forEach(p=>p.x=1-p.x);render();saveDraft();};
+            $('mirrorPlay').onclick=()=>{stopPlayback();pushHistory();state.players.forEach(p=>{p.x=1-p.x;if(p.zone)p.zone.x=1-p.zone.x-p.zone.w;});state.routes.forEach(r=>(r.points||[]).forEach(p=>p.x=1-p.x));state.labels.forEach(p=>p.x=1-p.x);render();saveDraft();};
             $('categoryFilter').onchange=renderSavedPlays;
             $('afterNew').onclick=()=>{closeModal('afterSave');newPlay()};
             $('afterEdit').onclick=()=>closeModal('afterSave');
@@ -1703,7 +1715,7 @@ handoff:['Handoff','Start H at the player receiving the ball or their route. H u
 lateral:['Lateral','Draw the L line from one running route to another. Both ends snap to nearby routes. End behind or level with the carrier.'],
 animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, or Share to export the animation.'],
 simulationV2:['Reactive defense','Crown an offensive target, choose Animate / Simulate and adjust ratings if needed. The QB can evade pressure before throwing. Evaluate 100 trials, compare coverages and replay a successful or unsuccessful trial. Results are coaching estimates, not game predictions.'],
-defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from an X to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Defenders cannot be crowned. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
+defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from an X to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Tap a defensive X and choose Create Zone Assignment to add a resizable rectangle. Drag its corners or interior to resize or move it. Remove it in the same player menu. Defenders cannot be crowned. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
 books:['Playbooks','Group saved plays and share a PDF or create a QB wristband.'],
