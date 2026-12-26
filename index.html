@@ -162,6 +162,7 @@
 
             <div id="designerToolbar" class="w-full bg-zinc-100/85 border-2 border-zinc-900 rounded-xl px-2.5 py-2">
                 <div class="flex flex-nowrap items-center flex-1 min-w-max gap-1.5 sm:gap-2">
+                    <button type="button" data-tool="touch" title="Select or move players" aria-label="Touch" class="tool-btn flex-1 min-w-[46px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0">Touch</button>
                     <button type="button" data-tool="player" title="Add Blank Player" aria-label="Player" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-lg sm:text-xl font-marker shrink-0 whitespace-nowrap flex items-center justify-center">+</button>
                     <button type="button" data-tool="freehand" title="Draw route" aria-label="Draw route" class="tool-btn tool-active flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
                         <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -582,7 +583,7 @@
                 const coverage=state.defenseScheme||'Custom zone';if(!state.showDefense){const note=document.createElement('p');note.textContent='Choose a formation using Defense to enable reactive playback.';choices.append(note);openModal('recipientModal');return;}const note=document.createElement('p');note.textContent='Defense: '+coverage;choices.append(note);
                 const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Advanced settings';details.append(summary);
                 function setting(label,values){const l=document.createElement('label');l.className='block font-hand';l.textContent=label;const select=document.createElement('select');select.className='marker-btn w-full p-2';for(const v of values)select.add(new Option(v,v));l.append(select);details.append(l);return select;}
-                const rush=setting('Rushers',['0','1','2']);rush.value='1';const speed=setting('Defensive speed',['Slow','Average','Fast']);speed.value='Average';choices.append(details);
+                const rush=setting('Rushers',['0','1','2']);rush.value=coverage==='Double Rush'?'2':'1';const speed=setting('Defensive speed',['Slow','Average','Fast']);speed.value='Average';choices.append(details);
 addRatings(choices);
                 const simulate=document.createElement('button');simulate.className='marker-btn-dark font-hand p-2';simulate.textContent='Reactive defense • free beta';simulate.onclick=()=>{simulationConfig={coverage:coverage,rush:Number(rush.value),speed:speed.value};closeModal('recipientModal');startPlayback();quickTip('simulation');};choices.append(simulate);const evaluate=document.createElement('button');evaluate.className='marker-btn-dark font-hand p-2';evaluate.textContent='Simulate play • 100 trials';evaluate.onclick=()=>{simulationConfig={coverage,rush:Number(rush.value),speed:speed.value,evaluate:true};closeModal('recipientModal');startPlayback();};choices.append(evaluate);openModal('recipientModal');
             }
@@ -637,17 +638,19 @@ addRatings(choices);
                     timing.set(path,table);
                 }}
                 const baseProgress=(path,f)=>{const table=timing.get(path);if(!table)return f;const n=f*(table.length-1),i=Math.floor(n);return table[i]+((table[Math.min(i+1,table.length-1)]-table[i])*(n-i));};
-                const at=(path,t)=>{if(t<motion)return point(path.m,t/motion);const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const anchor=anchors.get(path);let progress=baseProgress(path,f);if(anchor){const [time,pos]=anchor;const b=baseProgress(path,time),end=baseProgress(path,1);progress=f<=time?(b?progress/b*pos:pos):pos+(Math.max(pos,end)-pos)*(progress-b)/Math.max(.00001,end-b);}return point(path.r.length?path.r:path.m,progress);};
-                const nearest=(path,p)=>{let best={f:0,d:Infinity};for(let i=0;i<=300;i++){const f=i/300,d=dist(point(path.r.length?path.r:path.m,f),p);if(d<best.d)best={f,d};}return best;};
-                const exchanges=[], consumed=new Set(), usedLaterals=new Set(); let holder=qb, busyUntil=motion;
-                const contactRadius=2*(state.format === "11v11" ? Math.max(5,Math.min(13,w*.024,h*.035)) : Math.max(16,Math.min(24,w*0.025)));
-                const eligible=paths.filter(x=>x.handoffs.length && x.p.team!=='def');
-                for(let t=motion;holder&&t<=motion+routeTime;t+=10){
-                    if(t<busyUntil)continue;
-                    const lateral=transfers.find(r=>!usedLaterals.has(r)&&dist(at(holder,t),r.points[0])<=8);
-                    if(lateral){const end=lateral.points.at(-1);const options=paths.filter(x=>x!==holder&&x.p.team!=='def').map(x=>({x,...nearest(x,end)})).sort((a,b)=>a.d-b.d);const choice=options[0];if(choice&&choice.d<=contactRadius&&(!rpo||choice.x===recipient)){const arrival=Math.min(motion+routeTime,t+450);const f=(arrival-motion)/routeTime;if(f>0&&f<1&&!anchors.has(choice.x))anchors.set(choice.x,[f,choice.f]);exchanges.push({t,end:arrival,target:choice.x,from:at(holder,t),to:at(choice.x,arrival),lateral:true});usedLaterals.add(lateral);holder=choice.x;busyUntil=arrival;continue;}}
-                    const target=eligible.filter(x=>x!==holder&&!consumed.has(x)&&(!rpo||x===recipient)&&dist(at(x,t),at(holder,t))<=contactRadius).sort((a,b)=>dist(at(a,t),at(holder,t))-dist(at(b,t),at(holder,t)))[0];
-                    if(target){exchanges.push({t,target});consumed.add(target);holder=target;}
+                const at=(path,t)=>{if(t<motion)return point(path.m,t/motion);const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const list=anchors.get(path)||[];let prev=[0,0],progress=baseProgress(path,f);for(const next of list){if(f<=next[0]){const a=baseProgress(path,prev[0]),b=baseProgress(path,next[0]);const ratio=b>a?(progress-a)/(b-a):(f-prev[0])/Math.max(.00001,next[0]-prev[0]);return point(path.r.length?path.r:path.m,prev[1]+(next[1]-prev[1])*Math.max(0,Math.min(1,ratio)));}prev=next;}if(list.length){const a=baseProgress(path,prev[0]);progress=prev[1]+Math.max(0,progress-a);}return point(path.r.length?path.r:path.m,progress);};
+                const metricExchange=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/yScale);
+                const nearest=(path,p)=>{let best={f:0,d:Infinity};for(let i=0;i<=300;i++){const f=i/300,d=metricExchange(point(path.r.length?path.r:path.m,f),p);if(d<best.d)best={f,d};}return best;};
+                const exchanges=[], consumed=new Set(), usedLaterals=new Set();let holder=qb,busyUntil=motion;
+                const eligible=paths.filter(x=>x.handoffs.length&&x.p.team!=='def');
+                const arrivalFor=(path,pos)=>{const prev=(anchors.get(path)||[]).at(-1)||[0,0];if(pos<prev[1]-.005)return Infinity;const goal=baseProgress(path,prev[0])+Math.max(0,pos-prev[1]);for(let t=Math.ceil(prev[0]*routeTime/10)*10;t<=routeTime;t+=10)if(baseProgress(path,t/routeTime)>=goal-.001)return motion+t;return Infinity;};
+                const anchorAt=(path,t,pos)=>{const list=anchors.get(path)||[];list.push([(t-motion)/routeTime,pos]);anchors.set(path,list);};
+                for(let count=0;holder&&count<paths.length+transfers.length;count++){
+                    const options=[];
+                    for(const r of transfers){if(usedLaterals.has(r))continue;const a=nearest(holder,r.points[0]);if(a.d>1.2)continue;for(const target of paths){if(target===holder||target.p.team==='def'||(rpo&&target!==recipient))continue;const b=nearest(target,r.points.at(-1));if(b.d>1.2)continue;const from=point(holder.r,a.f),to=point(target.r,b.f);if(to.y<from.y-.0001)continue;const flight=Math.max(180,metricExchange(from,to)/12*1000);const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f)-flight);if(t+flight>motion+routeTime)continue;options.push({t,end:t+flight,target,a,b,from,to,lateral:true,r,flight,score:a.d+b.d});}}
+                    for(const target of eligible){if(target===holder||consumed.has(target)||(rpo&&target!==recipient))continue;let best=null;for(const r of target.handoffs)for(const p of r.points){const a=nearest(holder,p),b=nearest(target,p);if(a.d>1||b.d>1)continue;const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f));if(t>motion+routeTime)continue;const score=a.d+b.d;if(!best||score<best.score-.05||(Math.abs(score-best.score)<=.05&&t<best.t))best={t,target,a,b,score};}if(best)options.push(best);}
+                    options.sort((a,b)=>a.t-b.t||a.score-b.score);const e=options[0];if(!e)break;
+                    anchorAt(holder,e.t,e.a.f);if(e.lateral){anchorAt(e.target,e.end,e.b.f);if(at(e.target,e.t).y<e.from.y-.0001){anchors.get(holder).pop();anchors.get(e.target).pop();usedLaterals.add(e.r);continue;}usedLaterals.add(e.r);}else{anchorAt(e.target,e.t,e.b.f);consumed.add(e.target);}exchanges.push(e);holder=e.target;busyUntil=e.end||e.t;
                 }
                 const sim=simulationConfig?{...simulationConfig}:null;
                 // Anticipation: solve for a future receiver position using physical field distances.
@@ -677,7 +680,7 @@ addRatings(choices);
                 if(sim&&defenders.length){
                     const los=getLosYFraction(), yard=(los-(state.showEndZone ? .14 : 0))/Math.max(1,state.fieldLength||20), fieldWidth=getFieldWidth();
                     const metric=(a,b)=>Math.hypot((a.x-b.x)*fieldWidth,(a.y-b.y)/yard);
-                    const sorted=[...defenders].sort((a,b)=>a.p.y-b.p.y), rushers=new Set([...defenders].sort((a,b)=>metric(a.p,qb?.p||{x:.5,y:los})-metric(b.p,qb?.p||{x:.5,y:los})).slice(0,sim.rush));
+                    const sorted=[...defenders].sort((a,b)=>a.p.y-b.p.y), rushers=new Set([...defenders].sort((a,b)=>(Number(b.p.label==='RSH')-Number(a.p.label==='RSH'))||metric(a.p,qb?.p||{x:.5,y:los})-metric(b.p,qb?.p||{x:.5,y:los})).slice(0,sim.rush));
                     const deepCount=Number(sim.coverage.slice(-1))||0, deep=sorted.filter(d=>!rushers.has(d)).slice(0,deepCount), underneath=sorted.filter(d=>!rushers.has(d)&&!deep.includes(d));
                     const available=attackers.filter(a=>a!==qb), assignments=new Map();for(const d of underneath){const pool=available.filter(a=>![...assignments.values()].includes(a));assignments.set(d,(pool.length?pool:available).sort((a,b)=>metric(a.p,d.p)-metric(b.p,d.p))[0]);}
                     const homes=defenders.map(d=>{return {x:d.p.x,y:d.p.y};});
@@ -1279,16 +1282,16 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             function arrangeDefense(scheme){
                 const ds=state.players.filter(p=>p.team==='def'); if(!ds.length||scheme==='Custom zone')return;
                 const los=getLosYFraction(), top=state.showEndZone?.14:0, yard=(los-top)/Math.max(1,state.fieldLength), clamp=y=>Math.max(top+.025,Math.min(los-.025,y));
-                const rush=ds[0], rest=ds.slice(1), deepCount=Math.min(rest.length,Number(scheme.slice(-1))||0);
+                const double=scheme==='Double Rush', rush=ds[0], rest=ds.slice(double?2:1), deepCount=Math.min(rest.length,Number(scheme.slice(-1))||0);
                 const deep=rest.slice(0,deepCount), short=rest.slice(deepCount);
                 const place=(p,x,y,label)=>{const dx=x-p.x,dy=y-p.y;p.x=x;p.y=y;p.label=label;for(const r of state.routes){if(r.playerId===p.id&&r.points)r.points=r.points.map(q=>({...q,x:q.x+dx,y:q.y+dy}));}};
-                place(rush,.5,clamp(los-yard*7),'RSH');
+                place(rush,double?.4:.5,clamp(los-yard*7),'RSH');if(double&&ds[1])place(ds[1],.6,clamp(los-yard*7),'RSH');
                 deep.forEach((p,i)=>place(p,(i+.5)/deep.length,clamp(los-yard*Math.min(12,state.fieldLength*.65)),'S'));
                 const off=state.players.filter(p=>p.team!=='def'&&p.label!=='QB').sort((a,b)=>a.x-b.x);
                 short.forEach((p,i)=>{const a=off[Math.min(off.length-1,Math.floor(i*off.length/Math.max(1,short.length)))];place(p,(scheme==='Man-to-man'||scheme==='Cover 1')&&a?Math.max(.05,Math.min(.95,a.x)):(i+.5)/short.length,clamp(los-yard*((scheme==='Man-to-man'||scheme==='Cover 1')?2:4)),i===0||i===short.length-1?'CB':'LB');});
             }
             function chooseDefense(){stopPlayback();const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Defense';$('recipientModal').querySelector('p').textContent='Choose a defensive formation. Defenders can still be moved manually.';
-                for(const name of ['No Defense','Man-to-man','Cover 1','Cover 2','Cover 3','Cover 4','Custom zone']){const b=document.createElement('button');b.type='button';b.className='marker-btn font-hand p-2';b.textContent=name==='Custom zone'?'Custom Defense':name;const selected=state.showDefense?name===state.defenseScheme:name==='No Defense';if(selected)b.textContent+=' ✓';b.onclick=()=>{pushHistory();state.showDefense=name!=='No Defense';if(state.showDefense){state.defenseScheme=name;arrangeDefense(name);}closeModal('recipientModal');render();saveDraft();};choices.append(b);}openModal('recipientModal');}
+                for(const name of ['No Defense','Man-to-man','Cover 1','Cover 2','Cover 3','Cover 4','Double Rush']){const b=document.createElement('button');b.type='button';b.className='marker-btn font-hand p-2';b.textContent=name;const selected=state.showDefense?name===state.defenseScheme:name==='No Defense';if(selected)b.textContent+=' ✓';b.onclick=()=>{pushHistory();state.showDefense=name!=='No Defense';if(state.showDefense){state.defenseScheme=name;arrangeDefense(name);}closeModal('recipientModal');render();saveDraft();};choices.append(b);}openModal('recipientModal');}
             $('toggleDefenseBtn')?.addEventListener('click',chooseDefense);
             $('toggleEndZoneBtn')?.addEventListener('click', () => { pushHistory(); state.showEndZone = !state.showEndZone; endZoneStatus.textContent = state.showEndZone ? 'ON' : 'OFF'; render(); });
             $('undoBtn')?.addEventListener('click', () => { if (!state.history.length || activePointer!==null) return; redoStack.push(boardHistory()); restoreBoard(state.history.pop()); });
@@ -1333,7 +1336,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 if(g.mode==='pending'){
                     if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<DRAG_PX)return;
                     g.before=boardHistory();
-                    if(g.player&&g.tool!=='erase'&&performance.now()-g.started>=HOLD_MS){
+                    if(g.player&&g.tool!=='erase'&&(g.tool==='touch'||performance.now()-g.started>=HOLD_MS)){
                         g.mode='move';g.routes=attachedRoutes(g.player,g.pos.w,g.pos.h);
                         g.offset={x:g.player.x-g.pos.x,y:g.player.y-g.pos.y};
                     }else if(g.tool==='erase'){g.mode='erase';g.changed=eraseAt(g.pos);}
@@ -1510,14 +1513,14 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             try { const q=JSON.parse(localStorage.getItem(quickKey)||'null'); if(q&&Array.isArray(q.seen))quickState={seen:q.seen,disabled:!!q.disabled}; } catch(e){}
 const quickTips={
 welcome:['Quick tips','Tips appear once as you use each tool. Reset them from the main menu.'],
-gestures:['Field controls','Tap a player to edit. Drag to draw. Hold briefly, then drag to move a player. Pinch to zoom and pan with two fingers. On desktop, scroll to zoom and hold Space while dragging to pan.'],
+gestures:['Field controls','Tap a player to edit. Use Touch to drag players immediately, or hold briefly in a drawing tool before dragging. Drag to draw in a route tool. Pinch to zoom and pan with two fingers. On desktop, scroll to zoom and hold Space while dragging to pan.'],
 player:['Edit a player','Tap a player to edit. Drag immediately to draw; hold briefly before dragging to reposition. Crown and Eraser still use their own tools.'],
 drawing:['Draw a route','Drag from a player. Straight strokes snap to the nearest 5°. Draw a curve to keep it curved.'],
 preset:['Preset routes','Choose a route and direction. Break depth sets where the player turns.'],
 qb:['QB routes','Draw a run or rollout before a throw. Crown the QB for a keeper.'],
 motion:['Motion','Draw a dotted path for movement before the snap.'],
-handoff:['Handoff','Draw the runner’s H path through the ball carrier to transfer possession.'],
-lateral:['Lateral','Start the L line where the carrier pitches the ball. End it at the receiver.'],
+handoff:['Handoff','Draw the runner’s H path through the ball carrier. Their routes are timed to meet at the exchange.'],
+lateral:['Lateral','Start the L line at the carrier’s planned release point and end it behind or level with the carrier, on the receiving runner’s route.'],
 animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, or Share to export the animation.'],
 simulation:['Reactive defense','Adjust player attributes in Animate with Defense on. Simulations are estimates.'],
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
