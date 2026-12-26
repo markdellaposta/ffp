@@ -151,7 +151,7 @@
                     <select aria-label="Field length" id="fieldLengthSelect" class="marker-input px-2 py-1 text-sm font-hand font-bold">
                         <option value="15">15 yds</option><option value="20" selected>20 yds</option><option value="25">25 yds</option><option value="30">30 yds</option><option value="40">40 yds</option><option value="50">50 yds</option><option value="60">60 yds</option><option value="70">70 yds</option><option value="80">80 yds</option><option value="90">90 yds</option><option value="100">100 yds</option>
                     </select>
-                    <select id="fieldWidthSelect" aria-label="Field width" class="marker-input px-2 py-1 text-sm font-hand font-bold"><option value="25">25 yd wide</option><option value="26">26 yd wide</option><option value="27">27 yd wide</option><option value="28">28 yd wide</option><option value="29">29 yd wide</option><option value="30">30 yd wide</option><option value="31">31 yd wide</option><option value="32">32 yd wide</option><option value="33">33 yd wide</option><option value="34">34 yd wide</option><option value="35">35 yd wide</option><option value="36">36 yd wide</option><option value="37">37 yd wide</option><option value="38">38 yd wide</option><option value="39">39 yd wide</option><option value="40">40 yd wide</option><option value="41">41 yd wide</option><option value="42">42 yd wide</option><option value="43">43 yd wide</option><option value="44">44 yd wide</option><option value="45">45 yd wide</option><option value="46">46 yd wide</option><option value="47">47 yd wide</option><option value="48">48 yd wide</option><option value="49">49 yd wide</option><option value="50">50 yd wide</option></select>
+                    <select id="fieldWidthSelect" aria-label="Field width" class="marker-input px-2 py-1 text-sm font-hand font-bold"><option value="25">25 yd wide</option><option value="30">30 yd wide</option><option value="35">35 yd wide</option><option value="40">40 yd wide</option><option value="45">45 yd wide</option><option value="50">50 yd wide</option></select>
                     <button type="button" id="toggleDefenseBtn" class="marker-btn px-2 py-1 text-xs font-hand font-bold">Def: <span id="defenseStatus" class="text-red-600">OFF</span></button>
                     <button type="button" id="toggleEndZoneBtn" class="marker-btn px-2 py-1 text-xs font-hand font-bold">EZ: <span id="endZoneStatus" class="text-red-600">OFF</span></button>
                 </div>
@@ -175,6 +175,12 @@
                         <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 16c2-4 4-4 6 0s4 4 6 0 3-5 5-7"/>
                             <path d="M16 9h4v4"/>
+                        </svg>
+                    </button>
+                    <button type="button" data-tool="line" title="Straight Arrow Route (5° angle snap)" aria-label="Straight arrow" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 18L19 5"/>
+                            <path d="M12.5 5H19v6.5"/>
                         </svg>
                     </button>
                     <button type="button" data-tool="crown" id="crownBtn" title="Player Crown (Click a player to toggle hasCrown)" aria-label="Crown" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white hover:bg-amber-50 text-sm font-marker shrink-0 flex items-center justify-center transition">
@@ -234,7 +240,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-1 flex-wrap" id="fieldViewControls"><button id="animatePlay" type="button" class="marker-btn-dark font-marker px-3 py-1">▶ Animate</button><button type="button" id="focusField" class="marker-btn px-2 py-1 font-hand font-bold">Full Screen</button><button type="button" id="zoomOut" class="marker-btn px-3 py-1" aria-label="Zoom out">−</button><button type="button" id="zoomReset" class="marker-btn px-2 py-1">100%</button><button type="button" id="zoomIn" class="marker-btn px-3 py-1" aria-label="Zoom in">+</button><button type="button" id="focusDefense" class="marker-btn px-2 py-1 font-hand font-bold">Defense</button><button id="exportAnimation" type="button" class="marker-btn font-marker px-3 py-1">Share</button><span id="animationStatus" class="font-hand" aria-live="polite"></span></div><div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
+            <div class="flex items-center gap-1 flex-wrap" id="fieldViewControls"><button id="animatePlay" type="button" class="marker-btn-dark font-marker px-3 py-1">▶ Animate / Simulate</button><button type="button" id="focusField" class="marker-btn px-2 py-1 font-hand font-bold">Full Screen</button><button type="button" id="zoomOut" class="marker-btn px-3 py-1" aria-label="Zoom out">−</button><button type="button" id="zoomReset" class="marker-btn px-2 py-1">100%</button><button type="button" id="zoomIn" class="marker-btn px-3 py-1" aria-label="Zoom in">+</button><button type="button" id="focusDefense" class="marker-btn px-2 py-1 font-hand font-bold">Defense</button><button id="exportAnimation" type="button" class="marker-btn font-marker px-3 py-1">Share</button><span id="animationStatus" class="font-hand" aria-live="polite"></span></div><div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
                 <canvas id="fieldCanvas" class="cursor-move-tool"></canvas>
             </div>
         </section>
@@ -430,7 +436,7 @@
             }
 
             function getFieldWidth(){return state.format==='11v11'?53.333:Math.max(25,Math.min(50,Number(state.fieldWidth)||25));}
-            function syncWidth(){ $('fieldWidthSelect').value=String(state.fieldWidth||25); $('fieldWidthSelect').disabled=state.format==='11v11'; }
+            function syncWidth(){ const select=$('fieldWidthSelect'),width=String(state.fieldWidth||25);select.querySelectorAll('[data-legacy-width]').forEach(o=>o.remove());if(!Array.from(select.options).some(o=>o.value===width)){const o=new Option(width+' yd (saved)',width);o.dataset.legacyWidth='1';select.add(o);}select.value=width; $('fieldWidthSelect').disabled=state.format==='11v11'; }
             function getLosYFraction() {
                 const topLimit = state.showEndZone ? 0.14 : 0;
                 if(state.format === "11v11") return state.losFraction ?? 0.80;
@@ -570,7 +576,7 @@
 
             function render() { defenseStatus.textContent=state.showDefense?'ON':'OFF'; endZoneStatus.classList.toggle('text-green-700',state.showEndZone);endZoneStatus.classList.toggle('text-red-600',!state.showEndZone); const w = canvasContainer.clientWidth || 960, h = canvasContainer.clientHeight || 500; ctx.clearRect(0, 0, w, h); drawWhiteboardField(ctx, w, h, null); drawRoutes(ctx, w, h); drawLabels(ctx, w, h); drawPlayers(ctx, w, h); }
             let playbackFrame=null, playbackOverlay=null, animationExport=null;
-            function stopPlayback(){ animationExport=null;  if(playbackFrame!==null) cancelAnimationFrame(playbackFrame); playbackFrame=null; playbackOverlay?.remove(); playbackOverlay=null;  $('animatePlay').textContent='▶ Animate'; $('animationStatus').textContent=''; }
+            function stopPlayback(){ animationExport=null;  if(playbackFrame!==null) cancelAnimationFrame(playbackFrame); playbackFrame=null; playbackOverlay?.remove(); playbackOverlay=null;  $('animatePlay').textContent='▶ Animate / Simulate'; $('animationStatus').textContent=''; }
             function playerReadPaths(player,routes){
                 const owned=routes.filter(r=>r.playerId===player.id&&movementRoute(r));
                 const result=[]; function walk(end,chain){if(result.length>=32)return;const next=owned.filter(r=>!chain.includes(r)&&sameJoint(r.points[0],end));if(!next.length){if(chain.length)result.push(chain);return;}for(const r of next)walk(r.points.at(-1),[...chain,r]);}
@@ -579,7 +585,7 @@
             function playerReadGroups(players,routes){return players.filter(p=>p.team!=='def'&&['QB','SNP','RB'].includes(p.label?.trim().toUpperCase())).map(player=>({player,reads:playerReadPaths(player,routes)})).filter(g=>g.reads.length>1);}
             let simulationConfig=null;
             function chooseSimulation(){
-                const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Animate play';$('recipientModal').querySelector('p').textContent='Choose standard animation, reactive defense or play evaluation (beta).';
+                const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Animate / Simulate';$('recipientModal').querySelector('p').textContent='Choose standard animation, reactive defense or play evaluation (beta).';
                 const standard=document.createElement('button');standard.className='marker-btn font-hand p-2';standard.textContent='Standard animation';standard.onclick=()=>{simulationConfig=null;closeModal('recipientModal');startPlayback();};choices.append(standard);
                 const coverage=state.defenseScheme||'Custom zone';if(!state.showDefense){const note=document.createElement('p');note.textContent='Choose a formation using Defense to enable reactive playback.';choices.append(note);openModal('recipientModal');return;}const note=document.createElement('p');note.textContent='Defense: '+coverage;choices.append(note);
                 const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Advanced settings';details.append(summary);
@@ -602,7 +608,7 @@ addRatings(choices);
                 const excluded=new Set(selected.flatMap(g=>routes.filter(r=>r.playerId===g.player.id&&movementRoute(r)&&!g.chain.includes(r)).map(r=>r.id)));
                 const dist=(a,b)=>Math.hypot((a.x-b.x)*w,(a.y-b.y)*h);
                 const paths=players.map(p=>({p,m:[p],r:[],handoffs:[]}));
-                for(const style of ['dashed','solid']) for(const path of paths){if(path.p.team==='def')continue; let end=path.m.at(-1); if(style==='solid')path.r=[end]; const list=style==='dashed'?path.m:path.r; for(let j=0;j<routes.length;j++){const candidates=routes.filter(r=>!excluded.has(r.id)&&!used.has(r)&&(!r.playerId||r.playerId===path.p.id)&& (style==='solid'? !['dashed','lateral'].includes(r.style):r.style==='dashed')).sort((a,b)=>dist(a.points[0],end)-dist(b.points[0],end));const r=candidates[0];if(!r||dist(r.points[0],end)>(state.format === "11v11" ? Math.max(7,Math.min(13,w*.024,h*.035)) : 28))break;used.add(r);if(r.style==='handoff')path.handoffs.push(r);list.push(...r.points);end=list.at(-1);}}
+                for(const style of ['dashed','solid']) for(const path of paths){if(path.p.team==='def')continue; let end=path.m.at(-1); if(style==='solid')path.r=[end]; const list=style==='dashed'?path.m:path.r; for(let j=0;j<routes.length;j++){const candidates=routes.filter(r=>!excluded.has(r.id)&&!used.has(r)&&(!r.playerId||r.playerId===path.p.id)&& (style==='solid'? !['dashed','lateral'].includes(r.style):r.style==='dashed')).sort((a,b)=>dist(a.points[0],end)-dist(b.points[0],end));const r=candidates[0];if(!r||dist(r.points[0],end)>(state.format === "11v11" ? Math.max(7,Math.min(13,w*.024,h*.035)) : 28))break;used.add(r);if(r.style==='handoff')path.handoffs.push(r);list.push(...(sameJoint(end,r.points[0])?r.points.slice(1):r.points));end=list.at(-1);}}
                 function point(list,t){if(list.length<2)return list[0];const lengths=list.slice(1).map((p,i)=>dist(p,list[i]));let d=lengths.reduce((a,b)=>a+b,0)*Math.max(0,Math.min(1,t));for(let i=0;i<lengths.length;i++){if(d<=lengths[i]&&lengths[i]>0){const f=d/lengths[i];return {x:list[i].x+(list[i+1].x-list[i].x)*f,y:list[i].y+(list[i+1].y-list[i].y)*f};}d-=lengths[i];}return list.at(-1);}
                 const qb=paths.find(x=>x.p.label?.trim().toUpperCase()==='QB'), crown=paths.filter(x=>x.p.hasCrown&&x.p.team!=='def');
                 const scenarioKey=groups.length?keyFor(selection):null;
@@ -633,6 +639,8 @@ addRatings(choices);
                     const seg=[];let total=0, pixels=0;
                     for(let i=1;i<list.length;i++){const dx=(list[i].x-list[i-1].x)*xScale,dy=(list[i].y-list[i-1].y)/yScale,len=Math.hypot(dx,dy),px=dist(list[i],list[i-1]);if(len<1e-7)continue;seg.push({dx,dy,len,px});total+=len;pixels+=px;}
                     let index=0,offset=0,v=0,done=0;const table=[0];
+                    if(path.m.length>1&&seg.length&&motion){let md=0;for(let i=1;i<path.m.length;i++)md+=Math.hypot((path.m[i].x-path.m[i-1].x)*xScale,(path.m[i].y-path.m[i-1].y)/yScale);const a=path.m.at(-2),b=path.m.at(-1),dx=(b.x-a.x)*xScale,dy=(b.y-a.y)/yScale,c=seg[0],cos=(dx*c.dx+dy*c.dy)/(Math.hypot(dx,dy)*c.len);v=Math.min(speed,md/(motion/1000))*(Number.isFinite(cos)?Math.max(cut,1-(1-cut)*Math.acos(Math.max(-1,Math.min(1,cos)))/Math.PI*2):1);}
+
                     for(let t=20;t<=routeTime;t+=20){v=Math.min(speed,v+accel*.02);let remaining=v*.02;while(remaining>0&&index<seg.length){const a=seg[index],move=Math.min(remaining,a.len-offset);offset+=move;remaining-=move;done+=move/a.len*a.px;if(offset>=a.len-1e-8){index++;offset=0;const b=seg[index];if(b){const cosine=Math.max(-1,Math.min(1,(a.dx*b.dx+a.dy*b.dy)/(a.len*b.len)));const factor=1-(1-cut)*Math.acos(cosine)/Math.PI*2;v*=Math.max(cut,factor);remaining*=Math.max(cut,factor);}}}table.push(pixels?Math.min(1,done/pixels):0);}
                     timing.set(path,table);
                 }}
@@ -832,25 +840,21 @@ $('animatePlay').textContent='■ Stop';$('animationStatus').textContent='Playin
                 return changed;
             }
             function findRouteEndpointSnap(pos, ownerId = null, onlyOwner = false) {
-                const hitR = 17;
-                for (let i = state.routes.length - 1; i >= 0; i--) {
-                    const r = state.routes[i]; if (!movementRoute(r) || (onlyOwner && (!ownerId || r.playerId !== ownerId))) continue;
-                    const endPt = r.points[r.points.length - 1], startPt = r.points[0];
-                    if (Math.hypot(endPt.x * pos.w - pos.px, endPt.y * pos.h - pos.py) <= hitR) return { x: endPt.x, y: endPt.y, playerId:r.playerId, color:r.color };
-                    if (Math.hypot(startPt.x * pos.w - pos.px, startPt.y * pos.h - pos.py) <= hitR) return { x: startPt.x, y: startPt.y, playerId:r.playerId, color:r.color };
-                }
-                return null;
+                let best=null, bestDistance=17;
+                for (let i=state.routes.length-1;i>=0;i--){const r=state.routes[i];if(!movementRoute(r)||(onlyOwner&&(!ownerId||r.playerId!==ownerId)))continue;
+                    for(const pt of [r.points.at(-1),r.points[0]]){const d=Math.hypot(pt.x*pos.w-pos.px,pt.y*pos.h-pos.py);if(d<bestDistance){bestDistance=d;best={x:pt.x,y:pt.y,playerId:r.playerId,color:r.color};}}}
+                return best;
             }
 function cleanStroke(route,w,h,joined){
  const pts=route.points,a=pts[0],b=pts.at(-1),x=a.x*w,y=a.y*h,px=b.x*w,py=b.y*h,len=Math.hypot(px-x,py-y);
  if(!joined&&['solid','dashed'].includes(route.style)&&len>=12&&pts.slice(2).every(p=>distToSegment(p.x*w,p.y*h,x,y,px,py)<=Math.max(4,len*.045))){
- return [a,snapTo15Degrees(a,{px,py},w,h)];}
+ return [a,snapTo5Degrees(a,{px,py},w,h)];}
  return smoothPoints(pts,w,h);
 }
-            function snapTo15Degrees(anchor, target, w, h) {
+            function snapTo5Degrees(anchor, target, w, h) {
                 const ax = anchor.x * w, ay = anchor.y * h, dx = target.px - ax, dy = target.py - ay, dist = Math.hypot(dx, dy);
                 if (dist < 2) return { x: anchor.x, y: anchor.y };
-                const step = Math.PI / 12, snappedAngle = Math.round(Math.atan2(dy, dx) / step) * step;
+                const step = Math.PI / 36, snappedAngle = Math.round(Math.atan2(dy, dx) / step) * step;
                 return { x: Math.max(0.02, Math.min(0.98, (ax + Math.cos(snappedAngle) * dist) / w)), y: Math.max(0.02, Math.min(0.98, (ay + Math.sin(snappedAngle) * dist) / h)) };
             }
             const athleticKeys=['Speed','Agility','Hands','Accuracy','ArmStrength'];
@@ -1335,7 +1339,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 const pos = posOf(e);
                 if (isErasing) { if (!eraseSnapshotPushed) { const before = boardHistory(); if (eraseAt(pos)) { redoStack=[]; state.history.push(before); if (state.history.length > 30) state.history.shift(); eraseSnapshotPushed = true; } } else eraseAt(pos); return; }
                 if (draggingPlayer) { if (dragStartPos && Math.hypot(pos.px - dragStartPos.px, pos.py - dragStartPos.py) > 4) { if (!didDragPlayer) pushHistory(); didDragPlayer = true; } if (didDragPlayer) { const nx=Math.max(0.02,Math.min(0.98,pos.x+dragOffset.x)),ny=Math.max(0.02,Math.min(0.98,pos.y+dragOffset.y)),dx=nx-draggingPlayer.x,dy=ny-draggingPlayer.y; for(const r of draggedRoutes||[]){for(const pt of r.points){pt.x+=dx;pt.y+=dy;}} draggingPlayer.x=nx;draggingPlayer.y=ny; render(); } }
-                else if (currentRoute) { if (currentRoute.type === 'line') currentRoute.points[1] = snapTo15Degrees(currentRoute.points[0], pos, pos.w, pos.h); else { const last = currentRoute.points[currentRoute.points.length - 1]; if (Math.hypot((pos.x - last.x) * pos.w, (pos.y - last.y) * pos.h) > 4) currentRoute.points.push({ x: pos.x, y: pos.y }); } render(); }
+                else if (currentRoute) { if (currentRoute.type === 'line') currentRoute.points[1] = snapTo5Degrees(currentRoute.points[0], pos, pos.w, pos.h); else { const last = currentRoute.points[currentRoute.points.length - 1]; if (Math.hypot((pos.x - last.x) * pos.w, (pos.y - last.y) * pos.h) > 4) currentRoute.points.push({ x: pos.x, y: pos.y }); } render(); }
                 else if (state.tool === 'line' || state.tool === 'freehand') { const hitSnap = findRouteEndpointSnap(pos), nextSnap = hitSnap ? { x: hitSnap.x, y: hitSnap.y } : null; if (JSON.stringify(nextSnap) !== JSON.stringify(snapIndicator)) { snapIndicator = nextSnap; render(); } }
             }
             function finishPointer(e, cancelled = false) {
@@ -1344,7 +1348,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 if (e.pointerType !== 'touch' && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
                 isErasing = false; eraseSnapshotPushed = false;
                 if (draggingPlayer) { const clickedPlayer = !didDragPlayer ? draggingPlayer : null; draggingPlayer = null; draggedRoutes=null; dragStartPos = null; didDragPlayer = false; if (clickedPlayer && !cancelled) openPlayerEditor(clickedPlayer); }
-                if (currentRoute) { if (!cancelled && currentRoute.points.length >= 2) {let joined=false;const pos=posOf(e), last=currentRoute.points.at(-1); if(Number.isFinite(pos.x)&&Number.isFinite(pos.y)){const snap=currentRoute.style==='lateral'?null:findRouteEndpointSnap(pos,currentRoute.playerId,true);if(snap&&!sameJoint(snap,currentRoute.points[0])){joined=true;last.x=snap.x;last.y=snap.y;}} if(!sameJoint(currentRoute.points[0],last)||currentRoute.points.length>2){if(smartDrawing&&currentRoute.type==='freehand')currentRoute.points=cleanStroke(currentRoute,pos.w,pos.h,joined);state.routes.push(currentRoute);}} currentRoute = null; snapIndicator = null; render(); if(playerReadGroups(state.players,state.routes).length>0)quickTip('playerReads'); }
+                if (currentRoute) { if (!cancelled && currentRoute.points.length >= 2) {let joined=false;const pos=posOf(e);if(currentRoute.type==='line'&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))currentRoute.points[1]=snapTo5Degrees(currentRoute.points[0],pos,pos.w,pos.h);const last=currentRoute.points.at(-1); if(Number.isFinite(pos.x)&&Number.isFinite(pos.y)){const snap=currentRoute.style==='lateral'?null:findRouteEndpointSnap(pos,currentRoute.playerId,true);if(snap&&!sameJoint(snap,currentRoute.points[0])){joined=true;last.x=snap.x;last.y=snap.y;}} if(!sameJoint(currentRoute.points[0],last)||currentRoute.points.length>2){if(smartDrawing&&currentRoute.type==='freehand')currentRoute.points=cleanStroke(currentRoute,pos.w,pos.h,joined);state.routes.push(currentRoute);}} currentRoute = null; snapIndicator = null; render(); if(playerReadGroups(state.players,state.routes).length>0)quickTip('playerReads'); }
             }
             let fieldZoom=1, fieldX=0, fieldY=0, gesture=null;
             function applyFieldView(){const w=canvasContainer.clientWidth,h=canvasContainer.clientHeight;fieldX=w*(1-fieldZoom)/2;fieldY=Math.max(h*(1-fieldZoom),Math.min(0,fieldY));canvas.style.transformOrigin='0 0';canvas.style.transform=`translate(${fieldX}px,${fieldY}px) scale(${fieldZoom})`;$('zoomReset').textContent=Math.round(fieldZoom*100)+'%';}
