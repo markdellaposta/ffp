@@ -295,7 +295,7 @@
                 <div id="pbDetailActions" class="flex items-center gap-2 w-full min-w-0 overflow-x-auto pb-2" style="-webkit-overflow-scrolling:touch;">
                     <button type="button" id="pbDetailEditPlaysBtn" class="marker-btn px-3 py-1 text-xs font-marker">Edit Plays</button>
                     <button type="button" id="pbDetailDuplicateBtn" class="marker-btn px-3 py-1 text-xs font-marker">Duplicate</button><button type="button" id="pbDetailDeleteBtn" class="marker-btn px-3 py-1 text-xs font-marker text-red-700">Delete</button>
-                    <button type="button" id="pbDetailExportPdfBtn" class="marker-btn-dark px-3 py-1 text-xs font-marker">Export 12-Play PDF</button><button id="shareOpenBook" class="marker-btn px-3 py-1 text-xs font-marker">Share PDF</button><button id="pbWristband" class="marker-btn px-3 py-1 text-xs font-marker">QB Wristband</button>
+                    <button type="button" id="pbDetailExportPdfBtn" class="marker-btn-dark px-3 py-1 text-xs font-marker">Export Playbook PDF</button><button id="shareOpenBook" class="marker-btn px-3 py-1 text-xs font-marker">Share PDF</button><button id="pbWristband" class="marker-btn px-3 py-1 text-xs font-marker">QB Wristband</button>
                 </div>
             </div>
             <div id="pbDetailPlaysList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1"></div>
@@ -308,7 +308,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                 <div class="flex flex-col gap-1">
                     <label for="armbandGridSelect" class="font-marker text-xs text-zinc-800">Layout</label>
-                    <select id="armbandGridSelect" class="marker-input px-2.5 py-1.5 text-base font-hand"><option value="2x2">2×2 (4 plays)</option><option value="2x3" selected>2×3 (6 plays)</option></select>
+                    <select id="armbandGridSelect" class="marker-input px-2.5 py-1.5 text-base font-hand"><option value="2x2">2×2 (4 plays)</option><option value="2x3" selected>2×3 (6 plays)</option><option value="2x4">2×4 (8 plays)</option></select>
                 </div>
                 <div class="flex flex-col gap-1">
                     <label for="armbandWidthInput" class="font-marker text-xs text-zinc-800">Width</label>
@@ -323,7 +323,7 @@
                     <select id="armbandUnitSelect" class="marker-input px-2.5 py-1.5 text-base font-hand"><option value="in" selected>Inches</option><option value="cm">cm</option><option value="px">px</option></select>
                 </div>
             </div>
-            <label for="bandSource" class="font-marker text-xs">Armband</label><div class="flex gap-2 items-center mb-2"><select id="bandSource" class="marker-input min-w-0 flex-1 p-2 font-hand"></select><button id="bandUp" class="marker-btn px-2 py-1" aria-label="Move wristband earlier">↑</button><button id="bandDown" class="marker-btn px-2 py-1" aria-label="Move wristband later">↓</button></div><div class="flex flex-wrap gap-2 mb-2"><input id="bandName" maxlength="60" placeholder="Wristband name" class="marker-input font-hand p-2 flex-1 min-w-0"><button id="bandSave" class="marker-btn-dark font-marker text-xs px-2 py-1">Save Wristband</button><button id="bandDuplicate" class="marker-btn font-marker text-xs px-2 py-1">Duplicate</button><button id="bandDelete" class="marker-btn font-marker text-xs px-2 py-1 text-red-700">Delete</button></div><div class="flex flex-wrap gap-2 mb-2" id="bandFilters"><input id="bandSearch" placeholder="Search plays" class="marker-input font-hand px-2 py-1 flex-1 min-w-0"><select id="bandFormat" class="marker-input font-hand px-2 py-1" aria-label="Filter wristband plays"><option value="">All formats</option><option>5v5</option><option>6v6</option><option>7v7</option></select><button id="bandFill" class="marker-btn font-marker text-xs px-2">Fill</button><button id="bandClear" class="marker-btn font-marker text-xs px-2">Clear</button></div><div class="flex items-center justify-between mb-2"><span class="font-marker text-sm" id="bandLabel">Select Saved Plays</span><span id="armbandSelectedCount" class="font-marker text-xs">0 / 6 selected</span></div>
+            <label for="bandBook" class="font-marker text-xs">Playbook</label><select id="bandBook" class="marker-input w-full p-2 font-hand mb-2"></select><div id="bandSetActions" class="flex flex-wrap gap-2 mb-2"><button id="bandFollowBook" class="marker-btn font-marker text-xs px-2 py-1">Follow Playbook Order</button><button id="bandSetPdf" class="marker-btn-dark font-marker text-xs px-2 py-1">Export All PDF</button><button id="bandSetShare" class="marker-btn font-marker text-xs px-2 py-1">Share All PDF</button></div><label for="bandSource" class="font-marker text-xs">Armband</label><div class="flex gap-2 items-center mb-2"><select id="bandSource" class="marker-input min-w-0 flex-1 p-2 font-hand"></select><button id="bandUp" class="marker-btn px-2 py-1" aria-label="Move wristband earlier">↑</button><button id="bandDown" class="marker-btn px-2 py-1" aria-label="Move wristband later">↓</button></div><div class="flex flex-wrap gap-2 mb-2"><input id="bandName" maxlength="60" placeholder="Wristband name" class="marker-input font-hand p-2 flex-1 min-w-0"><button id="bandSave" class="marker-btn-dark font-marker text-xs px-2 py-1">Save Wristband</button><button id="bandDuplicate" class="marker-btn font-marker text-xs px-2 py-1">Duplicate</button><button id="bandDelete" class="marker-btn font-marker text-xs px-2 py-1 text-red-700">Delete</button></div><div class="flex flex-wrap gap-2 mb-2" id="bandFilters"><input id="bandSearch" placeholder="Search plays" class="marker-input font-hand px-2 py-1 flex-1 min-w-0"><select id="bandFormat" class="marker-input font-hand px-2 py-1" aria-label="Filter wristband plays"><option value="">All formats</option><option>5v5</option><option>6v6</option><option>7v7</option></select><button id="bandFill" class="marker-btn font-marker text-xs px-2">Fill</button><button id="bandClear" class="marker-btn font-marker text-xs px-2">Clear</button></div><div class="flex items-center justify-between mb-2"><span class="font-marker text-sm" id="bandLabel">Select Saved Plays</span><span id="armbandSelectedCount" class="font-marker text-xs">0 / 6 selected</span></div>
             <div id="armbandPlaysChecklist" class="flex-1 min-h-[160px] max-h-60 overflow-y-auto border-2 border-zinc-900 rounded-xl bg-white p-2.5 space-y-1.5 mb-4"></div>
             <div class="flex flex-wrap justify-end gap-2"><button type="button" id="armbandCancelBtn" class="marker-btn px-4 py-1.5 font-marker text-sm">Cancel</button><button type="button" id="armbandExportPngBtn" class="marker-btn-dark px-5 py-1.5 font-marker text-sm">Export PNG</button><button type="button" id="armbandSharePng" class="marker-btn px-3 py-1.5 font-marker text-sm">Share PNG</button><button type="button" id="armbandExportPdf" class="marker-btn-dark px-3 py-1.5 font-marker text-sm">Export PDF</button><button type="button" id="armbandSharePdf" class="marker-btn px-3 py-1.5 font-marker text-sm">Share PDF</button></div>
         </div>
@@ -413,10 +413,10 @@
             const closeModal = (id) => { const m = $(id); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); };
 
             const ORGANIZER_ID='ffp-organizer-v1';
-            const defaultOrganizer=()=>({bookOrder:[],bandOrder:[],bands:[],favorites:[],recent:[],starterBookPlays:{},starterBandPlays:{},prefs:{format:'5v5',length:20,width:25,end:false,snap:false,speed:1}});
+            const defaultOrganizer=()=>({bookOrder:[],bandOrder:[],bands:[],favorites:[],recent:[],starterBookPlays:{},starterBandPlays:{},linkedBands:{},prefs:{format:'5v5',length:20,width:25,end:false,snap:false,speed:1}});
             let organizer=defaultOrganizer();
-            function mergeOrganizer(a,b){return normalizeOrganizer({...a,bookOrder:[...a.bookOrder,...b.bookOrder],bandOrder:[...a.bandOrder,...b.bandOrder],favorites:[...a.favorites,...b.favorites],recent:[...a.recent,...b.recent],bands:orderByIds([...new Map([...b.bands,...a.bands].map(x=>[x.id,x])).values()],a.bandOrder),starterBookPlays:{...b.starterBookPlays,...a.starterBookPlays},starterBandPlays:{...b.starterBandPlays,...a.starterBandPlays}});}
-            function normalizeOrganizer(raw){const d=defaultOrganizer(), o=raw&&typeof raw==='object'?raw:{};for(const k of ['bookOrder','bandOrder','favorites','recent'])if(Array.isArray(o[k]))d[k]=[...new Set(o[k].filter(x=>typeof x==='string'))];if(Array.isArray(o.bands))d.bands=o.bands.filter(b=>b&&typeof b.id==='string'&&typeof b.name==='string'&&Array.isArray(b.playIds)).map(b=>({...b,playIds:[...new Set(b.playIds.filter(x=>typeof x==='string'))].slice(0,b.grid==='2x2'?4:6)}));for(const k of ['starterBookPlays','starterBandPlays'])if(o[k]&&typeof o[k]==='object')d[k]=o[k];const q=o.prefs||{};d.prefs={format:['5v5','6v6','7v7'].includes(q.format)?q.format:'5v5',length:[15,20,25,30,40,50,60,70,80,90,100].includes(Number(q.length))?Number(q.length):20,width:[25,30,35,40,45,50].includes(Number(q.width))?Number(q.width):25,end:!!q.end,snap:!!q.snap,speed:[.5,1,1.5,2].includes(Number(q.speed))?Number(q.speed):1};return d;}
+            function mergeOrganizer(a,b){return normalizeOrganizer({...a,bookOrder:[...a.bookOrder,...b.bookOrder],bandOrder:[...a.bandOrder,...b.bandOrder],favorites:[...a.favorites,...b.favorites],recent:[...a.recent,...b.recent],bands:orderByIds([...new Map([...b.bands,...a.bands].map(x=>[x.id,x])).values()],a.bandOrder),starterBookPlays:{...b.starterBookPlays,...a.starterBookPlays},starterBandPlays:{...b.starterBandPlays,...a.starterBandPlays},linkedBands:{...b.linkedBands,...a.linkedBands}});}
+            function normalizeOrganizer(raw){const d=defaultOrganizer(), o=raw&&typeof raw==='object'?raw:{};for(const k of ['bookOrder','bandOrder','favorites','recent'])if(Array.isArray(o[k]))d[k]=[...new Set(o[k].filter(x=>typeof x==='string'))];if(Array.isArray(o.bands))d.bands=o.bands.filter(b=>b&&typeof b.id==='string'&&typeof b.name==='string'&&Array.isArray(b.playIds)).map(b=>({...b,playIds:[...new Set(b.playIds.filter(x=>typeof x==='string'))].slice(0,bandCapacity(b.grid))}));for(const k of ['starterBookPlays','starterBandPlays','linkedBands'])if(o[k]&&typeof o[k]==='object')d[k]=o[k];const q=o.prefs||{};d.prefs={format:['5v5','6v6','7v7'].includes(q.format)?q.format:'5v5',length:[15,20,25,30,40,50,60,70,80,90,100].includes(Number(q.length))?Number(q.length):20,width:[25,30,35,40,45,50].includes(Number(q.width))?Number(q.width):25,end:!!q.end,snap:!!q.snap,speed:[.5,1,1.5,2].includes(Number(q.speed))?Number(q.speed):1};return d;}
             function storedOrganizer(books){return normalizeOrganizer((Array.isArray(books)?books:[]).find(b=>b?.id===ORGANIZER_ID)?.organizer);}
             function packBooks(books,org=organizer){return [...books.filter(b=>b.id!==ORGANIZER_ID),{id:ORGANIZER_ID,name:'FFP Preferences',format:'5v5',playIds:[],organizer:org}];}
             function saveOrganizer(next){if(!writeStorage(PLAYBOOKS_KEY,playbooks,next))return false;organizer=next;return true;}
@@ -1032,8 +1032,8 @@ addRatings(choices);
                 drawExportFooter(c, 0, h - footerH, w, footerH);
                 return out;
             }
-            function getArmbandPixelSize() {
-                const rawW = parseFloat(armbandWidthInput.value) || 6, rawH = parseFloat(armbandHeightInput.value) || 4, unit = armbandUnitSelect.value, dpi = 300;
+            function getArmbandPixelSize(settings=null) {
+                const rawW = parseFloat(settings?.width??armbandWidthInput.value) || 6, rawH = parseFloat(settings?.height??armbandHeightInput.value) || 4, unit = settings?.unit??armbandUnitSelect.value, dpi = 300;
                 let pxW = rawW, pxH = rawH;
                 if (unit === 'in') { pxW = rawW * dpi; pxH = rawH * dpi; } else if (unit === 'cm') { pxW = (rawW / 2.54) * dpi; pxH = (rawH / 2.54) * dpi; }
                 return { width: Math.max(400, Math.min(4800, Math.round(pxW))), height: Math.max(300, Math.min(4800, Math.round(pxH))) };
@@ -1115,8 +1115,8 @@ function addRatings(choices){
             function renderPbChecklist() {
                 const q = (pbModalSearchInput.value || '').toLowerCase(), list = savedPlays.filter(p => (p.format===pbModalFormatSelect.value||pbSelectedIds.has(p.id))&&p.title.toLowerCase().includes(q));
                 pbSavedPlaysChecklist.innerHTML = list.length ? list.map(p => `<label class="flex items-center justify-between px-2 py-1 border rounded cursor-pointer"><span><input type="checkbox" data-pb-id="${p.id}" ${pbSelectedIds.has(p.id) ? 'checked' : ''} class="mr-2">${esc(p.title)}</span><span class="text-xs font-marker text-zinc-500">${esc(p.category)}</span></label>`).join('') : `<div class="text-sm text-zinc-500 italic py-4 text-center">No saved plays yet.</div>`;
-                pbSavedPlaysChecklist.querySelectorAll('[data-pb-id]').forEach(cb => cb.addEventListener('change', () => { if(cb.checked&&pbSelectedIds.size>=12){cb.checked=false;showToast('Maximum of 12 plays');return;}cb.checked ? pbSelectedIds.add(cb.dataset.pbId) : pbSelectedIds.delete(cb.dataset.pbId); pbSelectedCount.textContent = `${pbSelectedIds.size} / 12 selected`; }));
-                pbSelectedCount.textContent = `${pbSelectedIds.size} / 12 selected`;
+                pbSavedPlaysChecklist.querySelectorAll('[data-pb-id]').forEach(cb => cb.addEventListener('change', () => { cb.checked ? pbSelectedIds.add(cb.dataset.pbId) : pbSelectedIds.delete(cb.dataset.pbId); pbSelectedCount.textContent = `${pbSelectedIds.size} selected • ${Math.ceil(pbSelectedIds.size/12)} PDF page(s)`; }));
+                pbSelectedCount.textContent = `${pbSelectedIds.size} selected • ${Math.ceil(pbSelectedIds.size/12)} PDF page(s)`;
             }
 
             function drawPlaybookPageCanvas(pb, pagePlays, startIndex = 0) {
@@ -1450,7 +1450,7 @@ function addRatings(choices){
             function showBookDetail(id){
                 const pb=bookById(id);if(!pb)return;viewingPlaybookId=id;const locked=lockedBook(id);
                 $('pbDetailDeleteBtn').hidden=locked;$('pbDetailEditPlaysBtn').hidden=locked;
-                pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name;pbDetailMeta.textContent=pb.format+' • '+pb.playIds.length+' plays';
+                pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name;pbDetailMeta.textContent=pb.format+' • '+pb.playIds.filter(playById).length+' plays • '+Math.ceil(pb.playIds.filter(playById).length/12)+' PDF page(s)';
                 const ordered=pb.playIds.map(playById).filter(Boolean);
                 pbDetailPlaysList.innerHTML=ordered.map((pl,i)=>`<div class="border-2 border-zinc-900 rounded p-2 bg-white"><button type="button" data-board="${i}" class="w-full"><img alt="" src="${renderPlayToCanvas(pl,450,300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${i+1}. ${esc(pl.title)}</div></button><div class="flex justify-end mt-1">${moveButtons('book-play-move',pl.id,i,ordered.length)}</div></div>`).join('');
                 pbDetailPlaysList.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>{closeModal('playbookDetailModal');loadBoard(ordered[Number(btn.dataset.board)]);});
@@ -1459,7 +1459,7 @@ function addRatings(choices){
             }
             function renderPlaybooks(){
                 const list=orderedBooks();
-                playbooksGrid.innerHTML=list.map((pb,i)=>`<div class="marker-card p-4 flex flex-col gap-2"><div class="flex justify-between items-start gap-2"><div class="font-marker text-xl">${lockedBook(pb.id)?'🔒 ':''}${esc(pb.name)}</div>${moveButtons('book-move',pb.id,i,list.length)}</div><div class="text-sm font-hand text-zinc-600">${esc(pb.format)} • ${pb.playIds.length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">12-Play PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button><button type="button" data-duplicate="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button>${lockedBook(pb.id)?'':`<button type="button" data-del-pb="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button>`}</div></div>`).join('');
+                playbooksGrid.innerHTML=list.map((pb,i)=>`<div class="marker-card p-4 flex flex-col gap-2"><div class="flex justify-between items-start gap-2"><div class="font-marker text-xl">${lockedBook(pb.id)?'🔒 ':''}${esc(pb.name)}</div>${moveButtons('book-move',pb.id,i,list.length)}</div><div class="text-sm font-hand text-zinc-600">${esc(pb.format)} • ${pb.playIds.length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">Playbook PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button><button type="button" data-duplicate="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button>${lockedBook(pb.id)?'':`<button type="button" data-del-pb="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button>`}</div></div>`).join('');
                 playbooksGrid.querySelectorAll('[data-book-move]').forEach(b=>b.onclick=()=>{if(saveOrganizer({...organizer,bookOrder:moveId(list.map(x=>x.id),b.dataset.bookMove,Number(b.dataset.delta))}))renderPlaybooks();});
                 playbooksGrid.querySelectorAll('[data-open-pb]').forEach(b=>b.onclick=()=>showBookDetail(b.dataset.openPb));
                 playbooksGrid.querySelectorAll('[data-duplicate]').forEach(b=>b.onclick=()=>copyStarter(bookById(b.dataset.duplicate)));
@@ -1469,45 +1469,66 @@ function addRatings(choices){
 
             let armbandSelectedIds = new Set();
             let wristbook = null;
-            const bandSource=$('bandSource');
-            const lockedBand=id=>starterBands.some(b=>b.id===id);
-            const bandById=id=>{const b=starterBands.find(b=>b.id===id);return b?{...b,grid:'2x3',playIds:orderPlays(b.playIds,organizer.starterBandPlays[id])}:organizer.bands.find(b=>b.id===id);};
-            const orderedBands=()=>orderByIds([...starterBands,...organizer.bands],organizer.bandOrder).map(b=>bandById(b.id));
-            const selectedBand=()=>bandById(bandSource.value);
-            const bandCap=()=>armbandGridSelect.value==='2x3'?6:4;
-            function refreshBandOptions(id=''){const list=orderedBands();bandSource.replaceChildren(new Option('+ New wristband',''),...list.map(b=>new Option((lockedBand(b.id)?'🔒 ':'')+b.name,b.id)));bandSource.value=id;}
-            function bandSnapshot(){return {name:$('bandName').value.trim(),grid:armbandGridSelect.value,width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value,playIds:[...armbandSelectedIds]};}
-            let bandBaseline='';
-            function bandCanLeave(){return lockedBand(bandSource.value)||JSON.stringify(bandSnapshot())===bandBaseline||confirm('Discard unsaved wristband changes?');}
-            let currentBandId='';
-            function openArmbandModal(){
-                const starter=wristbook&&lockedBook(wristbook.id);
-                refreshBandOptions(starter?starterBands.find(b=>b.id.startsWith(wristbook.id+'-band'))?.id||'':'');
-                loadBand();openModal('qbArmbandModal');queueMicrotask(()=>quickTip('armband'));
+            const bandSource=$('bandSource'),bandBook=$('bandBook');
+            function bandCapacity(grid){return grid==='2x2'?4:grid==='2x4'?8:6;}
+            function linkedPrefs(id){const p=organizer.linkedBands?.[id]||{};return {grid:['2x2','2x3','2x4'].includes(p.grid)?p.grid:'2x3',width:Number(p.width)>0?p.width:6,height:Number(p.height)>0?p.height:4,unit:['in','cm','px'].includes(p.unit)?p.unit:'in',orders:p.orders&&typeof p.orders==='object'?p.orders:{}};}
+            function generatedBands(bookId,settings=linkedPrefs(bookId)){
+                const book=bookById(bookId);if(!book)return [];
+                const ids=[...new Set(book.playIds)].filter(id=>playById(id)),cap=bandCapacity(settings.grid),out=[];
+                for(let i=0;i<ids.length;i+=cap){
+                    const slot=i/cap, id=book.id+'-band-'+settings.grid+'-'+slot;
+                    const legacy=lockedBook(book.id)&&settings.grid==='2x3'?organizer.starterBandPlays[book.id+'-band-'+slot]:null;
+                    const preferred=settings.orders?.[id]??legacy;
+                    out.push({id,bookId,generated:true,name:book.name+' – Wristband '+(slot+1),offset:i,grid:settings.grid,width:settings.width,height:settings.height,unit:settings.unit,playIds:orderPlays(ids.slice(i,i+cap),preferred)});
+                }
+                return out;
             }
-            function loadBand(){const b=selectedBand();currentBandId=bandSource.value;const locked=lockedBand(currentBandId);
-                armbandGridSelect.value=b?.grid||'2x3';armbandWidthInput.value=b?.width||6;armbandHeightInput.value=b?.height||4;armbandUnitSelect.value=b?.unit||'in';
-                $('bandName').value=b?.name||'';$('bandName').disabled=locked;armbandGridSelect.disabled=locked;
-                $('bandSave').hidden=locked;$('bandDuplicate').hidden=!b;$('bandDelete').hidden=!b||locked;$('bandFilters').hidden=locked;
-                $('bandSearch').value='';$('bandFormat').value=wristbook?.format||'';
-                armbandSelectedIds=new Set((b?.playIds||wristbook?.playIds||savedPlays.map(p=>p.id)).filter(id=>playById(id)).slice(0,bandCap()));
+            const activeBook=()=>bookById(bandBook.value);
+            const orderedBands=()=>{const book=activeBook();return orderByIds(book?generatedBands(book.id):organizer.bands,organizer.bandOrder);};
+            const selectedBand=()=>orderedBands().find(b=>b.id===bandSource.value);
+            const bandCap=()=>bandCapacity(armbandGridSelect.value);
+            function refreshBandOptions(id=''){
+                const list=orderedBands(),book=activeBook();
+                bandSource.replaceChildren(...(!book?[new Option('+ New standalone wristband','')]:[]),...list.map(b=>new Option(book?'Wristband '+(b.offset/bandCapacity(b.grid)+1)+' • '+b.playIds.length+' plays':b.name,b.id)));
+                if(book&&!list.length)bandSource.add(new Option('No plays in this playbook',''));
+                bandSource.value=list.some(b=>b.id===id)?id:book?(list[0]?.id||''):'';
+            }
+            function bandSnapshot(){return {name:$('bandName').value.trim(),grid:armbandGridSelect.value,width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value,playIds:[...armbandSelectedIds]};}
+            let bandBaseline='',currentBandId='',currentBandBook='',lastGrid='2x3';
+            function bandCanLeave(){return !!activeBook()||JSON.stringify(bandSnapshot())===bandBaseline||confirm('Discard unsaved wristband changes?');}
+            function openArmbandModal(){
+                const books=orderedBooks();
+                bandBook.replaceChildren(...books.map(b=>new Option((lockedBook(b.id)?'🔒 ':'')+b.name,b.id)),new Option('Standalone / existing wristbands',''));
+                bandBook.value=wristbook?.id||books[0]?.id||'';
+                refreshBandOptions();loadBand();openModal('qbArmbandModal');queueMicrotask(()=>quickTip('armband'));
+            }
+            function loadBand(){const b=selectedBand(),book=activeBook(),settings=book?linkedPrefs(book.id):b;currentBandId=bandSource.value;currentBandBook=bandBook.value;
+                armbandGridSelect.value=settings?.grid||'2x3';lastGrid=armbandGridSelect.value;armbandWidthInput.value=settings?.width||6;armbandHeightInput.value=settings?.height||4;armbandUnitSelect.value=settings?.unit||'in';
+                $('bandName').value=b?.name||'';$('bandName').hidden=!!book;armbandGridSelect.disabled=false;
+                $('bandSave').hidden=!!book;$('bandDuplicate').hidden=!b||!!book;$('bandDelete').hidden=!b||!!book;$('bandFilters').hidden=!!book;$('bandSetActions').hidden=!book;
+                $('bandSearch').value='';$('bandFormat').value='';
+                armbandSelectedIds=new Set((b?.playIds||(book?[]:savedPlays.map(p=>p.id))).filter(id=>playById(id)).slice(0,bandCap()));
                 bandBaseline=JSON.stringify(bandSnapshot());refreshBand();
             }
-            bandSource.onchange=()=>{const id=bandSource.value;bandSource.value=currentBandId;if(!bandCanLeave())return;bandSource.value=id;wristbook=null;loadBand();};
+            bandBook.onchange=()=>{const id=bandBook.value;bandBook.value=currentBandBook;if(!bandCanLeave())return;bandBook.value=id;refreshBandOptions();loadBand();};
+            bandSource.onchange=()=>{const id=bandSource.value;bandSource.value=currentBandId;if(!bandCanLeave())return;bandSource.value=id;loadBand();};
+            function saveLinkedSettings(changes){const book=activeBook();if(!book)return false;const next={...linkedPrefs(book.id),...changes};return saveOrganizer({...organizer,linkedBands:{...organizer.linkedBands,[book.id]:next}});}
             function refreshBand(){
-                const locked=lockedBand(bandSource.value),cap=bandCap(),ids=[...armbandSelectedIds].filter(id=>playById(id));
+                const book=activeBook(),cap=bandCap(),ids=[...armbandSelectedIds].filter(id=>playById(id));
                 armbandSelectedIds=new Set(ids);
                 const list=orderedBands(),i=list.findIndex(b=>b.id===bandSource.value);$('bandUp').disabled=i<=0;$('bandDown').disabled=i<0||i>=list.length-1;
-                $('bandLabel').textContent=locked?'Starter lineup • reorder below':'Selected plays • reorder below';
+                $('bandLabel').textContent=book?'Wristband '+(i<0?0:i+1)+' of '+list.length+' • reorder plays':'Selected plays • reorder below';
+                for(const id of ['bandSetPdf','bandSetShare','bandFollowBook'])$(id).disabled=!list.length;
                 const q=$('bandSearch').value.toLowerCase(),fmt=$('bandFormat').value;
                 const available=savedPlays.filter(p=>!armbandSelectedIds.has(p.id)&&(!fmt||p.format===fmt)&&p.title.toLowerCase().includes(q));
-                const row=(p,idx,selected)=>`<div class="flex items-center justify-between gap-2 px-2 py-1 border rounded"><label class="flex-1 min-w-0 break-words">${locked?'':`<input type="checkbox" data-arm="${esc(p.id)}" ${selected?'checked':''} class="mr-2">`}${selected?((selectedBand()?.offset||0)+idx+1)+'. ':''}${esc(p.title)} <span class="text-xs text-zinc-500">${esc(p.format)}</span></label>${selected?moveButtons('band-play-move',p.id,idx,ids.length):''}</div>`;
-                armbandPlaysChecklist.innerHTML=ids.map((id,i)=>row(playById(id),i,true)).join('')+(!locked?'<div class="font-marker text-xs mt-3">Available plays</div>'+available.map(p=>row(p,0,false)).join(''):'');
+                const row=(p,idx,selected)=>`<div class="flex items-center justify-between gap-2 px-2 py-1 border rounded"><label class="flex-1 min-w-0 break-words">${book?'':`<input type="checkbox" data-arm="${esc(p.id)}" ${selected?'checked':''} class="mr-2">`}${selected?(book?book.playIds.filter(id=>playById(id)).indexOf(p.id)+1:(selectedBand()?.offset||0)+idx+1)+'. ':''}${esc(p.title)} <span class="text-xs text-zinc-500">${esc(p.format)}</span></label>${selected?moveButtons('band-play-move',p.id,idx,ids.length):''}</div>`;
+                armbandPlaysChecklist.innerHTML=ids.map((id,i)=>row(playById(id),i,true)).join('')+(!book?'<div class="font-marker text-xs mt-3">Available plays</div>'+available.map(p=>row(p,0,false)).join(''):'');
+                if(book&&!ids.length)armbandPlaysChecklist.textContent='Add plays to this playbook to generate wristbands.';
                 armbandPlaysChecklist.querySelectorAll('[data-arm]').forEach(cb=>cb.onchange=()=>{if(cb.checked&&armbandSelectedIds.size>=cap){cb.checked=false;return showToast('Layout is full');}if(cb.checked)armbandSelectedIds.add(cb.dataset.arm);else armbandSelectedIds.delete(cb.dataset.arm);refreshBand();});
-                armbandPlaysChecklist.querySelectorAll('[data-band-play-move]').forEach(b=>b.onclick=()=>{const next=moveId([...armbandSelectedIds],b.dataset.bandPlayMove,Number(b.dataset.delta));if(locked&&!saveOrganizer({...organizer,starterBandPlays:{...organizer.starterBandPlays,[currentBandId]:next}}))return;armbandSelectedIds=new Set(next);refreshBand();});
+                armbandPlaysChecklist.querySelectorAll('[data-band-play-move]').forEach(b=>b.onclick=()=>{const next=moveId([...armbandSelectedIds],b.dataset.bandPlayMove,Number(b.dataset.delta));if(book&&!saveLinkedSettings({orders:{...linkedPrefs(book.id).orders,[currentBandId]:next}}))return;armbandSelectedIds=new Set(next);refreshBand();});
                 armbandSelectedCount.textContent=ids.length+' / '+cap+' selected';
             }
-            function saveBand(copy=false){const existing=selectedBand();if(!copy&&lockedBand(currentBandId))return;
+            function saveBand(copy=false){if(activeBook())return;const existing=selectedBand();
                 const draft=bandSnapshot();if(!draft.playIds.length)return showToast('Select at least one play');if(draft.playIds.length>bandCap())return showToast('Too many plays for this layout');
                 if(!(Number(draft.width)>0&&Number(draft.height)>0))return showToast('Enter valid dimensions');
                 const name=copy?(existing?.name||draft.name||'Wristband')+' Copy':draft.name;if(!name)return showToast('Enter a wristband name');
@@ -1515,11 +1536,13 @@ function addRatings(choices){
                 const next={...organizer,bands:organizer.bands.some(b=>b.id===id)?organizer.bands.map(b=>b.id===id?entry:b):[...organizer.bands,entry]};if(!saveOrganizer(next))return;refreshBandOptions(id);loadBand();showToast('Wristband saved');
             }
             $('bandSave').onclick=()=>saveBand();$('bandDuplicate').onclick=()=>saveBand(true);
-            $('bandDelete').onclick=()=>{if(!currentBandId||lockedBand(currentBandId)||!confirm('Delete this wristband? Its plays will remain.'))return;if(saveOrganizer({...organizer,bands:organizer.bands.filter(b=>b.id!==currentBandId),bandOrder:organizer.bandOrder.filter(id=>id!==currentBandId)})){refreshBandOptions();wristbook=null;loadBand();}};
-            for(const [button,delta] of [['bandUp',-1],['bandDown',1]])$(button).onclick=()=>{if(saveOrganizer({...organizer,bandOrder:moveId(orderedBands().map(b=>b.id),currentBandId,delta)})){refreshBandOptions(currentBandId);refreshBand();}};
+            $('bandDelete').onclick=()=>{if(activeBook()||!currentBandId||!confirm('Delete this wristband? Its plays will remain.'))return;if(saveOrganizer({...organizer,bands:organizer.bands.filter(b=>b.id!==currentBandId),bandOrder:organizer.bandOrder.filter(id=>id!==currentBandId)})){refreshBandOptions();loadBand();}};
+            for(const [button,delta] of [['bandUp',-1],['bandDown',1]])$(button).onclick=()=>{const ids=orderedBands().map(b=>b.id),rest=organizer.bandOrder.filter(id=>!ids.includes(id));if(saveOrganizer({...organizer,bandOrder:[...rest,...moveId(ids,currentBandId,delta)]})){refreshBandOptions(currentBandId);refreshBand();}};
+            $('bandFollowBook').onclick=()=>{const book=activeBook();if(!book)return;const prefs=linkedPrefs(book.id),allIds=[...generatedBands(book.id).map(b=>b.id)],orders={...prefs.orders};for(const b of generatedBands(book.id))orders[b.id]=[];if(saveOrganizer({...organizer,bandOrder:organizer.bandOrder.filter(id=>!allIds.includes(id)),linkedBands:{...organizer.linkedBands,[book.id]:{...prefs,orders}}})){refreshBandOptions(currentBandId);loadBand();}};
             $('bandSearch').oninput=refreshBand;$('bandFormat').onchange=refreshBand;
             $('bandClear').onclick=()=>{armbandSelectedIds.clear();refreshBand();};
             $('bandFill').onclick=()=>{const q=$('bandSearch').value.toLowerCase(),fmt=$('bandFormat').value;for(const p of savedPlays){if(armbandSelectedIds.size>=bandCap())break;if((!fmt||p.format===fmt)&&p.title.toLowerCase().includes(q))armbandSelectedIds.add(p.id);}refreshBand();};
+            for(const input of [armbandWidthInput,armbandHeightInput,armbandUnitSelect])input.addEventListener('change',()=>{if(!activeBook())return;if(!(Number(armbandWidthInput.value)>0&&Number(armbandHeightInput.value)>0)){showToast('Enter valid dimensions');loadBand();return;}saveLinkedSettings({width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value});});
             function closeBand(){if(bandCanLeave())closeModal('qbArmbandModal');}
             document.addEventListener('click', (e) => {
                 const btn = e.target.closest('#menuNewPlayBtn, #menuSavedPlaysBtn, #menuCreatePlaybookBtn, #menuPlaybooksBtn, #menuArmbandBtn');
@@ -1562,11 +1585,10 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             $('createPlaybookModalCancel')?.addEventListener('click', () => closeModal('createPlaybookModal'));
             pbModalSearchInput?.addEventListener('input', renderPbChecklist);
             pbModalFormatSelect.onchange=()=>{pbSelectedIds=new Set([...pbSelectedIds].filter(id=>playById(id)?.format===pbModalFormatSelect.value));renderPbChecklist();};
-            $('pbSelectAllBtn')?.addEventListener('click', () => { for(const p of savedPlays){if(pbSelectedIds.size>=12)break;if(p.format===pbModalFormatSelect.value&&p.title.toLowerCase().includes(pbModalSearchInput.value.toLowerCase()))pbSelectedIds.add(p.id);} renderPbChecklist(); });
+            $('pbSelectAllBtn')?.addEventListener('click', () => { for(const p of savedPlays){if(p.format===pbModalFormatSelect.value&&p.title.toLowerCase().includes(pbModalSearchInput.value.toLowerCase()))pbSelectedIds.add(p.id);} renderPbChecklist(); });
             $('pbClearAllBtn')?.addEventListener('click', () => { pbSelectedIds.clear(); renderPbChecklist(); });
             $('createPlaybookModalSave')?.addEventListener('click', () => {
                 const entry = { id: editingPlaybookId || uid(), name: (pbModalNameInput.value || 'Untitled Playbook').trim() || 'Untitled Playbook', format: pbModalFormatSelect.value, description: pbModalDescInput.value, playIds: [...pbSelectedIds] };
-                if(entry.playIds.length>Math.max(12,playbooks.find(b=>b.id===editingPlaybookId)?.playIds.length||0))return showToast('Maximum of 12 plays');
                 const nextPbs = playbooks.slice(), i = nextPbs.findIndex(p => p.id === entry.id); if (i >= 0) nextPbs[i] = entry; else nextPbs.unshift(entry);
                 if (!writeStorage(PLAYBOOKS_KEY, nextPbs)) return;
                 playbooks = nextPbs; closeModal('createPlaybookModal'); renderPlaybooks(); showToast('Playbook saved');
@@ -1582,13 +1604,12 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             });
             $('qbArmbandCloseBtn')?.addEventListener('click', closeBand);
             $('armbandCancelBtn')?.addEventListener('click', closeBand);
-            armbandGridSelect?.addEventListener('change',()=>{if(armbandSelectedIds.size>bandCap()){if(!confirm('Keep only the first four plays?')){armbandGridSelect.value='2x3';return;}armbandSelectedIds=new Set([...armbandSelectedIds].slice(0,bandCap()));}refreshBand();});
+            armbandGridSelect?.addEventListener('change',()=>{const grid=armbandGridSelect.value;if(activeBook()){if(!saveLinkedSettings({grid})){armbandGridSelect.value=lastGrid;return;}refreshBandOptions();loadBand();return;}if(armbandSelectedIds.size>bandCap()){if(!confirm('Keep only the first '+bandCap()+' plays?')){armbandGridSelect.value=lastGrid;return;}armbandSelectedIds=new Set([...armbandSelectedIds].slice(0,bandCap()));}lastGrid=grid;refreshBand();});
 
-            async function exportArmband(format, share) {
-                try {
-                if(!armbandSelectedIds.size)return showToast('Select at least one play');const rows = armbandGridSelect.value === '2x3' ? 3 : 2;
+            function renderArmbandSheet(spec) {
+                const rows=bandCapacity(spec.grid)/2;
                 const cols = 2;
-                const { width: sheetW, height: sheetH } = getArmbandPixelSize();
+                const { width: sheetW, height: sheetH } = getArmbandPixelSize(spec);
                 const sheet = document.createElement('canvas');
                 sheet.width = sheetW;
                 sheet.height = sheetH;
@@ -1600,7 +1621,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 const cellW = sheetW / cols;
                 const cellH = sheetH / rows;
                 const headerH = Math.max(24, Math.min(44, Math.round(cellH * 0.16)));
-                const chosen = [...armbandSelectedIds].slice(0, rows * cols).map(playById).filter(Boolean);
+                const chosen = spec.playIds.slice(0, rows * cols).map(playById).filter(Boolean);
 
                 for (let idx = 0; idx < rows * cols; idx++) {
                     const col = idx % cols;
@@ -1619,7 +1640,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                         sctx.fillRect(x, y, w, headerH);
 
                         const padX = Math.max(8, Math.round(w * 0.025));
-                        const numBadge = `${(selectedBand()?.offset||0)+idx+1}. `;
+                        const numBadge = `${spec.bookId?(bookById(spec.bookId)?.playIds.filter(id=>playById(id)).indexOf(pl.id)??idx)+1:(spec.offset||0)+idx+1}. `;
                         const fontSize = Math.max(12, Math.min(24, Math.round(headerH * 0.56)));
                         sctx.font = `bold ${fontSize}px "Permanent Marker", cursive`;
                         sctx.textBaseline = 'middle';
@@ -1665,7 +1686,16 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 }
                 sctx.strokeRect(borderW / 2, borderW / 2, sheetW - borderW, sheetH - borderW);
 
-                const name = $('bandName').value.trim() || selectedBand()?.name || 'armband-'+armbandGridSelect.value;
+                return sheet;
+            }
+            function currentBandSpec(){return {...bandSnapshot(),name:selectedBand()?.generated?selectedBand().name:($('bandName').value.trim()||selectedBand()?.name||'armband-'+armbandGridSelect.value),offset:selectedBand()?.offset||0,bookId:selectedBand()?.bookId};}
+            function fileNameSafe(name){return String(name).replace(/[\\/:*?"<>|]/g,'-');}
+            async function exportArmband(format, share) {
+                try {
+                const spec=currentBandSpec();if(!spec.playIds.length)return showToast('Select at least one play');
+                if(document.fonts)await document.fonts.ready;
+                const sheet=renderArmbandSheet(spec),sheetW=sheet.width,sheetH=sheet.height;
+                const name=fileNameSafe(spec.name);
                 let file;
                 if(format==='pdf') {
                     const jsPDF=window.jspdf?.jsPDF;
@@ -1683,6 +1713,15 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 else {const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);showToast('Armband exported');}
                 } catch(e){console.error(e);showToast('Unable to export armband');}
             }
+            async function exportBandSet(share){
+                const book=activeBook(),list=orderedBands();if(!book||!list.length)return showToast('Add plays to this playbook first');const jsPDF=window.jspdf?.jsPDF;if(!jsPDF)return showToast('jsPDF unavailable');
+                try{if(document.fonts)await document.fonts.ready;const settings={...linkedPrefs(book.id),width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value},size=getArmbandPixelSize(settings),w=size.width/300,h=size.height/300,orientation=w>=h?'landscape':'portrait';
+                const doc=new jsPDF({orientation,unit:'in',format:[w,h]});
+                for(let i=0;i<list.length;i++){if(i)doc.addPage([w,h],orientation);const sheet=renderArmbandSheet({...list[i],...settings});doc.addImage(sheet.toDataURL('image/png'),'PNG',0,0,w,h);sheet.width=sheet.height=1;}
+                const name=fileNameSafe(book.name)+'-wristbands.pdf';if(share)await shareMedia(new File([doc.output('blob')],name,{type:'application/pdf'}));else{doc.save(name);showToast(list.length+' wristbands exported');}
+                }catch(e){console.error(e);showToast('Unable to export wristband set');}
+            }
+            $('bandSetPdf').onclick=()=>exportBandSet(false);$('bandSetShare').onclick=()=>exportBandSet(true);
             $('armbandExportPngBtn').onclick=()=>exportArmband('png',false);
             $('armbandSharePng').onclick=()=>exportArmband('png',true);
             $('armbandExportPdf').onclick=()=>exportArmband('pdf',false);
@@ -1913,7 +1952,6 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 if(choice==='new'){closeModal('afterBookModal');openCreatePlaybookModal(null);pbModalFormatSelect.value=state.format==='11v11'?'7v7':state.format;pbSelectedIds.add(editingSavedPlayId);renderPbChecklist();return;}
                 const selected=afterBookOptions[Number(choice)];const pb=selected&&playbooks.find(p=>p.id===selected.id&&p.format===state.format);
                 if(!pb){$('afterBookHint').textContent='This playbook is no longer available. Go back and choose again.';return;}
-                if(pb.playIds.length>=12&&!pb.playIds.includes(editingSavedPlayId)){$('afterBookHint').textContent='This playbook is full. Choose another or create a new one.';return;}
                 const next=playbooks.map(p=>p.id===pb.id?{...p,playIds:[...new Set([...p.playIds,editingSavedPlayId])]}:p);
                 if(writeStorage(PLAYBOOKS_KEY,next)){playbooks=next;closeModal('afterBookModal');showToast('Added to playbook');}
             };
@@ -1959,8 +1997,8 @@ simulationV2:['Reactive defense','Crown an offensive target, choose Animate / Si
 defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from an X to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Tap a defensive X and choose Create Zone Assignment to add a resizable rectangle. Drag its corners or interior to resize or move it. Remove it in the same player menu. Defenders cannot be crowned. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
-books:['Playbooks','Tap a play to open it. Use ↑ and ↓ to reorder playbooks or the plays inside them. Duplicate any playbook for an editable copy. Starter lineups cannot be deleted.'],
-armband:['QB wristbands','Choose a locked starter wristband or create and name your own. Use ↑ and ↓ to reorder wristbands and selected plays. Save the wristband, then export or share PNG or PDF.']};
+books:['Playbooks','Tap a play to open it. Playbooks can contain unlimited plays; PDFs print 12 plays per page. Use ↑ and ↓ to reorder playbooks or the plays inside them. Duplicate any playbook for an editable copy. Starter lineups cannot be deleted.'],
+armband:['QB wristbands','Choose a playbook and a 4-, 6- or 8-play layout. Wristbands are generated automatically and update with the playbook. Use ↑ and ↓ to reorder plays or wristbands. Export individual PNG/PDF or the complete PDF set. Existing standalone wristbands remain available.']};
             function persistQuick(){try{localStorage.setItem(quickKey,JSON.stringify(quickState));}catch(e){}}
             function quickTip(key){if(quickState.disabled||quickState.seen.includes(key)||quickActive)return;const tip=quickTips[key];if(!tip)return;$('quickTutorialHeading').textContent=tip[0];$('quickTutorialText').textContent=tip[1];quickActive=key;quickFocus=document.activeElement;openModal('quickTutorialModal');$('quickTutorialDone').focus();}
             function closeQuick(disable=false){if(!quickActive)return;quickState.seen.push(quickActive);if(disable)quickState.disabled=true;persistQuick();quickActive=null;closeModal('quickTutorialModal');if(quickFocus?.isConnected)quickFocus.focus();quickFocus=null;}
