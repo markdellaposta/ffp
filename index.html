@@ -308,7 +308,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                 <div class="flex flex-col gap-1">
                     <label for="armbandGridSelect" class="font-marker text-xs text-zinc-800">Layout</label>
-                    <select id="armbandGridSelect" class="marker-input px-2.5 py-1.5 text-base font-hand"><option value="2x2">2×2 (4 plays)</option><option value="2x3" selected>2×3 (6 plays)</option><option value="2x4">2×4 (8 plays)</option></select>
+                    <select id="armbandGridSelect" class="marker-input px-2.5 py-1.5 text-base font-hand"><option value="2x2">2×2 (4 plays)</option><option value="2x3" selected>3×2 (6 plays)</option><option value="2x4">4×2 (8 plays)</option></select>
                 </div>
                 <div class="flex flex-col gap-1">
                     <label for="armbandWidthInput" class="font-marker text-xs text-zinc-800">Width</label>
@@ -1036,7 +1036,9 @@ addRatings(choices);
                 const rawW = parseFloat(settings?.width??armbandWidthInput.value) || 6, rawH = parseFloat(settings?.height??armbandHeightInput.value) || 4, unit = settings?.unit??armbandUnitSelect.value, dpi = 300;
                 let pxW = rawW, pxH = rawH;
                 if (unit === 'in') { pxW = rawW * dpi; pxH = rawH * dpi; } else if (unit === 'cm') { pxW = (rawW / 2.54) * dpi; pxH = (rawH / 2.54) * dpi; }
-                return { width: Math.max(400, Math.min(4800, Math.round(pxW))), height: Math.max(300, Math.min(4800, Math.round(pxH))) };
+                // Wristbands always read across the long edge; preserve the chosen physical size.
+                const longSide=Math.max(pxW,pxH), shortSide=Math.min(pxW,pxH);
+                return { width: Math.max(400, Math.min(4800, Math.round(longSide))), height: Math.max(300, Math.min(4800, Math.round(shortSide))) };
             }
             function distToSegment(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy; if (lenSq === 0) return Math.hypot(px - x1, py - y1); const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq)); return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)); }
             function eraseAt(pos) {
@@ -1607,8 +1609,8 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             armbandGridSelect?.addEventListener('change',()=>{const grid=armbandGridSelect.value;if(activeBook()){if(!saveLinkedSettings({grid})){armbandGridSelect.value=lastGrid;return;}refreshBandOptions();loadBand();return;}if(armbandSelectedIds.size>bandCap()){if(!confirm('Keep only the first '+bandCap()+' plays?')){armbandGridSelect.value=lastGrid;return;}armbandSelectedIds=new Set([...armbandSelectedIds].slice(0,bandCap()));}lastGrid=grid;refreshBand();});
 
             function renderArmbandSheet(spec) {
-                const rows=bandCapacity(spec.grid)/2;
-                const cols = 2;
+                const rows=2;
+                const cols=bandCapacity(spec.grid)/2;
                 const { width: sheetW, height: sheetH } = getArmbandPixelSize(spec);
                 const sheet = document.createElement('canvas');
                 sheet.width = sheetW;
@@ -1701,7 +1703,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                     const jsPDF=window.jspdf?.jsPDF;
                     if(!jsPDF)return showToast('jsPDF unavailable');
                     const w=sheetW/300,h=sheetH/300;
-                    const doc=new jsPDF({orientation:w>=h?'landscape':'portrait',unit:'in',format:[w,h]});
+                    const doc=new jsPDF({orientation:'landscape',unit:'in',format:[w,h]});
                     doc.addImage(sheet.toDataURL('image/png'),'PNG',0,0,w,h);
                     file=new File([doc.output('blob')],name+'.pdf',{type:'application/pdf'});
                 } else {
@@ -1715,7 +1717,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             }
             async function exportBandSet(share){
                 const book=activeBook(),list=orderedBands();if(!book||!list.length)return showToast('Add plays to this playbook first');const jsPDF=window.jspdf?.jsPDF;if(!jsPDF)return showToast('jsPDF unavailable');
-                try{if(document.fonts)await document.fonts.ready;const settings={...linkedPrefs(book.id),width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value},size=getArmbandPixelSize(settings),w=size.width/300,h=size.height/300,orientation=w>=h?'landscape':'portrait';
+                try{if(document.fonts)await document.fonts.ready;const settings={...linkedPrefs(book.id),width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value},size=getArmbandPixelSize(settings),w=size.width/300,h=size.height/300,orientation='landscape';
                 const doc=new jsPDF({orientation,unit:'in',format:[w,h]});
                 for(let i=0;i<list.length;i++){if(i)doc.addPage([w,h],orientation);const sheet=renderArmbandSheet({...list[i],...settings});doc.addImage(sheet.toDataURL('image/png'),'PNG',0,0,w,h);sheet.width=sheet.height=1;}
                 const name=fileNameSafe(book.name)+'-wristbands.pdf';if(share)await shareMedia(new File([doc.output('blob')],name,{type:'application/pdf'}));else{doc.save(name);showToast(list.length+' wristbands exported');}
@@ -1998,7 +2000,7 @@ defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
 books:['Playbooks','Tap a play to open it. Playbooks can contain unlimited plays; PDFs print 12 plays per page. Use ↑ and ↓ to reorder playbooks or the plays inside them. Duplicate any playbook for an editable copy. Starter lineups cannot be deleted.'],
-armband:['QB wristbands','Choose a playbook and a 4-, 6- or 8-play layout. Wristbands are generated automatically and update with the playbook. Use ↑ and ↓ to reorder plays or wristbands. Export individual PNG/PDF or the complete PDF set. Existing standalone wristbands remain available.']};
+armband:['QB wristbands','Choose a playbook and a horizontal 4-, 6- or 8-play layout (2, 3 or 4 columns and two rows). Wristbands are generated automatically and update with the playbook. Use ↑ and ↓ to reorder plays or wristbands. Export individual PNG/PDF or the complete PDF set. Existing standalone wristbands remain available.']};
             function persistQuick(){try{localStorage.setItem(quickKey,JSON.stringify(quickState));}catch(e){}}
             function quickTip(key){if(quickState.disabled||quickState.seen.includes(key)||quickActive)return;const tip=quickTips[key];if(!tip)return;$('quickTutorialHeading').textContent=tip[0];$('quickTutorialText').textContent=tip[1];quickActive=key;quickFocus=document.activeElement;openModal('quickTutorialModal');$('quickTutorialDone').focus();}
             function closeQuick(disable=false){if(!quickActive)return;quickState.seen.push(quickActive);if(disable)quickState.disabled=true;persistQuick();quickActive=null;closeModal('quickTutorialModal');if(quickFocus?.isConnected)quickFocus.focus();quickFocus=null;}
