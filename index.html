@@ -303,7 +303,7 @@
 
     <div id="qbArmbandModal" class="fixed inset-0 bg-black/55 hidden items-center justify-center z-50 p-4">
         <div class="marker-card bg-[#fcfcfa] w-full max-w-2xl p-5 max-h-[90vh] overflow-y-auto flex flex-col">
-            <div class="flex items-center justify-between border-b-2 border-zinc-900 pb-2 mb-3"><h3 class="font-marker text-2xl">QB Armband Sheet (PNG)</h3><button type="button" id="qbArmbandCloseBtn" class="marker-btn px-2.5 py-0.5 text-xs font-marker">✕</button></div>
+            <div class="flex items-center justify-between border-b-2 border-zinc-900 pb-2 mb-3"><h3 class="font-marker text-2xl">QB Armband Sheet</h3><button type="button" id="qbArmbandCloseBtn" class="marker-btn px-2.5 py-0.5 text-xs font-marker">✕</button></div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                 <div class="flex flex-col gap-1">
                     <label for="armbandGridSelect" class="font-marker text-xs text-zinc-800">Layout</label>
@@ -324,7 +324,7 @@
             </div>
             <label for="bandSource" class="font-marker text-xs">Armband</label><select id="bandSource" class="marker-input w-full p-2 mb-2 font-hand"></select><div class="flex items-center justify-between mb-2"><span class="font-marker text-sm" id="bandLabel">Select Saved Plays</span><span id="armbandSelectedCount" class="font-marker text-xs">0 / 6 selected</span></div>
             <div id="armbandPlaysChecklist" class="flex-1 min-h-[160px] max-h-60 overflow-y-auto border-2 border-zinc-900 rounded-xl bg-white p-2.5 space-y-1.5 mb-4"></div>
-            <div class="flex justify-end gap-2"><button type="button" id="armbandCancelBtn" class="marker-btn px-4 py-1.5 font-marker text-sm">Cancel</button><button type="button" id="armbandExportPngBtn" class="marker-btn-dark px-5 py-1.5 font-marker text-sm">Create Armband PNG</button></div>
+            <div class="flex flex-wrap justify-end gap-2"><button type="button" id="armbandCancelBtn" class="marker-btn px-4 py-1.5 font-marker text-sm">Cancel</button><button type="button" id="armbandExportPngBtn" class="marker-btn-dark px-5 py-1.5 font-marker text-sm">Export PNG</button><button type="button" id="armbandSharePng" class="marker-btn px-3 py-1.5 font-marker text-sm">Share PNG</button><button type="button" id="armbandExportPdf" class="marker-btn-dark px-3 py-1.5 font-marker text-sm">Export PDF</button><button type="button" id="armbandSharePdf" class="marker-btn px-3 py-1.5 font-marker text-sm">Share PDF</button></div>
         </div>
     </div>
 
@@ -1514,7 +1514,8 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             $('armbandCancelBtn')?.addEventListener('click', () => closeModal('qbArmbandModal'));
             armbandGridSelect?.addEventListener('change', refreshBand);
 
-            $('armbandExportPngBtn')?.addEventListener('click', () => {
+            async function exportArmband(format, share) {
+                try {
                 if(!armbandSelectedIds.size)return showToast('Select at least one play');const rows = armbandGridSelect.value === '2x3' ? 3 : 2;
                 const cols = 2;
                 const { width: sheetW, height: sheetH } = getArmbandPixelSize();
@@ -1594,13 +1595,28 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 }
                 sctx.strokeRect(borderW / 2, borderW / 2, sheetW - borderW, sheetH - borderW);
 
-                const a = document.createElement('a');
-                a.download = (selectedBand()?.name||'armband-'+armbandGridSelect.value)+'.png';
-                a.href = sheet.toDataURL();
-                a.click();
-                closeModal('qbArmbandModal');
-                showToast('Armband PNG exported');
-            });
+                const name = selectedBand()?.name || 'armband-'+armbandGridSelect.value;
+                let file;
+                if(format==='pdf') {
+                    const jsPDF=window.jspdf?.jsPDF;
+                    if(!jsPDF)return showToast('jsPDF unavailable');
+                    const w=sheetW/300,h=sheetH/300;
+                    const doc=new jsPDF({orientation:w>=h?'landscape':'portrait',unit:'in',format:[w,h]});
+                    doc.addImage(sheet.toDataURL('image/png'),'PNG',0,0,w,h);
+                    file=new File([doc.output('blob')],name+'.pdf',{type:'application/pdf'});
+                } else {
+                    const blob=await new Promise(resolve=>sheet.toBlob(resolve,'image/png'));
+                    if(!blob)throw Error('PNG creation failed');
+                    file=new File([blob],name+'.png',{type:'image/png'});
+                }
+                if(share) await shareMedia(file);
+                else {const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);showToast('Armband exported');}
+                } catch(e){console.error(e);showToast('Unable to export armband');}
+            }
+            $('armbandExportPngBtn').onclick=()=>exportArmband('png',false);
+            $('armbandSharePng').onclick=()=>exportArmband('png',true);
+            $('armbandExportPdf').onclick=()=>exportArmband('pdf',false);
+            $('armbandSharePdf').onclick=()=>exportArmband('pdf',true);
 
             $('zoneAssignment').onclick=()=>{const p=state.players.find(x=>x.id===editingPlayerId);if(!p||p.team!=='def'||playCategorySelect.value!=='Defense')return;pushHistory();syncPlayerColor(p,selectedModalColor);p.label=modalPlayerLabel.value.trim().toUpperCase().slice(0,4);if(p.zone)delete p.zone;else{const w=.14,h=Math.min(.25,.14*canvasContainer.clientWidth/Math.max(1,canvasContainer.clientHeight));p.zone={x:Math.max(0,Math.min(1-w,p.x-w/2)),y:Math.max(0,Math.min(1-h,p.y-h-.035)),w,h};}editingPlayerId=null;closeModal('playerModal');render();saveDraft();};
             $('playerModalCancel')?.addEventListener('click', () => { editingPlayerId = null; closeModal('playerModal'); });
@@ -1867,7 +1883,7 @@ defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
 books:['Playbooks','Tap a play to open it. Duplicate a locked playbook for an editable copy, or save an individual play from the designer.'],
-armband:['QB wristbands','Choose a locked starter armband or select your own plays. Set the size and export a PNG.']};
+armband:['QB wristbands','Choose a locked starter armband or select your own plays. Set the size and export or share a PNG or PDF.']};
             function persistQuick(){try{localStorage.setItem(quickKey,JSON.stringify(quickState));}catch(e){}}
             function quickTip(key){if(quickState.disabled||quickState.seen.includes(key)||quickActive)return;const tip=quickTips[key];if(!tip)return;$('quickTutorialHeading').textContent=tip[0];$('quickTutorialText').textContent=tip[1];quickActive=key;quickFocus=document.activeElement;openModal('quickTutorialModal');$('quickTutorialDone').focus();}
             function closeQuick(disable=false){if(!quickActive)return;quickState.seen.push(quickActive);if(disable)quickState.disabled=true;persistQuick();quickActive=null;closeModal('quickTutorialModal');if(quickFocus?.isConnected)quickFocus.focus();quickFocus=null;}
