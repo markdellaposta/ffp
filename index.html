@@ -81,7 +81,8 @@
 #viewDesigner {min-width:0;max-width:100%;}
 #designerTopControls {max-width:100%;min-width:0;}
 @media(max-width: 767px){#designerTopControls {display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding:4px 4px 10px;} #designerTopControls > div {flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap;} #designerTopControls button,#designerTopControls select,#designerTopControls input {flex-shrink:0;} #designerToolbar {justify-content:flex-start;min-width:0;max-width:100%;} #zoomIn,#zoomOut {display:none;} }
-</style>
+[hidden]{display:none!important}.marker-btn:disabled{opacity:.35;cursor:default;}
+    </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body class="p-2 sm:p-4 flex flex-col items-center justify-start min-h-screen">
     <div class="clipboard-frame w-full max-w-[1360px] mt-7 mb-3 px-3 sm:px-5 pt-9 pb-5 flex flex-col min-h-[calc(100vh-3.5rem)]">
@@ -108,7 +109,7 @@
                 <button id="menuSavedPlaysBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">My Plays</button>
                 <button id="menuPlaybooksBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">My Playbooks</button>
                 <button id="menuArmbandBtn" type="button" class="marker-btn w-full py-3.5 px-6 font-marker text-2xl sm:text-3xl">QB Wristbands</button>
-<button id="resumeDraft" class="marker-btn font-marker py-2 hidden">Resume Draft</button><div class="flex flex-wrap justify-center gap-2"><button id="backupBtn" class="marker-btn font-marker px-3 py-1">Backup</button><button id="restoreBtn" class="marker-btn font-marker px-3 py-1">Restore</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div><button id="resetTutorials" type="button" class="font-hand text-sm underline">Reset quick tips</button><button id="feedbackBtn" type="button" class="marker-btn font-marker py-2">Send Feedback</button><p class="font-hand text-zinc-500">Draw. Save. Share. Win.</p>
+<button id="resumeDraft" class="marker-btn font-marker py-2 hidden">Resume Draft</button><div class="flex flex-wrap justify-center gap-2"><button id="backupBtn" class="marker-btn font-marker px-3 py-1">Backup</button><button id="restoreBtn" class="marker-btn font-marker px-3 py-1">Restore</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div><button id="ffpPreferences" type="button" class="marker-btn font-marker py-2">Preferences</button><button id="resetTutorials" type="button" class="font-hand text-sm underline">Reset quick tips</button><button id="feedbackBtn" type="button" class="marker-btn font-marker py-2">Send Feedback</button><p class="font-hand text-zinc-500">Draw. Save. Share. Win.</p>
             </div>
         </section>
 
@@ -120,7 +121,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-3 mb-4">
                 <input id="savedPlaysSearch" type="text" placeholder="Search saved plays..." class="marker-input flex-1 min-w-[220px] px-3.5 py-2 text-lg font-hand">
-                <select id="categoryFilter" class="marker-input font-hand px-2 py-2"><option value="">All categories</option><option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option><option>Defense</option></select><span id="savedPlaysCountBadge" class="font-marker text-sm text-zinc-700 px-2">0 plays</span>
+                <select id="categoryFilter" class="marker-input font-hand px-2 py-2"><option value="">All categories</option><option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option><option>Defense</option></select><select id="formatFilter" aria-label="Format" class="marker-input font-hand px-2 py-2"><option value="">All formats</option><option>5v5</option><option>6v6</option><option>7v7</option><option>11v11</option></select><select id="libraryFilter" aria-label="Show plays" class="marker-input font-hand px-2 py-2"><option value="">All plays</option><option value="favorite">Favorites</option><option value="recent">Recently opened</option></select><span id="savedPlaysCountBadge" class="font-marker text-sm text-zinc-700 px-2">0 plays</span>
             </div>
             <div id="savedPlaysGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto pb-4 pr-1"></div>
         </section>
@@ -240,7 +241,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-1 flex-wrap" id="fieldViewControls"><button id="animatePlay" type="button" class="marker-btn-dark font-marker px-3 py-1">▶ Animate / Simulate</button><button type="button" id="focusField" class="marker-btn px-2 py-1 font-hand font-bold">Full Screen</button><button type="button" id="zoomOut" class="marker-btn px-3 py-1" aria-label="Zoom out">−</button><button type="button" id="zoomReset" class="marker-btn px-2 py-1">100%</button><button type="button" id="zoomIn" class="marker-btn px-3 py-1" aria-label="Zoom in">+</button><button type="button" id="focusDefense" class="marker-btn px-2 py-1 font-hand font-bold">Defense</button><button id="exportAnimation" type="button" class="marker-btn font-marker px-3 py-1">Share</button><span id="animationStatus" class="font-hand" aria-live="polite"></span></div><div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
+            <div class="flex items-center gap-1 flex-wrap" id="fieldViewControls"><button id="animatePlay" type="button" class="marker-btn-dark font-marker px-3 py-1">▶ Animate / Simulate</button><button type="button" id="focusField" class="marker-btn px-2 py-1 font-hand font-bold">Full Screen</button><button type="button" id="zoomOut" class="marker-btn px-3 py-1" aria-label="Zoom out">−</button><button type="button" id="zoomReset" class="marker-btn px-2 py-1">100%</button><button type="button" id="zoomIn" class="marker-btn px-3 py-1" aria-label="Zoom in">+</button><button type="button" id="focusDefense" class="marker-btn px-2 py-1 font-hand font-bold">Defense</button><button id="exportAnimation" type="button" class="marker-btn font-marker px-3 py-1">Share</button><label id="playbackSpeedWrap" class="hidden font-hand text-sm">Speed <select id="playbackSpeed" class="marker-input px-1 py-1" aria-label="Animation playback speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="1.5">1½×</option><option value="2">2×</option></select></label><span id="animationStatus" class="font-hand" aria-live="polite"></span></div><div id="canvasContainer" class="w-full rounded-xl border-[3px] border-zinc-900 bg-white shadow-inner">
                 <canvas id="fieldCanvas" tabindex="0" aria-label="Play designer field" class="cursor-draw-tool"></canvas>
             </div>
         </section>
@@ -293,7 +294,7 @@
                 <div class="flex items-center gap-2 min-w-0"><button type="button" id="pbDetailCloseBtn" aria-label="Back to playbooks" class="marker-btn shrink-0 px-2.5 py-1 text-xs font-marker">← Back</button><div class="min-w-0 break-words"><h3 id="pbDetailTitle" class="font-marker text-2xl">Playbook</h3><p id="pbDetailMeta" class="font-hand text-sm text-zinc-600"></p></div></div>
                 <div id="pbDetailActions" class="flex items-center gap-2 w-full min-w-0 overflow-x-auto pb-2" style="-webkit-overflow-scrolling:touch;">
                     <button type="button" id="pbDetailEditPlaysBtn" class="marker-btn px-3 py-1 text-xs font-marker">Edit Plays</button>
-                    <button type="button" id="pbDetailDeleteBtn" class="marker-btn px-3 py-1 text-xs font-marker text-red-700">Delete</button>
+                    <button type="button" id="pbDetailDuplicateBtn" class="marker-btn px-3 py-1 text-xs font-marker">Duplicate</button><button type="button" id="pbDetailDeleteBtn" class="marker-btn px-3 py-1 text-xs font-marker text-red-700">Delete</button>
                     <button type="button" id="pbDetailExportPdfBtn" class="marker-btn-dark px-3 py-1 text-xs font-marker">Export 12-Play PDF</button><button id="shareOpenBook" class="marker-btn px-3 py-1 text-xs font-marker">Share PDF</button><button id="pbWristband" class="marker-btn px-3 py-1 text-xs font-marker">QB Wristband</button>
                 </div>
             </div>
@@ -322,12 +323,13 @@
                     <select id="armbandUnitSelect" class="marker-input px-2.5 py-1.5 text-base font-hand"><option value="in" selected>Inches</option><option value="cm">cm</option><option value="px">px</option></select>
                 </div>
             </div>
-            <label for="bandSource" class="font-marker text-xs">Armband</label><select id="bandSource" class="marker-input w-full p-2 mb-2 font-hand"></select><div class="flex items-center justify-between mb-2"><span class="font-marker text-sm" id="bandLabel">Select Saved Plays</span><span id="armbandSelectedCount" class="font-marker text-xs">0 / 6 selected</span></div>
+            <label for="bandSource" class="font-marker text-xs">Armband</label><div class="flex gap-2 items-center mb-2"><select id="bandSource" class="marker-input min-w-0 flex-1 p-2 font-hand"></select><button id="bandUp" class="marker-btn px-2 py-1" aria-label="Move wristband earlier">↑</button><button id="bandDown" class="marker-btn px-2 py-1" aria-label="Move wristband later">↓</button></div><div class="flex flex-wrap gap-2 mb-2"><input id="bandName" maxlength="60" placeholder="Wristband name" class="marker-input font-hand p-2 flex-1 min-w-0"><button id="bandSave" class="marker-btn-dark font-marker text-xs px-2 py-1">Save Wristband</button><button id="bandDuplicate" class="marker-btn font-marker text-xs px-2 py-1">Duplicate</button><button id="bandDelete" class="marker-btn font-marker text-xs px-2 py-1 text-red-700">Delete</button></div><div class="flex flex-wrap gap-2 mb-2" id="bandFilters"><input id="bandSearch" placeholder="Search plays" class="marker-input font-hand px-2 py-1 flex-1 min-w-0"><select id="bandFormat" class="marker-input font-hand px-2 py-1" aria-label="Filter wristband plays"><option value="">All formats</option><option>5v5</option><option>6v6</option><option>7v7</option></select><button id="bandFill" class="marker-btn font-marker text-xs px-2">Fill</button><button id="bandClear" class="marker-btn font-marker text-xs px-2">Clear</button></div><div class="flex items-center justify-between mb-2"><span class="font-marker text-sm" id="bandLabel">Select Saved Plays</span><span id="armbandSelectedCount" class="font-marker text-xs">0 / 6 selected</span></div>
             <div id="armbandPlaysChecklist" class="flex-1 min-h-[160px] max-h-60 overflow-y-auto border-2 border-zinc-900 rounded-xl bg-white p-2.5 space-y-1.5 mb-4"></div>
             <div class="flex flex-wrap justify-end gap-2"><button type="button" id="armbandCancelBtn" class="marker-btn px-4 py-1.5 font-marker text-sm">Cancel</button><button type="button" id="armbandExportPngBtn" class="marker-btn-dark px-5 py-1.5 font-marker text-sm">Export PNG</button><button type="button" id="armbandSharePng" class="marker-btn px-3 py-1.5 font-marker text-sm">Share PNG</button><button type="button" id="armbandExportPdf" class="marker-btn-dark px-3 py-1.5 font-marker text-sm">Export PDF</button><button type="button" id="armbandSharePdf" class="marker-btn px-3 py-1.5 font-marker text-sm">Share PDF</button></div>
         </div>
     </div>
 
+    <div id="ffpPrefsModal" class="fixed inset-0 bg-black/55 hidden items-center justify-center z-50 p-4"><div class="marker-card bg-[#fcfcfa] w-full max-w-sm p-5 space-y-3"><div class="flex justify-between"><h3 class="font-marker text-2xl">Preferences</h3><button id="prefsClose" class="marker-btn px-2">✕</button></div><p class="font-hand">Defaults apply only to new plays.</p><label class="flex justify-between items-center font-hand">Formation <select id="prefsFormat" class="marker-input p-2"><option>5v5</option><option>6v6</option><option>7v7</option></select></label><label class="flex justify-between items-center font-hand">Field length <select id="prefsLength" class="marker-input p-2"></select></label><label class="flex justify-between items-center font-hand">Field width <select id="prefsWidth" class="marker-input p-2"></select></label><label class="flex gap-2 font-hand"><input id="prefsEnd" type="checkbox">End zone on new plays</label><label class="flex gap-2 font-hand"><input id="prefsSnap" type="checkbox">Snap players and freehand endpoints to 1-yard grid (straight arrows keep 5° angles)</label><button id="prefsSave" class="marker-btn-dark font-marker w-full py-2">Save Preferences</button></div></div>
     <div id="playerModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
         <div class="marker-card bg-[#fcfcfa] w-full max-w-xs p-5 max-h-[90dvh] overflow-y-auto">
             <h3 class="font-marker text-xl mb-3">Edit Player</h3>
@@ -410,13 +412,25 @@
             const openModal = (id) => { const m = $(id); if (!m) return; m.classList.remove('hidden'); m.classList.add('flex'); };
             const closeModal = (id) => { const m = $(id); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); };
 
+            const ORGANIZER_ID='ffp-organizer-v1';
+            const defaultOrganizer=()=>({bookOrder:[],bandOrder:[],bands:[],favorites:[],recent:[],starterBookPlays:{},starterBandPlays:{},prefs:{format:'5v5',length:20,width:25,end:false,snap:false,speed:1}});
+            let organizer=defaultOrganizer();
+            function mergeOrganizer(a,b){return normalizeOrganizer({...a,bookOrder:[...a.bookOrder,...b.bookOrder],bandOrder:[...a.bandOrder,...b.bandOrder],favorites:[...a.favorites,...b.favorites],recent:[...a.recent,...b.recent],bands:orderByIds([...new Map([...b.bands,...a.bands].map(x=>[x.id,x])).values()],a.bandOrder),starterBookPlays:{...b.starterBookPlays,...a.starterBookPlays},starterBandPlays:{...b.starterBandPlays,...a.starterBandPlays}});}
+            function normalizeOrganizer(raw){const d=defaultOrganizer(), o=raw&&typeof raw==='object'?raw:{};for(const k of ['bookOrder','bandOrder','favorites','recent'])if(Array.isArray(o[k]))d[k]=[...new Set(o[k].filter(x=>typeof x==='string'))];if(Array.isArray(o.bands))d.bands=o.bands.filter(b=>b&&typeof b.id==='string'&&typeof b.name==='string'&&Array.isArray(b.playIds)).map(b=>({...b,playIds:[...new Set(b.playIds.filter(x=>typeof x==='string'))].slice(0,b.grid==='2x2'?4:6)}));for(const k of ['starterBookPlays','starterBandPlays'])if(o[k]&&typeof o[k]==='object')d[k]=o[k];const q=o.prefs||{};d.prefs={format:['5v5','6v6','7v7'].includes(q.format)?q.format:'5v5',length:[15,20,25,30,40,50,60,70,80,90,100].includes(Number(q.length))?Number(q.length):20,width:[25,30,35,40,45,50].includes(Number(q.width))?Number(q.width):25,end:!!q.end,snap:!!q.snap,speed:[.5,1,1.5,2].includes(Number(q.speed))?Number(q.speed):1};return d;}
+            function storedOrganizer(books){return normalizeOrganizer((Array.isArray(books)?books:[]).find(b=>b?.id===ORGANIZER_ID)?.organizer);}
+            function packBooks(books,org=organizer){return [...books.filter(b=>b.id!==ORGANIZER_ID),{id:ORGANIZER_ID,name:'FFP Preferences',format:'5v5',playIds:[],organizer:org}];}
+            function saveOrganizer(next){if(!writeStorage(PLAYBOOKS_KEY,playbooks,next))return false;organizer=next;return true;}
+            function orderByIds(items,ids){const map=new Map(items.map(x=>[x.id,x]));return [...new Set([...(Array.isArray(ids)?ids:[]),...items.map(x=>x.id)])].map(id=>map.get(id)).filter(Boolean);}
+            function moveId(ids,id,delta){const next=[...ids],i=next.indexOf(id),j=i+delta;if(i<0||j<0||j>=next.length)return next;[next[i],next[j]]=[next[j],next[i]];return next;}
+            function orderPlays(ids,preferred){return orderByIds(ids.map(id=>({id})),preferred).map(x=>x.id);}
+            function moveButtons(attr,id,i,n){return `<span class="inline-flex gap-1"><button type="button" class="marker-btn px-2 py-1" data-${attr}="${esc(id)}" data-delta="-1" aria-label="Move earlier" ${i===0?'disabled':''}>↑</button><button type="button" class="marker-btn px-2 py-1" data-${attr}="${esc(id)}" data-delta="1" aria-label="Move later" ${i===n-1?'disabled':''}>↓</button></span>`;}
             function readStorage(key) { try { return JSON.parse(localStorage.getItem(scopedKey(key)) || '[]'); } catch { return []; } }
-            function writeStorage(key, value) { try { localStorage.setItem(scopedKey(key), JSON.stringify(value)); if(key===SAVED_PLAYS_KEY||key===PLAYBOOKS_KEY) queueSync(); return true; } catch { showToast('Storage blocked — changes stay in this session'); return false; } }
+            function writeStorage(key, value, org=organizer) { try { localStorage.setItem(scopedKey(key), JSON.stringify(key===PLAYBOOKS_KEY?packBooks(value,org):value)); if(key===SAVED_PLAYS_KEY||key===PLAYBOOKS_KEY) queueSync(); return true; } catch { showToast('Storage blocked — changes stay in this session'); return false; } }
             function updateEditingBadge() { if (editingPlayBadge) editingPlayBadge.textContent = editingSavedPlayId ? 'Saved Play' : 'Unsaved Play'; }
 
             function loadStorage() {
                 const rawPlays = readStorage(SAVED_PLAYS_KEY); savedPlays = Array.isArray(rawPlays) ? rawPlays : [];
-                const rawPbs = readStorage(PLAYBOOKS_KEY); playbooks = Array.isArray(rawPbs) ? rawPbs : [];
+                const rawPbs = readStorage(PLAYBOOKS_KEY); playbooks = Array.isArray(rawPbs) ? rawPbs.filter(b=>b&&b.id!==ORGANIZER_ID) : []; organizer=storedOrganizer(rawPbs); $('playbackSpeed').value=String(organizer.prefs.speed);
 
             }
 
@@ -587,7 +601,7 @@
 
             function render() { defenseStatus.textContent=state.showDefense?'ON':'OFF'; endZoneStatus.classList.toggle('text-green-700',state.showEndZone);endZoneStatus.classList.toggle('text-red-600',!state.showEndZone); const w = canvasContainer.clientWidth || 960, h = canvasContainer.clientHeight || 500; ctx.clearRect(0, 0, w, h); drawWhiteboardField(ctx, w, h, null); drawZones(ctx,w,h,playCategorySelect.value,true); drawRoutes(ctx, w, h); drawLabels(ctx, w, h); drawPlayers(ctx, w, h); }
             let playbackFrame=null, playbackOverlay=null, animationExport=null;
-            function stopPlayback(){ animationExport=null;  if(playbackFrame!==null) cancelAnimationFrame(playbackFrame); playbackFrame=null; playbackOverlay?.remove(); playbackOverlay=null;  $('animatePlay').textContent='▶ Animate / Simulate'; $('animationStatus').textContent=''; }
+            function stopPlayback(){ animationExport=null;  if(playbackFrame!==null) cancelAnimationFrame(playbackFrame); playbackFrame=null; playbackOverlay?.remove(); playbackOverlay=null;  $('animatePlay').textContent='▶ Animate / Simulate'; $('animationStatus').textContent=''; $('playbackSpeedWrap').classList.add('hidden'); }
             function playerReadPaths(player,routes){
                 const owned=routes.filter(r=>r.playerId===player.id&&movementRoute(r));
                 const result=[]; function walk(end,chain){if(result.length>=32)return;const next=owned.filter(r=>!chain.includes(r)&&sameJoint(r.points[0],end));if(!next.length){if(chain.length)result.push(chain);return;}for(const r of next)walk(r.points.at(-1),[...chain,r]);}
@@ -873,7 +887,7 @@ addRatings(choices);
                     stopPlayback();
                     const playDuration=trial?trial.duration:duration;
                     playbackOverlay=document.createElement('canvas');playbackOverlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:5;background:white;touch-action:none';const dpr=window.devicePixelRatio||1;playbackOverlay.width=w*dpr;playbackOverlay.height=h*dpr;canvasContainer.append(playbackOverlay);applyFieldView();const c=playbackOverlay.getContext('2d');c.scale(dpr,dpr);
-                    $('animatePlay').textContent='■ Stop';$('animationStatus').textContent='Playing';
+                    $('animatePlay').textContent='■ Stop';$('animationStatus').textContent='Playing';$('playbackSpeedWrap').classList.remove('hidden');
                     let start=null;
                     function drawAt(c,t){
                         const history=trial?.frames;
@@ -896,7 +910,7 @@ addRatings(choices);
                     }
                     animationExport={duration:playDuration,w,h,drawAt,title:playNameInput.value||'FFP Play',category:$('playCategorySelect').value,recipient:recipient?.p.label||''};
                     $('exportAnimation').classList.remove('hidden');
-                    function frame(now){if(!playbackOverlay)return;if(start===null)start=now;const t=Math.min(playDuration,now-start);drawAt(c,t);if(t<playDuration)playbackFrame=requestAnimationFrame(frame);else{$('animationStatus').textContent=trial&&!trialBase.defenseOnly?coverage+' • '+trial.outcome+' • '+trial.yards.toFixed(1)+' yd':'Finished • Stop to edit';playbackFrame=null;if(Array.isArray(sequence)&&sequence.length)startPlayback(sequence[0].target,sequence[0].selection,sequence.slice(1));}}
+                    let elapsed=0;function frame(now){if(!playbackOverlay)return;if(start===null)start=now;elapsed+=Math.max(0,now-start)*Number($('playbackSpeed').value||1);start=now;const t=Math.min(playDuration,elapsed);drawAt(c,t);if(t<playDuration)playbackFrame=requestAnimationFrame(frame);else{$('animationStatus').textContent=trial&&!trialBase.defenseOnly?coverage+' • '+trial.outcome+' • '+trial.yards.toFixed(1)+' yd':'Finished • Stop to edit';playbackFrame=null;if(Array.isArray(sequence)&&sequence.length)startPlayback(sequence[0].target,sequence[0].selection,sequence.slice(1));}}
                     playbackFrame=requestAnimationFrame(frame);
                 }
                 if(sim?.evaluate){
@@ -1047,7 +1061,7 @@ function findExchangeSnap(pos, excludeOwner=null, excludeRoute=null) {
 }
 function cleanStroke(route,w,h,joined){
  const pts=route.points,a=pts[0],b=pts.at(-1),x=a.x*w,y=a.y*h,px=b.x*w,py=b.y*h,len=Math.hypot(px-x,py-y);
- if(!joined&&['solid','dashed'].includes(route.style)&&len>=12&&pts.slice(2).every(p=>distToSegment(p.x*w,p.y*h,x,y,px,py)<=Math.max(4,len*.045))){
+ if(!organizer.prefs.snap&&!joined&&['solid','dashed'].includes(route.style)&&len>=12&&pts.slice(2).every(p=>distToSegment(p.x*w,p.y*h,x,y,px,py)<=Math.max(4,len*.045))){
  return [a,snapTo5Degrees(a,{px,py},w,h)];}
  return smoothPoints(pts,w,h);
 }
@@ -1096,10 +1110,10 @@ function addRatings(choices){
             function openCreatePlaybookModal(id = null) {
                 editingPlaybookId = id; const existing = id ? playbooks.find(p => p.id === id) : null;
                 pbModalNameInput.value = existing ? existing.name : ''; pbModalFormatSelect.querySelector('option[data-legacy]')?.remove(); if(existing?.format==='11v11'){const legacy=new Option('11v11 (legacy)','11v11');legacy.dataset.legacy='true';pbModalFormatSelect.add(legacy);} pbModalFormatSelect.value = existing ? existing.format : '5v5'; pbModalDescInput.value = existing ? (existing.description || '') : '';
-                pbSelectedIds = new Set(existing ? existing.playIds : []); renderPbChecklist(); openModal('createPlaybookModal');
+                pbModalSearchInput.value='';pbSelectedIds = new Set(existing ? existing.playIds : []); renderPbChecklist(); openModal('createPlaybookModal');
             }
             function renderPbChecklist() {
-                const q = (pbModalSearchInput.value || '').toLowerCase(), list = savedPlays.filter(p => p.title.toLowerCase().includes(q));
+                const q = (pbModalSearchInput.value || '').toLowerCase(), list = savedPlays.filter(p => (p.format===pbModalFormatSelect.value||pbSelectedIds.has(p.id))&&p.title.toLowerCase().includes(q));
                 pbSavedPlaysChecklist.innerHTML = list.length ? list.map(p => `<label class="flex items-center justify-between px-2 py-1 border rounded cursor-pointer"><span><input type="checkbox" data-pb-id="${p.id}" ${pbSelectedIds.has(p.id) ? 'checked' : ''} class="mr-2">${esc(p.title)}</span><span class="text-xs font-marker text-zinc-500">${esc(p.category)}</span></label>`).join('') : `<div class="text-sm text-zinc-500 italic py-4 text-center">No saved plays yet.</div>`;
                 pbSavedPlaysChecklist.querySelectorAll('[data-pb-id]').forEach(cb => cb.addEventListener('change', () => { if(cb.checked&&pbSelectedIds.size>=12){cb.checked=false;showToast('Maximum of 12 plays');return;}cb.checked ? pbSelectedIds.add(cb.dataset.pbId) : pbSelectedIds.delete(cb.dataset.pbId); pbSelectedCount.textContent = `${pbSelectedIds.size} / 12 selected`; }));
                 pbSelectedCount.textContent = `${pbSelectedIds.size} / 12 selected`;
@@ -1306,6 +1320,7 @@ function addRatings(choices){
             }
 
             function loadBoard(pl){
+                    if(!pl||!allowReplaceDraft())return; if(!starterPlays.has(pl.id))saveOrganizer({...organizer,recent:[pl.id,...organizer.recent.filter(x=>x!==pl.id)].slice(0,30)});
                     fieldZoom=1;fieldX=fieldY=0;applyFieldView();
                     editingSavedPlayId = starterPlays.has(pl.id)?null:pl.id; playNameInput.value = pl.title; playCategorySelect.value = pl.category || 'Pass'; coachingNotes.value = pl.notes || ''; fieldLengthSelect.value = String(pl.fieldLength || 30);
                     defenseStatus.textContent = pl.showDefense ? 'ON' : 'OFF'; endZoneStatus.textContent = pl.showEndZone !== false ? 'ON' : 'OFF';
@@ -1316,16 +1331,20 @@ function addRatings(choices){
                     if(starterPlays.has(pl.id))showToast('Save to keep your own copy');
             }
             function renderSavedPlays() {
-                const q = (savedPlaysSearch.value || '').toLowerCase(), list = savedPlays.filter(p => p.title.toLowerCase().includes(q) && (!$ ('categoryFilter').value || p.category === $('categoryFilter').value));
+                const q=(savedPlaysSearch.value||'').toLowerCase(), mode=$('libraryFilter').value;
+                let list=savedPlays.filter(p=>(p.title+' '+(p.notes||'')).toLowerCase().includes(q)&&(!$('categoryFilter').value||p.category===$('categoryFilter').value)&&(!$('formatFilter').value||p.format===$('formatFilter').value));
+                if(mode==='favorite')list=list.filter(p=>organizer.favorites.includes(p.id));
+                if(mode==='recent')list=orderByIds(list.filter(p=>organizer.recent.includes(p.id)),organizer.recent);
                 savedPlaysCountBadge.textContent = `${list.length} plays`;
-                savedPlaysGrid.innerHTML = list.length ? list.map(pl => `<div class="marker-card p-3 flex flex-col gap-2"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-36 object-contain border-2 border-zinc-900 rounded bg-white"><div class="font-marker text-lg">${esc(pl.title)}</div><div class="flex flex-wrap gap-1.5"><button type="button" data-load="${pl.id}" class="marker-btn-dark px-2.5 py-1 text-xs font-marker">Edit</button><button type="button" data-copy="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button><button type="button" data-png="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">3×2 PNG</button><button type="button" data-share-play="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PNG</button><button type="button" data-del="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('') : `<div class="col-span-full marker-card p-8 text-center font-hand text-xl text-zinc-600">No saved plays yet. Create one in <b>New Play</b>.</div>`;
+                savedPlaysGrid.innerHTML = list.length ? list.map(pl => `<div class="marker-card p-3 flex flex-col gap-2"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-36 object-contain border-2 border-zinc-900 rounded bg-white"><div class="flex justify-between gap-2 items-center"><div class="font-marker text-lg">${esc(pl.title)} <span class="font-hand text-xs">${esc(pl.format)}</span></div><button type="button" data-favorite="${pl.id}" aria-label="Toggle favorite" aria-pressed="${organizer.favorites.includes(pl.id)}" class="marker-btn px-2 py-1 text-lg">${organizer.favorites.includes(pl.id)?'★':'☆'}</button></div><div class="flex flex-wrap gap-1.5"><button type="button" data-load="${pl.id}" class="marker-btn-dark px-2.5 py-1 text-xs font-marker">Edit</button><button type="button" data-copy="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button><button type="button" data-png="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">3×2 PNG</button><button type="button" data-share-play="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PNG</button><button type="button" data-del="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('') : `<div class="col-span-full marker-card p-8 text-center font-hand text-xl text-zinc-600">No matching plays. Change the filters or create a new play.</div>`;
+                savedPlaysGrid.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>{const id=b.dataset.favorite, favorites=organizer.favorites.includes(id)?organizer.favorites.filter(x=>x!==id):[...organizer.favorites,id];if(saveOrganizer({...organizer,favorites}))renderSavedPlays();});
                 savedPlaysGrid.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => {
                     const pl = savedPlays.find(x => x.id === b.dataset.load); if (!pl) return;
                     loadBoard(pl);
                 }));
                 savedPlaysGrid.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const pl = savedPlays.find(p=>p.id===b.dataset.copy); if (!pl) return; const copy = {...JSON.parse(JSON.stringify(pl)), id:uid(), title:(pl.title+' Copy').slice(0,50), updatedAt:Date.now()}; const next=[copy,...savedPlays]; if(writeStorage(SAVED_PLAYS_KEY,next)){savedPlays=next;renderSavedPlays();showToast('Play duplicated');} });
                 savedPlaysGrid.querySelectorAll('[data-png]').forEach(b => b.addEventListener('click', async () => { const pl = savedPlays.find(x => x.id === b.dataset.png); if (!pl) return; const a = document.createElement('a'); a.download = `${pl.title}-3x2.png`; a.href = (await renderSinglePlayExport(pl)).toDataURL(); a.click(); }));
-                savedPlaysGrid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { savedPlays = savedPlays.filter(x => x.id !== b.dataset.del); if (editingSavedPlayId === b.dataset.del) editingSavedPlayId = null; writeStorage(SAVED_PLAYS_KEY, savedPlays); renderSavedPlays(); showToast('Play deleted'); }));
+                savedPlaysGrid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { if(!confirm('Delete this saved play?'))return; savedPlays = savedPlays.filter(x => x.id !== b.dataset.del); if (editingSavedPlayId === b.dataset.del) editingSavedPlayId = null; writeStorage(SAVED_PLAYS_KEY, savedPlays); renderSavedPlays(); showToast('Play deleted'); }));
             }
 
             // Built-in plays are never written to account storage. Each opening creates a fresh board.
@@ -1415,53 +1434,93 @@ function addRatings(choices){
                 for(let i=0;i<2;i++)starterBands.push({id:prefix+'-band-'+i,name:format+' Starter Armband '+(i+1),offset:i*6,playIds:ids.slice(i*6,i*6+6)});
             }
             buildStarter('5v5');buildStarter('7v7');
-            const bookById=id=>starterBooks.find(b=>b.id===id)||playbooks.find(b=>b.id===id);
+            const lockedBook=id=>starterBooks.some(b=>b.id===id);
+            const bookById=id=>{const b=starterBooks.find(b=>b.id===id);return b?{...b,playIds:orderPlays(b.playIds,organizer.starterBookPlays[id])}:playbooks.find(b=>b.id===id);};
             const playById=id=>starterPlays.get(id)||savedPlays.find(p=>p.id===id);
-
+            const orderedBooks=()=>orderByIds([...starterBooks,...playbooks],organizer.bookOrder).map(b=>bookById(b.id));
             function copyStarter(pb){
-                if(!starterBooks.includes(pb))return;
-                const copies=pb.playIds.map(id=>({...JSON.parse(JSON.stringify(starterPlays.get(id))),id:uid(),updatedAt:Date.now()}));
-                const copy={id:uid(),format:pb.format,name:pb.name+' Copy',playIds:copies.map(p=>p.id),description:''};
+                if(!pb)return;
+                const copies=lockedBook(pb.id)?pb.playIds.map(playById).filter(Boolean).map(p=>({...JSON.parse(JSON.stringify(p)),id:uid(),updatedAt:Date.now()})):[];
+                const copy={...pb,id:uid(),name:(pb.name+' Copy').slice(0,80),playIds:copies.length?copies.map(p=>p.id):[...pb.playIds]};
                 const next=[...copies,...savedPlays],books=[copy,...playbooks];
-                if(!writeStorage(SAVED_PLAYS_KEY,next))return;
-                if(!writeStorage(PLAYBOOKS_KEY,books)){writeStorage(SAVED_PLAYS_KEY,savedPlays);return;}
+                if(copies.length&&!writeStorage(SAVED_PLAYS_KEY,next))return;
+                if(!writeStorage(PLAYBOOKS_KEY,books)){if(copies.length)writeStorage(SAVED_PLAYS_KEY,savedPlays);return;}
                 savedPlays=next;playbooks=books;renderPlaybooks();showToast('Editable playbook saved');
             }
-            function renderPlaybooks() {
-                playbooksGrid.innerHTML = [...starterBooks,...playbooks].map(pb => `<div class="marker-card p-4 flex flex-col gap-2"><div class="font-marker text-xl">${starterBooks.includes(pb)?'🔒 ':''}${esc(pb.name)}</div><div class="text-sm font-hand text-zinc-600">${esc(pb.format)} • ${(pb.playIds || []).length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">12-Play PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button>${starterBooks.includes(pb)?`<button type="button" data-duplicate="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button>`:`<button type="button" data-del-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button>`}</div></div>`).join('');
+            function showBookDetail(id){
+                const pb=bookById(id);if(!pb)return;viewingPlaybookId=id;const locked=lockedBook(id);
+                $('pbDetailDeleteBtn').hidden=locked;$('pbDetailEditPlaysBtn').hidden=locked;
+                pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name;pbDetailMeta.textContent=pb.format+' • '+pb.playIds.length+' plays';
+                const ordered=pb.playIds.map(playById).filter(Boolean);
+                pbDetailPlaysList.innerHTML=ordered.map((pl,i)=>`<div class="border-2 border-zinc-900 rounded p-2 bg-white"><button type="button" data-board="${i}" class="w-full"><img alt="" src="${renderPlayToCanvas(pl,450,300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${i+1}. ${esc(pl.title)}</div></button><div class="flex justify-end mt-1">${moveButtons('book-play-move',pl.id,i,ordered.length)}</div></div>`).join('');
+                pbDetailPlaysList.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>{closeModal('playbookDetailModal');loadBoard(ordered[Number(btn.dataset.board)]);});
+                pbDetailPlaysList.querySelectorAll('[data-book-play-move]').forEach(btn=>btn.onclick=()=>{const ids=moveId(pb.playIds,btn.dataset.bookPlayMove,Number(btn.dataset.delta));if(locked){if(!saveOrganizer({...organizer,starterBookPlays:{...organizer.starterBookPlays,[id]:ids}}))return;}else{const next=playbooks.map(b=>b.id===id?{...b,playIds:ids}:b);if(!writeStorage(PLAYBOOKS_KEY,next))return;playbooks=next;}showBookDetail(id);});
+                openModal('playbookDetailModal');
+            }
+            function renderPlaybooks(){
+                const list=orderedBooks();
+                playbooksGrid.innerHTML=list.map((pb,i)=>`<div class="marker-card p-4 flex flex-col gap-2"><div class="flex justify-between items-start gap-2"><div class="font-marker text-xl">${lockedBook(pb.id)?'🔒 ':''}${esc(pb.name)}</div>${moveButtons('book-move',pb.id,i,list.length)}</div><div class="text-sm font-hand text-zinc-600">${esc(pb.format)} • ${pb.playIds.length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">12-Play PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button><button type="button" data-duplicate="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button>${lockedBook(pb.id)?'':`<button type="button" data-del-pb="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button>`}</div></div>`).join('');
+                playbooksGrid.querySelectorAll('[data-book-move]').forEach(b=>b.onclick=()=>{if(saveOrganizer({...organizer,bookOrder:moveId(list.map(x=>x.id),b.dataset.bookMove,Number(b.dataset.delta))}))renderPlaybooks();});
+                playbooksGrid.querySelectorAll('[data-open-pb]').forEach(b=>b.onclick=()=>showBookDetail(b.dataset.openPb));
                 playbooksGrid.querySelectorAll('[data-duplicate]').forEach(b=>b.onclick=()=>copyStarter(bookById(b.dataset.duplicate)));
-                playbooksGrid.querySelectorAll('[data-open-pb]').forEach(b => b.addEventListener('click', () => { viewingPlaybookId = b.dataset.openPb; const pb = bookById(viewingPlaybookId); if (!pb) return; const locked=starterBooks.includes(pb);$('pbDetailDeleteBtn').hidden=locked;$('pbDetailEditPlaysBtn').textContent=locked?'Duplicate':'Edit Plays';pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name; pbDetailMeta.textContent = `${pb.format} • ${pb.playIds.length} plays`; pbDetailPlaysList.innerHTML = pb.playIds.map(playById).filter(Boolean).map((pl,i) => `<button type="button" data-board="${i}" class="border-2 border-zinc-900 rounded p-2 bg-white"><img alt="" src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${i+1}. ${esc(pl.title)}</div></button>`).join(''); const ordered=pb.playIds.map(playById).filter(Boolean);pbDetailPlaysList.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>{closeModal('playbookDetailModal');loadBoard(ordered[Number(btn.dataset.board)]);});openModal('playbookDetailModal'); }));
-                playbooksGrid.querySelectorAll('[data-pdf-pb]').forEach(b => b.addEventListener('click', () => {
-                    const pb = bookById(b.dataset.pdfPb);
-                    exportPlaybookPdf(pb);
-                }));
-                playbooksGrid.querySelectorAll('[data-del-pb]').forEach(b => b.addEventListener('click', () => deletePlaybook(b.dataset.delPb)));
+                playbooksGrid.querySelectorAll('[data-pdf-pb]').forEach(b=>b.onclick=()=>exportPlaybookPdf(bookById(b.dataset.pdfPb)));
+                playbooksGrid.querySelectorAll('[data-del-pb]').forEach(b=>b.onclick=()=>{if(confirm('Delete this playbook? Its saved plays will remain.'))deletePlaybook(b.dataset.delPb);});
             }
 
             let armbandSelectedIds = new Set();
             let wristbook = null;
             const bandSource=$('bandSource');
-            const selectedBand=()=>starterBands.find(b=>b.id===bandSource.value);
+            const lockedBand=id=>starterBands.some(b=>b.id===id);
+            const bandById=id=>{const b=starterBands.find(b=>b.id===id);return b?{...b,grid:'2x3',playIds:orderPlays(b.playIds,organizer.starterBandPlays[id])}:organizer.bands.find(b=>b.id===id);};
+            const orderedBands=()=>orderByIds([...starterBands,...organizer.bands],organizer.bandOrder).map(b=>bandById(b.id));
+            const selectedBand=()=>bandById(bandSource.value);
+            const bandCap=()=>armbandGridSelect.value==='2x3'?6:4;
+            function refreshBandOptions(id=''){const list=orderedBands();bandSource.replaceChildren(new Option('+ New wristband',''),...list.map(b=>new Option((lockedBand(b.id)?'🔒 ':'')+b.name,b.id)));bandSource.value=id;}
+            function bandSnapshot(){return {name:$('bandName').value.trim(),grid:armbandGridSelect.value,width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value,playIds:[...armbandSelectedIds]};}
+            let bandBaseline='';
+            function bandCanLeave(){return lockedBand(bandSource.value)||JSON.stringify(bandSnapshot())===bandBaseline||confirm('Discard unsaved wristband changes?');}
+            let currentBandId='';
             function openArmbandModal(){
-                const starter=starterBooks.includes(wristbook);
-                bandSource.replaceChildren(new Option('Custom armband',''),...starterBands.map(b=>new Option('🔒 '+b.name+' · '+(b.offset+1)+'–'+(b.offset+6),b.id)));
-                bandSource.value=starter?starterBands.find(b=>b.id.startsWith(wristbook.id+'-band')).id:'';
-                refreshBand();queueMicrotask(()=>quickTip('armband'));
+                const starter=wristbook&&lockedBook(wristbook.id);
+                refreshBandOptions(starter?starterBands.find(b=>b.id.startsWith(wristbook.id+'-band'))?.id||'':'');
+                loadBand();openModal('qbArmbandModal');queueMicrotask(()=>quickTip('armband'));
             }
-            bandSource.onchange=()=>{wristbook=null;refreshBand();};
+            function loadBand(){const b=selectedBand();currentBandId=bandSource.value;const locked=lockedBand(currentBandId);
+                armbandGridSelect.value=b?.grid||'2x3';armbandWidthInput.value=b?.width||6;armbandHeightInput.value=b?.height||4;armbandUnitSelect.value=b?.unit||'in';
+                $('bandName').value=b?.name||'';$('bandName').disabled=locked;armbandGridSelect.disabled=locked;
+                $('bandSave').hidden=locked;$('bandDuplicate').hidden=!b;$('bandDelete').hidden=!b||locked;$('bandFilters').hidden=locked;
+                $('bandSearch').value='';$('bandFormat').value=wristbook?.format||'';
+                armbandSelectedIds=new Set((b?.playIds||wristbook?.playIds||savedPlays.map(p=>p.id)).filter(id=>playById(id)).slice(0,bandCap()));
+                bandBaseline=JSON.stringify(bandSnapshot());refreshBand();
+            }
+            bandSource.onchange=()=>{const id=bandSource.value;bandSource.value=currentBandId;if(!bandCanLeave())return;bandSource.value=id;wristbook=null;loadBand();};
             function refreshBand(){
-                const band=selectedBand();
-                if(band)armbandGridSelect.value='2x3';
-                armbandGridSelect.disabled=!!band;
-                const cap=armbandGridSelect.value==='2x3'?6:4;
-                const list=band?band.playIds.map(playById):savedPlays;
-                armbandSelectedIds=new Set(band?band.playIds:(wristbook?wristbook.playIds.filter(id=>savedPlays.some(p=>p.id===id)):list.map(p=>p.id)).slice(0,cap));
-                $('bandLabel').textContent=band?'Locked lineup':'Select Saved Plays';
-                armbandPlaysChecklist.innerHTML=list.length?list.map((p,i)=>`<label class="flex items-center justify-between px-2 py-1 border rounded"><span>${band?(band.offset+i+1)+'. ':`<input type="checkbox" data-arm="${p.id}" ${armbandSelectedIds.has(p.id)?'checked':''} class="mr-2">`}${esc(p.title)}</span><span class="text-xs font-marker text-zinc-500">${esc(p.category||'Pass')}</span></label>`).join(''):'Choose a starter armband above or save a play first.';
-                armbandPlaysChecklist.querySelectorAll('[data-arm]').forEach(cb => cb.addEventListener('change', () => { if(cb.checked&&armbandSelectedIds.size>=cap){cb.checked=false;showToast('Layout is full');return;}cb.checked ? armbandSelectedIds.add(cb.dataset.arm) : armbandSelectedIds.delete(cb.dataset.arm); armbandSelectedCount.textContent = `${armbandSelectedIds.size} / ${cap} selected`; }));
-                armbandSelectedCount.textContent = `${armbandSelectedIds.size} / ${cap} selected`; openModal('qbArmbandModal');
+                const locked=lockedBand(bandSource.value),cap=bandCap(),ids=[...armbandSelectedIds].filter(id=>playById(id));
+                armbandSelectedIds=new Set(ids);
+                const list=orderedBands(),i=list.findIndex(b=>b.id===bandSource.value);$('bandUp').disabled=i<=0;$('bandDown').disabled=i<0||i>=list.length-1;
+                $('bandLabel').textContent=locked?'Starter lineup • reorder below':'Selected plays • reorder below';
+                const q=$('bandSearch').value.toLowerCase(),fmt=$('bandFormat').value;
+                const available=savedPlays.filter(p=>!armbandSelectedIds.has(p.id)&&(!fmt||p.format===fmt)&&p.title.toLowerCase().includes(q));
+                const row=(p,idx,selected)=>`<div class="flex items-center justify-between gap-2 px-2 py-1 border rounded"><label class="flex-1 min-w-0 break-words">${locked?'':`<input type="checkbox" data-arm="${esc(p.id)}" ${selected?'checked':''} class="mr-2">`}${selected?((selectedBand()?.offset||0)+idx+1)+'. ':''}${esc(p.title)} <span class="text-xs text-zinc-500">${esc(p.format)}</span></label>${selected?moveButtons('band-play-move',p.id,idx,ids.length):''}</div>`;
+                armbandPlaysChecklist.innerHTML=ids.map((id,i)=>row(playById(id),i,true)).join('')+(!locked?'<div class="font-marker text-xs mt-3">Available plays</div>'+available.map(p=>row(p,0,false)).join(''):'');
+                armbandPlaysChecklist.querySelectorAll('[data-arm]').forEach(cb=>cb.onchange=()=>{if(cb.checked&&armbandSelectedIds.size>=cap){cb.checked=false;return showToast('Layout is full');}if(cb.checked)armbandSelectedIds.add(cb.dataset.arm);else armbandSelectedIds.delete(cb.dataset.arm);refreshBand();});
+                armbandPlaysChecklist.querySelectorAll('[data-band-play-move]').forEach(b=>b.onclick=()=>{const next=moveId([...armbandSelectedIds],b.dataset.bandPlayMove,Number(b.dataset.delta));if(locked&&!saveOrganizer({...organizer,starterBandPlays:{...organizer.starterBandPlays,[currentBandId]:next}}))return;armbandSelectedIds=new Set(next);refreshBand();});
+                armbandSelectedCount.textContent=ids.length+' / '+cap+' selected';
             }
-
+            function saveBand(copy=false){const existing=selectedBand();if(!copy&&lockedBand(currentBandId))return;
+                const draft=bandSnapshot();if(!draft.playIds.length)return showToast('Select at least one play');if(draft.playIds.length>bandCap())return showToast('Too many plays for this layout');
+                if(!(Number(draft.width)>0&&Number(draft.height)>0))return showToast('Enter valid dimensions');
+                const name=copy?(existing?.name||draft.name||'Wristband')+' Copy':draft.name;if(!name)return showToast('Enter a wristband name');
+                const id=copy||!existing?uid():existing.id,entry={...draft,id,name:name.slice(0,60)};
+                const next={...organizer,bands:organizer.bands.some(b=>b.id===id)?organizer.bands.map(b=>b.id===id?entry:b):[...organizer.bands,entry]};if(!saveOrganizer(next))return;refreshBandOptions(id);loadBand();showToast('Wristband saved');
+            }
+            $('bandSave').onclick=()=>saveBand();$('bandDuplicate').onclick=()=>saveBand(true);
+            $('bandDelete').onclick=()=>{if(!currentBandId||lockedBand(currentBandId)||!confirm('Delete this wristband? Its plays will remain.'))return;if(saveOrganizer({...organizer,bands:organizer.bands.filter(b=>b.id!==currentBandId),bandOrder:organizer.bandOrder.filter(id=>id!==currentBandId)})){refreshBandOptions();wristbook=null;loadBand();}};
+            for(const [button,delta] of [['bandUp',-1],['bandDown',1]])$(button).onclick=()=>{if(saveOrganizer({...organizer,bandOrder:moveId(orderedBands().map(b=>b.id),currentBandId,delta)})){refreshBandOptions(currentBandId);refreshBand();}};
+            $('bandSearch').oninput=refreshBand;$('bandFormat').onchange=refreshBand;
+            $('bandClear').onclick=()=>{armbandSelectedIds.clear();refreshBand();};
+            $('bandFill').onclick=()=>{const q=$('bandSearch').value.toLowerCase(),fmt=$('bandFormat').value;for(const p of savedPlays){if(armbandSelectedIds.size>=bandCap())break;if((!fmt||p.format===fmt)&&p.title.toLowerCase().includes(q))armbandSelectedIds.add(p.id);}refreshBand();};
+            function closeBand(){if(bandCanLeave())closeModal('qbArmbandModal');}
             document.addEventListener('click', (e) => {
                 const btn = e.target.closest('#menuNewPlayBtn, #menuSavedPlaysBtn, #menuCreatePlaybookBtn, #menuPlaybooksBtn, #menuArmbandBtn');
                 if (!btn) return;
@@ -1481,18 +1540,28 @@ function addRatings(choices){
             $('savePlayModalCancel')?.addEventListener('click', () => closeModal('savePlayModal'));
             $('savePlayModalConfirm')?.addEventListener('click', () => {
                 const title = (savePlayTitleInput.value || 'Untitled Play').trim() || 'Untitled Play';
-                const rec = { id: editingSavedPlayId || uid(), title, category: savePlayTypeSelect.value, notes: savePlayNotesInput.value, format: state.format, losFraction: state.losFraction, fieldLength: state.fieldLength, fieldWidth:state.fieldWidth, showDefense: state.showDefense, defenseScheme:state.defenseScheme, showEndZone: state.showEndZone, players: JSON.parse(JSON.stringify(state.players)), routes: JSON.parse(JSON.stringify(state.routes)), labels: JSON.parse(JSON.stringify(state.labels)), updatedAt: Date.now() };
+                const original = savedPlays.find(p => p.id === editingSavedPlayId);
+                const renamed = !!original && original.title !== title;
+                let targetId = original && !renamed ? original.id : null;
+                const matches = savedPlays.filter(p => p.id !== original?.id && p.title.trim().toLowerCase() === title.toLowerCase());
+                if (!targetId && matches.length > 1) { showToast('Multiple plays have this name. Choose a unique name.'); return; }
+                if (!targetId && matches.length === 1) {
+                    if (!confirm('A play named "' + title + '" already exists. Overwrite that play?')) return;
+                    targetId = matches[0].id;
+                }
+                const rec = { id: targetId || uid(), title, category: savePlayTypeSelect.value, notes: savePlayNotesInput.value, format: state.format, losFraction: state.losFraction, fieldLength: state.fieldLength, fieldWidth:state.fieldWidth, showDefense: state.showDefense, defenseScheme:state.defenseScheme, showEndZone: state.showEndZone, players: JSON.parse(JSON.stringify(state.players)), routes: JSON.parse(JSON.stringify(state.routes)), labels: JSON.parse(JSON.stringify(state.labels)), updatedAt: Date.now() };
                 const nextPlays = savedPlays.slice(), i = nextPlays.findIndex(p => p.id === rec.id);
                 if (i >= 0) nextPlays[i] = rec; else nextPlays.unshift(rec);
                 if (!writeStorage(SAVED_PLAYS_KEY, nextPlays)) return;
                 savedPlays = nextPlays; editingSavedPlayId = rec.id; playNameInput.value = rec.title; playCategorySelect.value = rec.category; coachingNotes.value = rec.notes;
-                updateEditingBadge(); closeModal('savePlayModal'); showToast(i >= 0 ? 'Play updated' : 'Saved to Saved Plays'); clearDraft(); openModal('afterSave');
+                updateEditingBadge(); closeModal('savePlayModal'); showToast(i >= 0 ? 'Play updated' : renamed ? 'Saved as new play — original preserved' : 'Saved to Saved Plays'); clearDraft(); openModal('afterSave');
             });
 $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snapshot());};
 
             $('createPlaybookModalClose')?.addEventListener('click', () => closeModal('createPlaybookModal'));
             $('createPlaybookModalCancel')?.addEventListener('click', () => closeModal('createPlaybookModal'));
             pbModalSearchInput?.addEventListener('input', renderPbChecklist);
+            pbModalFormatSelect.onchange=()=>{pbSelectedIds=new Set([...pbSelectedIds].filter(id=>playById(id)?.format===pbModalFormatSelect.value));renderPbChecklist();};
             $('pbSelectAllBtn')?.addEventListener('click', () => { for(const p of savedPlays){if(pbSelectedIds.size>=12)break;if(p.format===pbModalFormatSelect.value&&p.title.toLowerCase().includes(pbModalSearchInput.value.toLowerCase()))pbSelectedIds.add(p.id);} renderPbChecklist(); });
             $('pbClearAllBtn')?.addEventListener('click', () => { pbSelectedIds.clear(); renderPbChecklist(); });
             $('createPlaybookModalSave')?.addEventListener('click', () => {
@@ -1504,15 +1573,16 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             });
 
             $('pbDetailCloseBtn')?.addEventListener('click', () => closeModal('playbookDetailModal'));
-            $('pbDetailEditPlaysBtn')?.addEventListener('click', () => { const id = viewingPlaybookId; closeModal('playbookDetailModal'); const pb=bookById(id);if(starterBooks.includes(pb))return copyStarter(pb);openCreatePlaybookModal(id); });
-            $('pbDetailDeleteBtn')?.addEventListener('click', () => { if (viewingPlaybookId) deletePlaybook(viewingPlaybookId); });
+            $('pbDetailEditPlaysBtn')?.addEventListener('click', () => { const id = viewingPlaybookId; closeModal('playbookDetailModal'); const pb=bookById(id);if(lockedBook(id))return copyStarter(pb);openCreatePlaybookModal(id); });
+            $('pbDetailDuplicateBtn').onclick=()=>copyStarter(bookById(viewingPlaybookId));
+            $('pbDetailDeleteBtn')?.addEventListener('click', () => { if (viewingPlaybookId&&confirm('Delete this playbook? Its saved plays will remain.')) deletePlaybook(viewingPlaybookId); });
             $('pbDetailExportPdfBtn')?.addEventListener('click', () => {
                 const pb = bookById(viewingPlaybookId);
                 exportPlaybookPdf(pb);
             });
-            $('qbArmbandCloseBtn')?.addEventListener('click', () => closeModal('qbArmbandModal'));
-            $('armbandCancelBtn')?.addEventListener('click', () => closeModal('qbArmbandModal'));
-            armbandGridSelect?.addEventListener('change', refreshBand);
+            $('qbArmbandCloseBtn')?.addEventListener('click', closeBand);
+            $('armbandCancelBtn')?.addEventListener('click', closeBand);
+            armbandGridSelect?.addEventListener('change',()=>{if(armbandSelectedIds.size>bandCap()){if(!confirm('Keep only the first four plays?')){armbandGridSelect.value='2x3';return;}armbandSelectedIds=new Set([...armbandSelectedIds].slice(0,bandCap()));}refreshBand();});
 
             async function exportArmband(format, share) {
                 try {
@@ -1595,7 +1665,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 }
                 sctx.strokeRect(borderW / 2, borderW / 2, sheetW - borderW, sheetH - borderW);
 
-                const name = selectedBand()?.name || 'armband-'+armbandGridSelect.value;
+                const name = $('bandName').value.trim() || selectedBand()?.name || 'armband-'+armbandGridSelect.value;
                 let file;
                 if(format==='pdf') {
                     const jsPDF=window.jspdf?.jsPDF;
@@ -1659,6 +1729,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             });
             document.querySelectorAll('.color-swatch').forEach(btn => btn.addEventListener('click', () => { state.routeColor = btn.dataset.color;  document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-zinc-900')); btn.classList.add('ring-2', 'ring-offset-1', 'ring-zinc-900'); }));
 
+            function gridPoint(x,y){if(!organizer.prefs.snap)return {x,y};const sx=1/getFieldWidth(),los=getLosYFraction(),sy=(los-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength);return {x:Math.max(.02,Math.min(.98,.5+Math.round((x-.5)/sx)*sx)),y:Math.max(.02,Math.min(.98,los+Math.round((y-los)/sy)*sy))};}
             const posOf = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, px: (e.clientX-r.left)/r.width*canvasContainer.clientWidth, py: (e.clientY-r.top)/r.height*canvasContainer.clientHeight, w: canvasContainer.clientWidth, h: canvasContainer.clientHeight }; };
             const hitPlayer = (pos) => state.players.slice().reverse().find(p => (p.team !== 'def' || state.showDefense) && Math.hypot(p.x * pos.w - pos.px, p.y * pos.h - pos.py) <= (state.format === "11v11" ? Math.max(7,Math.min(13,pos.w*.024,pos.h*.035)) : 24));
 
@@ -1667,7 +1738,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             function commitGesture(before){redoStack=[];state.history.push(before);if(state.history.length>30)state.history.shift();}
             function beginRoute(pos,p,tool){
                 const snapped=state.routeStyle==='lateral'?findExchangeSnap(pos):p?null:findRouteEndpointSnap(pos);
-                const origin=p&&state.routeStyle!=='lateral'?{x:p.x,y:p.y}:snapped?{x:snapped.x,y:snapped.y}:p?{x:p.x,y:p.y}:{x:pos.x,y:pos.y};
+                const origin=p&&state.routeStyle!=='lateral'?{x:p.x,y:p.y}:snapped?{x:snapped.x,y:snapped.y}:p?{x:p.x,y:p.y}:tool==='freehand'&&state.routeStyle!=='lateral'?gridPoint(pos.x,pos.y):{x:pos.x,y:pos.y};
                 snapIndicator=snapped?{x:snapped.x,y:snapped.y}:null;
                 const owner=p?.id||snapped?.playerId;
                 currentRoute={id:uid(),type:tool,color:['solid','dashed','handoff'].includes(state.routeStyle)?(p?.color||state.players.find(q=>q.id===owner)?.color||snapped?.color||state.routeColor):state.routeColor,style:state.routeStyle,...(state.routeStyle!=='lateral'&&owner?{playerId:owner}:{}),points:[origin,{...origin}]};
@@ -1695,7 +1766,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                     else{g.mode='ignore';return;}
                 }
                 if(g.mode==='zone'){const {p,a,b}=g.zoneHit,z=g.originalZone,dx=pos.x-g.pos.x,dy=pos.y-g.pos.y,cl=(v,l,h)=>Math.max(l,Math.min(h,v));if(a===undefined){p.zone={...z,x:cl(z.x+dx,0,1-z.w),y:cl(z.y+dy,0,1-z.h)};}else{const x=a?z.x:cl(z.x+dx,0,z.x+z.w-.025),y=b?z.y:cl(z.y+dy,0,z.y+z.h-.025),r=a?cl(z.x+z.w+dx,z.x+.025,1):z.x+z.w,bot=b?cl(z.y+z.h+dy,z.y+.025,1):z.y+z.h;p.zone={x,y,w:r-x,h:bot-y};}g.changed=true;}else if(g.mode==='move'){
-                    const p=g.player,nx=Math.max(.02,Math.min(.98,pos.x+g.offset.x)),ny=Math.max(.02,Math.min(.98,pos.y+g.offset.y)),dx=nx-p.x,dy=ny-p.y;
+                    const p=g.player,grid=gridPoint(pos.x+g.offset.x,pos.y+g.offset.y),nx=Math.max(.02,Math.min(.98,grid.x)),ny=Math.max(.02,Math.min(.98,grid.y)),dx=nx-p.x,dy=ny-p.y;
                     for(const r of g.routes)for(const pt of r.points){pt.x+=dx;pt.y+=dy;}
                     for(const r of state.routes.filter(r=>r.style==='lateral'))for(const [key,idx] of [['exchangeStart',0],['exchangeEnd',r.points.length-1]])if(r[key]&&[...g.routes].some(a=>a.id===r[key].routeId)){r.points[idx].x+=dx;r.points[idx].y+=dy;}
                     p.x=nx;p.y=ny;syncDefenseTargets();g.changed=true;
@@ -1724,7 +1795,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                     const pos=posOf(e),r=currentRoute,origin=r.points[0];
                     if(r.style==='lateral'){const end=findExchangeSnap(pos,r.exchangeStart?.playerId,r.exchangeStart?.routeId);r.points=[origin,end?{x:end.x,y:end.y}:{x:pos.x,y:pos.y}];if(end)r.exchangeEnd={routeId:end.routeId,playerId:end.playerId};}
                     else if(r.type==='line')r.points[1]=snapTo5Degrees(origin,pos,pos.w,pos.h);
-                    else r.points.push({x:pos.x,y:pos.y});
+                    else r.points[r.points.length-1]=gridPoint(pos.x,pos.y);
                     let joined=false;const last=r.points.at(-1),owner=state.players.find(p=>p.id===r.playerId),defTarget=owner?.team==='def'&&['solid','dashed'].includes(r.style)?state.players.filter(p=>p.team!=='def').map(p=>({p,d:Math.hypot(p.x*pos.w-pos.px,p.y*pos.h-pos.py)})).filter(q=>q.d<24).sort((a,b)=>a.d-b.d)[0]?.p:null;
                     const snap=defTarget|| (r.style==='lateral'?null:findRouteEndpointSnap(pos,r.playerId,true));if(defTarget)r.defenseTargetId=defTarget.id;
                     if(snap&&!sameJoint(snap,origin)){joined=true;last.x=snap.x;last.y=snap.y;}
@@ -1797,8 +1868,14 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             function snapshot(){return {id:editingSavedPlayId,title:playNameInput.value,category:playCategorySelect.value,notes:coachingNotes.value,format:state.format,losFraction:state.losFraction,fieldLength:state.fieldLength,fieldWidth:state.fieldWidth,showDefense:state.showDefense,defenseScheme:state.defenseScheme,showEndZone:state.showEndZone,players:state.players,routes:state.routes,labels:state.labels};}
             function clearDraft(){baseline=JSON.stringify(snapshot());try{localStorage.removeItem(scopedKey(DRAFT_KEY))}catch{} updateResume();}
             function updateResume(){ $('resumeDraft').classList.toggle('hidden',!readStorage(DRAFT_KEY)?.players); }
-            function saveDraft(){if(activePointer!==null)return;if(viewDesigner.classList.contains('hidden'))return;const d=snapshot();if(JSON.stringify(d)!==baseline)writeStorage(DRAFT_KEY,d);}
-            function newPlay(){editingSavedPlayId=null;playNameInput.value='New Play';coachingNotes.value='';playCategorySelect.value='Pass';state.fieldLength=20;state.fieldWidth=25;syncWidth();state.showDefense=false;state.defenseScheme='Custom zone';state.showEndZone=false;fieldLengthSelect.value='20';endZoneStatus.textContent='OFF';state.history=[];redoStack=[];loadFormation(true);state.history=[];redoStack=[];baseline=JSON.stringify(snapshot());showView('designer');}
+            function saveDraft(){if(activePointer!==null||viewDesigner.classList.contains('hidden'))return;const d=snapshot();if(JSON.stringify(d)!==baseline)writeStorage(DRAFT_KEY,d);else if(readStorage(DRAFT_KEY)?.players)localStorage.removeItem(scopedKey(DRAFT_KEY));}
+            function allowReplaceDraft(){saveDraft();const d=readStorage(DRAFT_KEY);if(!d?.players)return true;if(!confirm('You have an unsaved draft. Replace it? Cancel to keep and resume it.'))return false;localStorage.removeItem(scopedKey(DRAFT_KEY));updateResume();return true;}
+            window.addEventListener('beforeunload',e=>{if(!viewDesigner.classList.contains('hidden')&&JSON.stringify(snapshot())!==baseline){saveDraft();e.preventDefault();e.returnValue='';}});
+            $('ffpPreferences').onclick=()=>{const q=organizer.prefs;$('prefsFormat').value=q.format;$('prefsLength').replaceChildren(...Array.from(fieldLengthSelect.options).map(o=>new Option(o.text,o.value)));$('prefsWidth').replaceChildren(...[25,30,35,40,45,50].map(v=>new Option(v+' yd',v)));$('prefsLength').value=q.length;$('prefsWidth').value=q.width;$('prefsEnd').checked=q.end;$('prefsSnap').checked=q.snap;openModal('ffpPrefsModal');};
+            $('prefsClose').onclick=()=>closeModal('ffpPrefsModal');
+            $('prefsSave').onclick=()=>{const prefs={...organizer.prefs,format:$('prefsFormat').value,length:Number($('prefsLength').value),width:Number($('prefsWidth').value),end:$('prefsEnd').checked,snap:$('prefsSnap').checked};if(saveOrganizer({...organizer,prefs})){closeModal('ffpPrefsModal');showToast('Preferences saved');}};
+            $('playbackSpeed').onchange=()=>saveOrganizer({...organizer,prefs:{...organizer.prefs,speed:Number($('playbackSpeed').value)}});
+            function newPlay(){if(!allowReplaceDraft())return;fieldZoom=1;fieldX=fieldY=0;applyFieldView();const prefs=organizer.prefs;state.format=prefs.format;editingSavedPlayId=null;playNameInput.value='New Play';coachingNotes.value='';playCategorySelect.value='Pass';state.fieldLength=prefs.length;state.fieldWidth=prefs.width;syncWidth();state.showDefense=false;state.defenseScheme='Custom zone';state.showEndZone=prefs.end;fieldLengthSelect.value=String(prefs.length);endZoneStatus.textContent=prefs.end?'ON':'OFF';defenseStatus.textContent='OFF';syncFormatButtons();state.history=[];redoStack=[];loadFormation(true);state.history=[];redoStack=[];baseline=JSON.stringify(snapshot());showView('designer');}
             $('resumeDraft').onclick=()=>{const d=readStorage(DRAFT_KEY);if(!d?.players)return;editingSavedPlayId=savedPlays.some(p=>p.id===d.id)?d.id:null;playNameInput.value=d.title;playCategorySelect.value=d.category;coachingNotes.value=d.notes;Object.assign(state,{format:d.format,losFraction:d.losFraction ?? 0.68,fieldLength:d.fieldLength,fieldWidth:d.fieldWidth||25,showDefense:d.showDefense,defenseScheme:d.defenseScheme||'Custom zone',showEndZone:d.showEndZone,players:d.players,routes:d.routes,labels:d.labels,history:[]});redoStack=[];fieldLengthSelect.value=String(d.fieldLength);defenseStatus.textContent=d.showDefense?'ON':'OFF';endZoneStatus.textContent=d.showEndZone?'ON':'OFF';syncFormatButtons();baseline='';showView('designer');};
             setInterval(saveDraft,1500);window.addEventListener('pagehide',saveDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
             $('redoBtn').onclick=()=>{if(!redoStack.length||activePointer!==null)return;state.history.push(boardHistory());restoreBoard(redoStack.pop());};
@@ -1807,7 +1884,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             $('formationSave').onclick=()=>{const name=prompt('Name this formation (player positions only):');if(!name?.trim())return;const list=formations();const entry={id:uid(),name:name.trim().slice(0,60),format:state.format,players:JSON.parse(JSON.stringify(state.players)),losFraction:state.losFraction,fieldLength:state.fieldLength,fieldWidth:state.fieldWidth,showDefense:state.showDefense,defenseScheme:state.defenseScheme,showEndZone:state.showEndZone};if(writeStorage(formationKey,[...list,entry]))showToast('Formation saved on this device');};
             $('formationLoad').onclick=()=>{const list=formations().filter(f=>f.format===state.format);if(!list.length)return showToast('No saved formations for '+state.format);const choice=prompt('Choose formation number (or D followed by number to delete):\n'+list.map((f,i)=>`${i+1}. ${f.name}`).join('\n'));if(!choice)return;const del=/^d/i.test(choice),f=list[Number(choice.replace(/^d/i,''))-1];if(!f)return;if(del){if(confirm('Delete '+f.name+'?'))writeStorage(formationKey,formations().filter(x=>x.id!==f.id));return;}if((state.routes.length||state.labels.length)&&!confirm('Load formation and clear routes and labels?'))return;pushHistory();stopPlayback();Object.assign(state,{players:JSON.parse(JSON.stringify(f.players)).map(p=>({...p,id:uid(),hasCrown:false})),routes:[],labels:[],losFraction:f.losFraction,fieldLength:f.fieldLength,fieldWidth:f.fieldWidth||25,showDefense:f.showDefense,defenseScheme:f.defenseScheme||'Custom zone',showEndZone:f.showEndZone});restoreBoard(boardHistory());};
             $('mirrorPlay').onclick=()=>{stopPlayback();pushHistory();state.players.forEach(p=>{p.x=1-p.x;if(p.zone)p.zone.x=1-p.zone.x-p.zone.w;});state.routes.forEach(r=>(r.points||[]).forEach(p=>p.x=1-p.x));state.labels.forEach(p=>p.x=1-p.x);render();saveDraft();};
-            $('categoryFilter').onchange=renderSavedPlays;
+            $('categoryFilter').onchange=renderSavedPlays;$('formatFilter').onchange=renderSavedPlays;$('libraryFilter').onchange=renderSavedPlays;savedPlaysSearch.oninput=renderSavedPlays;
             $('afterNew').onclick=()=>{closeModal('afterSave');newPlay()};
             $('afterEdit').onclick=()=>closeModal('afterSave');
             $('afterExport').onclick=()=>{closeModal('afterSave');$('exportPngBtn').click()};
@@ -1819,7 +1896,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 $('afterBookConfirm').textContent = choice === 'new' ? 'Create playbook' : 'Add to playbook';
             }
             $('afterBook').onclick=()=>{
-                afterBookOptions=playbooks.filter(p=>p.format===state.format);
+                afterBookOptions=orderedBooks().filter(p=>!lockedBook(p.id)).filter(p=>p.format===state.format);
                 afterBookSelect.replaceChildren();
                 if(afterBookOptions.length){const placeholder=new Option('Select a playbook…','');placeholder.disabled=true;afterBookSelect.add(placeholder);}
                 afterBookOptions.forEach((p,i)=>afterBookSelect.add(new Option(p.name,String(i))));
@@ -1841,9 +1918,9 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 if(writeStorage(PLAYBOOKS_KEY,next)){playbooks=next;closeModal('afterBookModal');showToast('Added to playbook');}
             };
             $('pbWristband').onclick=()=>{wristbook=bookById(viewingPlaybookId);closeModal('playbookDetailModal');openArmbandModal()};
-            $('backupBtn').onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,savedPlays,playbooks},null,2)],{type:'application/json'}));a.href=url;a.download='ffp-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+            $('backupBtn').onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,savedPlays,playbooks:packBooks(playbooks)},null,2)],{type:'application/json'}));a.href=url;a.download='ffp-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
             $('restoreBtn').onclick=()=>$('restoreFile').click();
-            $('restoreFile').onchange=async()=>{const f=$('restoreFile').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.version!==1||!Array.isArray(d.savedPlays)||!Array.isArray(d.playbooks)||!d.savedPlays.every(p=>p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.title==='string'&&Array.isArray(p.players)&&Array.isArray(p.routes)&&Array.isArray(p.labels))||!d.playbooks.every(p=>p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.name==='string'&&Array.isArray(p.playIds)))throw Error('Invalid backup');if(f.name.startsWith('FFP-')){if(!confirm('Import shared plays and playbooks as editable copies?'))return;const ids=new Map(d.savedPlays.map(p=>[p.id,uid()]));d.savedPlays=d.savedPlays.map(p=>({...p,id:ids.get(p.id)}));d.playbooks=d.playbooks.map(p=>({...p,id:uid(),playIds:p.playIds.map(id=>ids.get(id)).filter(Boolean)}));}else if(!confirm('Merge backup with existing plays and playbooks? Existing items with matching IDs will be kept.'))return;const merge=(a,b)=>[...new Map([...b,...a].map(p=>[p.id,p])).values()];const np=merge(savedPlays,d.savedPlays),nb=merge(playbooks,d.playbooks);if(writeStorage(SAVED_PLAYS_KEY,np)&&writeStorage(PLAYBOOKS_KEY,nb)){savedPlays=np;playbooks=nb;showToast('Backup restored')}}catch(e){showToast('Invalid backup or restore failed')}finally{$('restoreFile').value=''}};
+            $('restoreFile').onchange=async()=>{const f=$('restoreFile').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.version!==1||!Array.isArray(d.savedPlays)||!Array.isArray(d.playbooks)||!d.savedPlays.every(p=>p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.title==='string'&&Array.isArray(p.players)&&Array.isArray(p.routes)&&Array.isArray(p.labels))||!d.playbooks.every(p=>p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.name==='string'&&Array.isArray(p.playIds)))throw Error('Invalid backup');if(f.name.startsWith('FFP-')){if(!confirm('Import shared plays and playbooks as editable copies?'))return;const ids=new Map(d.savedPlays.map(p=>[p.id,uid()]));d.savedPlays=d.savedPlays.map(p=>({...p,id:ids.get(p.id)}));d.playbooks=d.playbooks.map(p=>({...p,id:uid(),playIds:p.playIds.map(id=>ids.get(id)).filter(Boolean)}));}else if(!confirm('Merge backup with existing plays and playbooks? Existing items with matching IDs will be kept.'))return;const merge=(a,b)=>[...new Map([...b,...a].map(p=>[p.id,p])).values()];const np=merge(savedPlays,d.savedPlays),nb=merge(playbooks,d.playbooks.filter(b=>b.id!==ORGANIZER_ID)),org=mergeOrganizer(organizer,storedOrganizer(d.playbooks));if(writeStorage(SAVED_PLAYS_KEY,np)&&writeStorage(PLAYBOOKS_KEY,nb,org)){savedPlays=np;playbooks=nb;organizer=org;showToast('Backup restored')}}catch(e){showToast('Invalid backup or restore failed')}finally{$('restoreFile').value=''}};
 
             async function shareMedia(file) {
                 try { if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;} } catch(e){if(e.name==='AbortError')return;}
@@ -1868,7 +1945,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             let quickState={seen:[],disabled:false}, quickActive=null, quickFocus=null;
             try { const q=JSON.parse(localStorage.getItem(quickKey)||'null'); if(q&&Array.isArray(q.seen))quickState={seen:q.seen,disabled:!!q.disabled}; } catch(e){}
 const quickTips={
-welcome:['Quick tips','Tips appear once as you use each tool. Reset them from the main menu.'],
+welcome:['Quick tips','Tips appear once as you use each tool. Reset them from the main menu. Preferences lets you set new-play field defaults and optional grid snapping.'],
 gestures:['Field controls','Tap a player to edit. Use Touch to drag players immediately, or hold briefly in a drawing tool before dragging. Drag to draw in a route tool. Pinch to zoom and pan with two fingers. On desktop, scroll to zoom and hold Space while dragging to pan.'],
 player:['Edit a player','Tap a player to edit. Drag immediately to draw; hold briefly before dragging to reposition. Crown and Eraser still use their own tools. Only offensive players may be crowned.'],
 drawing:['Draw a route','Drag from a player. Straight strokes snap to the nearest 5°. Draw a curve to keep it curved.'],
@@ -1877,13 +1954,13 @@ qb:['QB routes','Draw a run or rollout before a throw. Crown the QB for a keeper
 motion:['Motion','Draw a dotted path for movement before the snap.'],
 handoff:['Handoff','Start H at the player receiving the ball or their route. H uses that player’s colour. End at the intended exchange point, then draw their solid running route. For another handoff, start H at the next receiver. Exchanges follow ball possession automatically.'],
 lateral:['Lateral','Draw the L line from one running route to another. Both ends snap to nearby routes. End behind or level with the carrier.'],
-animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, or Share to export the animation.'],
+animation:['Animate','Crown the intended runner or receiver. Adjust playback speed while watching. Tap Stop to edit, or Share to export at normal speed.'],
 simulationV2:['Reactive defense','Crown an offensive target, choose Animate / Simulate and adjust ratings if needed. The QB can evade pressure before throwing. Evaluate 100 trials, compare coverages and replay a successful or unsuccessful trial. Results are coaching estimates, not game predictions.'],
 defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from an X to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Tap a defensive X and choose Create Zone Assignment to add a resizable rectangle. Drag its corners or interior to resize or move it. Remove it in the same player menu. Defenders cannot be crowned. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
-books:['Playbooks','Tap a play to open it. Duplicate a locked playbook for an editable copy, or save an individual play from the designer.'],
-armband:['QB wristbands','Choose a locked starter armband or select your own plays. Set the size and export or share a PNG or PDF.']};
+books:['Playbooks','Tap a play to open it. Use ↑ and ↓ to reorder playbooks or the plays inside them. Duplicate any playbook for an editable copy. Starter lineups cannot be deleted.'],
+armband:['QB wristbands','Choose a locked starter wristband or create and name your own. Use ↑ and ↓ to reorder wristbands and selected plays. Save the wristband, then export or share PNG or PDF.']};
             function persistQuick(){try{localStorage.setItem(quickKey,JSON.stringify(quickState));}catch(e){}}
             function quickTip(key){if(quickState.disabled||quickState.seen.includes(key)||quickActive)return;const tip=quickTips[key];if(!tip)return;$('quickTutorialHeading').textContent=tip[0];$('quickTutorialText').textContent=tip[1];quickActive=key;quickFocus=document.activeElement;openModal('quickTutorialModal');$('quickTutorialDone').focus();}
             function closeQuick(disable=false){if(!quickActive)return;quickState.seen.push(quickActive);if(disable)quickState.disabled=true;persistQuick();quickActive=null;closeModal('quickTutorialModal');if(quickFocus?.isConnected)quickFocus.focus();quickFocus=null;}
@@ -1905,11 +1982,11 @@ armband:['QB wristbands','Choose a locked starter armband or select your own pla
             const gate=$('authGate'), msg=$('authMessage');
             function status(t){$('accountStatus').textContent=t;}
             function queueSync(){if(!account||!ready)return;dirty=true;localStorage.setItem(scopedKey('pending'),'1');clearTimeout(syncTimer);syncTimer=setTimeout(syncCloud,700);}
-            async function syncCloud(){if(!account||!ready||syncing||conflict||!dirty)return;syncing=true;dirty=false;const id=account.id;const data={plays:readStorage(SAVED_PLAYS_KEY),playbooks:readStorage(PLAYBOOKS_KEY),updated_at:new Date().toISOString()};status('Saving to cloud…');try{let q=revision?client.from('ffp_user_data').update(data).eq('user_id',id).eq('updated_at',revision):client.from('ffp_user_data').insert({...data,user_id:id});const {data:rows,error}=await q.select('updated_at');if(error)throw error;if(!rows?.length){conflict=true;throw Error('Cloud changed on another device. Back up your local work before signing out and signing in again.');}revision=rows[0].updated_at;if(!dirty)localStorage.removeItem(scopedKey('pending'));status('Saved to cloud • '+account.email);}catch(e){dirty=true;status('Not synced: '+e.message);}finally{syncing=false;if(dirty&&!conflict&&syncTimer===null){} }}
-            async function enter(session){ready=false;account=session.user;revision=null;conflict=false;dirty=false;const {data:row,error}=await client.from('ffp_user_data').select('*').eq('user_id',account.id).maybeSingle();if(error){msg.textContent='Could not load cloud data: '+error.message;return;}const pending=localStorage.getItem(scopedKey('pending'));if(pending){msg.textContent='Unsynced local changes found. Export a backup before replacing them.';if(!confirm('Unsynced changes exist on this device. Keep them and replace cloud data? Cancel to return to sign-in.'))return;}
-            const guestPlays=JSON.parse(localStorage.getItem(SAVED_PLAYS_KEY)||'[]'),guestBooks=JSON.parse(localStorage.getItem(PLAYBOOKS_KEY)||'[]');let p=pending?readStorage(SAVED_PLAYS_KEY):(row?.plays||[]),b=pending?readStorage(PLAYBOOKS_KEY):(row?.playbooks||[]);revision=row?.updated_at||null;let changed=!!pending;if(guestPlays.length&&confirm('Import plays saved as a guest on this device into your account?')){const merge=(a,b)=>[...new Map([...b,...a].map(x=>[x.id,x])).values()];p=merge(p,guestPlays);b=merge(b,guestBooks);changed=true;}localStorage.setItem(scopedKey(SAVED_PLAYS_KEY),JSON.stringify(p));localStorage.setItem(scopedKey(PLAYBOOKS_KEY),JSON.stringify(b));loadStorage();editingSavedPlayId=null;loadFormation(true);showView('landing');gate.style.display='none';quickTip('welcome');$('accountButton').textContent='Sign out';$('manageAccount').classList.remove('hidden');$('syncButton').classList.remove('hidden');ready=true;status('Signed in • '+account.email);if(changed||!row)queueSync();}
-            function guest(){account=null;ready=false;dirty=false;conflict=false;loadStorage();editingSavedPlayId=null;loadFormation(true);showView('landing');gate.style.display='none';quickTip('welcome');$('accountButton').textContent='Sign in';$('manageAccount').classList.add('hidden');$('syncButton').classList.add('hidden');status('Guest • Saved locally');localStorage.setItem('ffp-guest-choice','1');}
-            $('publicStart').onclick=()=>{guest();$('menuNewPlayBtn').click();};$('publicSignIn').onclick=()=>{msg.textContent='';gate.style.display='block';};$('authGuest').onclick=async()=>{if(client)await client.auth.signOut();guest();};$('accountButton').onclick=async()=>{if(account){if(dirty||syncing){await syncCloud();if(dirty||syncing){showToast('Unsynced changes. Sync or back up first.');return;}}await client.auth.signOut();guest();}else{msg.textContent='';gate.style.display='block';}};
+            async function syncCloud(){syncTimer=null;if(!account||!ready||syncing||conflict||!dirty)return;syncing=true;dirty=false;let succeeded=false;const id=account.id;const data={plays:readStorage(SAVED_PLAYS_KEY),playbooks:readStorage(PLAYBOOKS_KEY),updated_at:new Date().toISOString()};status('Saving to cloud…');try{let q=revision?client.from('ffp_user_data').update(data).eq('user_id',id).eq('updated_at',revision):client.from('ffp_user_data').insert({...data,user_id:id});const {data:rows,error}=await q.select('updated_at');if(error)throw error;if(!rows?.length){conflict=true;throw Error('Cloud changed on another device. Back up your local work before signing out and signing in again.');}revision=rows[0].updated_at;succeeded=true;if(!dirty)localStorage.removeItem(scopedKey('pending'));status('Saved to cloud • '+account.email);}catch(e){dirty=true;status('Not synced: '+e.message);}finally{syncing=false;if(succeeded&&dirty&&!conflict&&syncTimer===null&&ready&&account?.id===id&&navigator.onLine){syncTimer=setTimeout(syncCloud,1500);} }}
+            async function enter(session){saveDraft();ready=false;account=session.user;revision=null;conflict=false;dirty=false;const {data:row,error}=await client.from('ffp_user_data').select('*').eq('user_id',account.id).maybeSingle();if(error){msg.textContent='Could not load cloud data: '+error.message;return;}const pending=localStorage.getItem(scopedKey('pending'));if(pending){msg.textContent='Unsynced local changes found. Export a backup before replacing them.';if(!confirm('Unsynced changes exist on this device. Keep them and replace cloud data? Cancel to return to sign-in.'))return;}
+            const guestPlays=JSON.parse(localStorage.getItem(SAVED_PLAYS_KEY)||'[]'),guestBooks=JSON.parse(localStorage.getItem(PLAYBOOKS_KEY)||'[]');let p=pending?readStorage(SAVED_PLAYS_KEY):(row?.plays||[]),b=pending?readStorage(PLAYBOOKS_KEY):(row?.playbooks||[]);revision=row?.updated_at||null;let changed=!!pending;if((guestPlays.length||guestBooks.some(b=>b.id!==ORGANIZER_ID)||storedOrganizer(guestBooks).bands.length)&&confirm('Import plays saved as a guest on this device into your account?')){const merge=(a,b)=>[...new Map([...b,...a].map(x=>[x.id,x])).values()];p=merge(p,guestPlays);const org=mergeOrganizer(storedOrganizer(b),storedOrganizer(guestBooks));b=packBooks(merge(b,guestBooks).filter(x=>x.id!==ORGANIZER_ID),org);changed=true;}localStorage.setItem(scopedKey(SAVED_PLAYS_KEY),JSON.stringify(p));localStorage.setItem(scopedKey(PLAYBOOKS_KEY),JSON.stringify(b));loadStorage();viewDesigner.classList.add('hidden');editingSavedPlayId=null;loadFormation(true);showView('landing');gate.style.display='none';quickTip('welcome');$('accountButton').textContent='Sign out';$('manageAccount').classList.remove('hidden');$('syncButton').classList.remove('hidden');ready=true;status('Signed in • '+account.email);if(changed||!row)queueSync();}
+            function guest(){viewDesigner.classList.add('hidden');account=null;ready=false;dirty=false;conflict=false;loadStorage();editingSavedPlayId=null;loadFormation(true);showView('landing');gate.style.display='none';quickTip('welcome');$('accountButton').textContent='Sign in';$('manageAccount').classList.add('hidden');$('syncButton').classList.add('hidden');status('Guest • Saved locally');localStorage.setItem('ffp-guest-choice','1');}
+            $('publicStart').onclick=()=>{guest();$('menuNewPlayBtn').click();};$('publicSignIn').onclick=()=>{msg.textContent='';gate.style.display='block';};$('authGuest').onclick=async()=>{if(client)await client.auth.signOut();guest();};$('accountButton').onclick=async()=>{saveDraft();if(account){if(dirty||syncing){await syncCloud();if(dirty||syncing){showToast('Unsynced changes. Sync or back up first.');return;}}await client.auth.signOut();guest();}else{msg.textContent='';gate.style.display='block';}};
             $('manageAccount').onclick=()=>{if(!account)return;$('manageEmail').textContent=account.email;$('manageStatus').textContent=$('accountStatus').textContent;$('managePassword').hidden=!account.app_metadata?.providers?.includes('email');$('accountDialog').showModal();};
             $('manageClose').onclick=()=>$('accountDialog').close();
             $('managePassword').onclick=async()=>{const {error}=await client.auth.resetPasswordForEmail(account.email,{redirectTo:location.origin+location.pathname});$('manageStatus').textContent=error?error.message:'Password reset email sent.';};
