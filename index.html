@@ -302,7 +302,7 @@
     </div>
 
     <div id="qbArmbandModal" class="fixed inset-0 bg-black/55 hidden items-center justify-center z-50 p-4">
-        <div class="marker-card bg-[#fcfcfa] w-full max-w-2xl p-5 max-h-[90vh] flex flex-col">
+        <div class="marker-card bg-[#fcfcfa] w-full max-w-2xl p-5 max-h-[90vh] overflow-y-auto flex flex-col">
             <div class="flex items-center justify-between border-b-2 border-zinc-900 pb-2 mb-3"><h3 class="font-marker text-2xl">QB Armband Sheet (PNG)</h3><button type="button" id="qbArmbandCloseBtn" class="marker-btn px-2.5 py-0.5 text-xs font-marker">✕</button></div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                 <div class="flex flex-col gap-1">
@@ -322,7 +322,7 @@
                     <select id="armbandUnitSelect" class="marker-input px-2.5 py-1.5 text-base font-hand"><option value="in" selected>Inches</option><option value="cm">cm</option><option value="px">px</option></select>
                 </div>
             </div>
-            <div class="flex items-center justify-between mb-2"><span class="font-marker text-sm">Select Saved Plays</span><span id="armbandSelectedCount" class="font-marker text-xs">0 / 6 selected</span></div>
+            <label for="bandSource" class="font-marker text-xs">Armband</label><select id="bandSource" class="marker-input w-full p-2 mb-2 font-hand"></select><div class="flex items-center justify-between mb-2"><span class="font-marker text-sm" id="bandLabel">Select Saved Plays</span><span id="armbandSelectedCount" class="font-marker text-xs">0 / 6 selected</span></div>
             <div id="armbandPlaysChecklist" class="flex-1 min-h-[160px] max-h-60 overflow-y-auto border-2 border-zinc-900 rounded-xl bg-white p-2.5 space-y-1.5 mb-4"></div>
             <div class="flex justify-end gap-2"><button type="button" id="armbandCancelBtn" class="marker-btn px-4 py-1.5 font-marker text-sm">Cancel</button><button type="button" id="armbandExportPngBtn" class="marker-btn-dark px-5 py-1.5 font-marker text-sm">Create Armband PNG</button></div>
         </div>
@@ -339,6 +339,7 @@
                 <button type="button" data-pcolor="#ef4444" class="w-6 h-6 rounded-full bg-red-500 border-2 border-zinc-900"></button>
                 <button type="button" data-pcolor="#f97316" class="w-6 h-6 rounded-full bg-orange-500 border-2 border-zinc-900"></button>
                 <button type="button" data-pcolor="#eab308" class="w-6 h-6 rounded-full bg-yellow-400 border-2 border-zinc-900"></button>
+                <button type="button" data-pcolor="#16a34a" title="Green" aria-label="Green" class="w-6 h-6 rounded-full border-2 border-zinc-900" style="background:#16a34a"></button>
                 <button type="button" data-pcolor="#2563eb" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-zinc-900"></button>
                 <button type="button" data-pcolor="#9333ea" class="w-6 h-6 rounded-full bg-purple-600 border-2 border-zinc-900"></button>
             </div>
@@ -416,7 +417,7 @@
             function loadStorage() {
                 const rawPlays = readStorage(SAVED_PLAYS_KEY); savedPlays = Array.isArray(rawPlays) ? rawPlays : [];
                 const rawPbs = readStorage(PLAYBOOKS_KEY); playbooks = Array.isArray(rawPbs) ? rawPbs : [];
-                if (!playbooks.length && !account && localStorage.getItem(PLAYBOOKS_KEY)===null) { playbooks = [{ id: 'pb-1', name: 'Sunday Offense', format: '5v5', description: 'Core calls', playIds: [] }]; writeStorage(PLAYBOOKS_KEY, playbooks); }
+
             }
 
             const views = { public: $('publicLanding'), landing: viewLanding, savedPlays: viewSavedPlays, playbooks: viewPlaybooks, designer: viewDesigner };
@@ -635,7 +636,7 @@ addRatings(choices);
                 let carrier=q,ball=q?{x:q.x,y:q.y}:null,flight=null,caught=false,passLaunched=false,outcome='',yards=0,pressure=null,escape=0,throwTime=null,sep=null,throwDistance=null,catchTime=null,exchangeCount=0,exchangeIndex=0,window=null,nearestName='',lastTime=0,flagContact=0,securedAt=motion,pressureGap=99;
                 const frames=[],snap=(t)=>{if(record)frames.push({t,positions:bodies.map(toN),ball:ball?toN(ball):null});};
                 const planned=(b,t)=>scripted[Math.min(scripted.length-1,Math.max(0,Math.round(t/step)))][b.i];
-                const maxTime=Math.min(Math.max(duration,passNeeded?motion+8500:duration),motion+25000);
+                const maxTime=Math.ceil(Math.max(duration+500,passNeeded?motion+9500:duration)/step)*step;
                 const result=()=>({outcome,yards,caught,pressure,escape,throwTime,sep,throwDistance,catchTime,exchangeCount,window,nearestName,pressureGap,duration:lastTime,frames,seed});
                 const invalidPass=new Set(['Incomplete','Interception','Underthrown','Dropped pass','No passing window']);
                 for(let t=0;t<=maxTime;t+=step){
@@ -646,7 +647,7 @@ addRatings(choices);
                     for(const b of O){
                         let aim=planned(b,t+200),auto=false;
                         if(defenseOnly){const desired=planned(b,t);b.vx=(desired.x-b.x)/dt;b.vy=(desired.y-b.y)/dt;b.x=desired.x;b.y=desired.y;continue;}
-                        if(!defenseOnly&&live&&passNeeded&&carrier===q&&thrower===q&&!flight&&!passLaunched&&!exchanges.length&&q.y<0){
+                        if(b===q&&!defenseOnly&&live&&passNeeded&&carrier===q&&thrower===q&&!flight&&!passLaunched&&!exchanges.length&&q.y<0){
                             const g=gap(q);if(g<pressureGap)pressureGap=g;
                             if(g<3.8){
                                 if(pressure===null)pressure=t-motion;
@@ -738,7 +739,7 @@ addRatings(choices);
                     }
                     if(outcome){if(invalidPass.has(outcome))yards=0;snap(t);break;}
                     snap(t);
-                    if(t>=duration&&!flight&&(!passNeeded||passLaunched)){outcome=passNeeded?(caught?'Complete':'Incomplete'):(carrier===target?'Run finished':'Exchange missed');break;}
+                    if(t>=duration&&!flight&&(!passNeeded||passLaunched)&&(!caught||t>=securedAt+350)){outcome=passNeeded?(caught?'Complete':'Incomplete'):(carrier===target?'Run finished':'Exchange missed');break;}
                 }
                 if(!outcome)outcome=passNeeded?(caught?'Complete':'No passing window'):(carrier===target?'Run finished':'Exchange missed');
                 if(invalidPass.has(outcome))yards=0;
@@ -781,7 +782,13 @@ addRatings(choices);
                 const recipient=recipientIndex!==null?paths.find(x=>x.p.id===recipientIndex):crown[0];
                 const transfers=routes.filter(r=>r.style==='lateral');
                 const trick=$('playCategorySelect').value==='Trick';
-                const motion=paths.some(x=>x.m.length>1)?1200:0;
+                const motionY=(getLosYFraction()-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength);
+                const motion=Math.max(0,...paths.map(path=>{
+                    if(path.m.length<2)return 0;
+                    const yards=path.m.slice(1).reduce((sum,p,i)=>sum+Math.hypot((p.x-path.m[i].x)*getFieldWidth(),(p.y-path.m[i].y)/motionY),0);
+                    const speed=FFP_SPEED[athleticRating(path.p.athletic?.speed)];
+                    return Math.max(350,Math.ceil((yards/speed+.18)*20)*50);
+                }));
                 const routeY=(getLosYFraction()-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength);
                 const routeLength=path=>path.r.slice(1).reduce((sum,p,i)=>sum+Math.hypot((p.x-path.r[i].x)*getFieldWidth(),(p.y-path.r[i].y)/routeY),0);
                 const routeTime=Math.max(4000,Math.ceil((paths.reduce((sum,p)=>sum+routeLength(p),0)/2.6+paths.length*2+transfers.length*2)*1000/20)*20);
@@ -801,7 +808,14 @@ addRatings(choices);
                 }}
                 const baseProgress=(path,f)=>{const table=timing.get(path);if(!table)return f;const n=f*(table.length-1),i=Math.floor(n);return table[i]+((table[Math.min(i+1,table.length-1)]-table[i])*(n-i));};
                 const progressTime=(path,pos)=>{const table=timing.get(path);if(!table)return pos;if(table.at(-1)===0)return 0;let lo=0,hi=table.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(table[mid]>=pos-.000001)hi=mid;else lo=mid+1;}return lo/(table.length-1);};
-                const at=(path,t)=>{if(t<motion)return point(path.m,t/motion);const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const list=anchors.get(path)||[];let prev=[0,0],progress=baseProgress(path,f);for(const next of list){if(f<=next[0]){const a=baseProgress(path,prev[0]),b=baseProgress(path,next[0]);const ratio=b>a?(progress-a)/(b-a):(f-prev[0])/Math.max(.00001,next[0]-prev[0]);return point(path.r.length?path.r:path.m,prev[1]+(next[1]-prev[1])*Math.max(0,Math.min(1,ratio)));}prev=next;}if(list.length){progress=baseProgress(path,Math.min(1,progressTime(path,prev[1])+Math.max(0,f-prev[0])));}return point(path.r.length?path.r:path.m,progress);};
+                const at=(path,t)=>{if(t<motion){
+                    const u=t/motion,ramp=Math.min(.35,180/motion);
+                    const pct=(u<ramp?u*u/(2*ramp):u-ramp/2)/(1-ramp/2);
+                    return point(path.m,pct);
+                }const f=Math.max(0,Math.min(1,(t-motion)/routeTime));const list=anchors.get(path)||[];let prev=[0,0],progress=baseProgress(path,f);for(const next of list){if(f<=next[0]){const u=Math.max(0,Math.min(1,(f-prev[0])/Math.max(1e-9,next[0]-prev[0])));
+                    const start=progressTime(path,prev[1]),end=progressTime(path,next[1]);
+                    const moved=baseProgress(path,start+(end-start)*u);
+                    return point(path.r.length?path.r:path.m,u>=1?next[1]:Math.min(next[1],Math.max(prev[1],moved)));}prev=next;}if(list.length){progress=baseProgress(path,Math.min(1,progressTime(path,prev[1])+Math.max(0,f-prev[0])));}return point(path.r.length?path.r:path.m,progress);};
                 const metricExchange=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/yScale);
                 const nearest=(path,p)=>{const list=path.r.length?path.r:path.m;let best={f:0,d:metricExchange(list[0],p)},offset=0;const total=list.slice(1).reduce((n,b,i)=>n+dist(list[i],b),0);for(let i=1;i<list.length;i++){const a=list[i-1],b=list[i],dx=(b.x-a.x)*xScale,dy=(b.y-a.y)/yScale,len=dist(a,b);const u=Math.max(0,Math.min(1,((p.x-a.x)*xScale*dx+(p.y-a.y)/yScale*dy)/(dx*dx+dy*dy||1)));const d=metricExchange({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u},p);if(d<best.d)best={f:total?(offset+u*len)/total:0,d};offset+=len;}return best;};
                 const exchanges=[], consumed=new Set(), usedLaterals=new Set();let holder=qb,busyUntil=motion;
@@ -823,10 +837,10 @@ addRatings(choices);
                 const passExchanges=exchanges;
                 const plannedExchange=recipient&&(recipient.handoffs.length>0||transfers.some(r=>nearest(recipient,r.points.at(-1)).d<=1.2));
                 let passNeeded=!!(qb&&recipient&&recipient!==qb&&!plannedExchange&&!passExchanges.some(e=>e.target===recipient)&&(trick||!passExchanges.length));
-                duration=Math.min(duration,Math.max(motion+4000,...paths.filter(p=>p.p.team!=='def'||state.showDefense).map(p=>{const last=(anchors.get(p)||[]).at(-1)||[0,0];return motion+(last[0]+Math.max(0,progressTime(p,1)-progressTime(p,last[1])))*routeTime+500;})));
+                duration=Math.min(duration,Math.max(motion+(state.showDefense?4000:1600),...paths.filter(p=>p.p.team!=='def'||state.showDefense).map(p=>{const last=(anchors.get(p)||[]).at(-1)||[0,0];return motion+(last[0]+Math.max(0,progressTime(p,1)-progressTime(p,last[1])))*routeTime+500;})));
 
                 const passer=passExchanges.at(-1)?.target||qb;
-                const earliest=Math.max(motion+650,...passExchanges.map(e=>e.end||e.t));
+                const earliest=Math.max(motion+550,...passExchanges.map(e=>(e.end||e.t)+300));
                 const ballSpeed=20+5*ratingLevel(passer?.p.athletic?.armStrength);
                 function flightMs(release,arrival){return Math.max(180,passMetric(at(passer,release),at(recipient,arrival))/ballSpeed*1000);}
                 function interceptTime(release){for(let t=release+180;t<=duration;t+=10){if(t-release>=flightMs(release,t))return t;}return duration;}
@@ -834,13 +848,14 @@ addRatings(choices);
                 if(passNeeded){
                     const list=recipient.r.length?recipient.r:recipient.m;
                     const depth=list.slice(1).reduce((sum,p,i)=>sum+passMetric(p,list[i]),0);
-                    const targetProgress=depth<=6?.9:depth<=12?.8:.72;
-                    let targetTime=duration;
+                    const targetProgress=depth<=6?.92:depth<=12?.82:.76;
+                    let targetTime=depth<.01?earliest+180:duration;
                     for(let t=motion;t<=duration;t+=20){if(baseProgress(recipient,(t-motion)/routeTime)>=targetProgress){targetTime=t;break;}}
                     targetTime=Math.max(earliest+180,targetTime);
                     release=earliest;
                     for(let t=earliest;t<=targetTime-180;t+=10){if(t+flightMs(t,targetTime)<=targetTime)release=t;else break;}
                     release=Math.min(release,Math.max(earliest,motion+2600));
+                    duration=Math.max(duration,release+Math.max(300,1000*passMetric(at(passer,release),at(recipient,duration))/ballSpeed)+350);
                     arrival=interceptTime(release);
                 }
                 const defenders=paths.filter(x=>x.p.team==='def');
@@ -849,7 +864,7 @@ addRatings(choices);
                 const manual={};
                 for(const d of defenders){const r=routes.filter(r=>r.playerId===d.p.id&&['solid','dashed'].includes(r.style));const assigned=r.filter(r=>r.defenseTargetId).at(-1);if(r.length)manual[indexOf(d)]={drawn:true,target:assigned?paths.findIndex(p=>p.p.team!=='def'&&p.p.id===assigned.defenseTargetId):null};}
                 const step=50,scripted=[];
-                const scriptEnd=Math.min(Math.max(duration,motion+8500),motion+25000)+500;
+                const scriptEnd=Math.max(duration,motion+9500)+550;
                 for(let t=0;t<=scriptEnd;t+=step)scripted.push(paths.map(p=>{const pt=at(p,Math.min(t,duration));return {x:pt.x*xScale,y:(getLosYFraction()-pt.y)/yScale};}));
                 const exchangePlan=exchanges.map((e,i)=>({...e,fromIndex:indexOf(i?exchanges[i-1].target:qb),toIndex:indexOf(e.target)}));
                 const trialBase={paths,homes:paths.map(p=>({...p.p})),qb:indexOf(qb),recipient:indexOf(recipient),passer:indexOf(passer),passNeeded,exchanges:exchangePlan,motion,duration,los:getLosYFraction(),xScale,yScale,endZone:state.showEndZone,fieldLength:state.fieldLength,coverage:sim?.coverage||state.defenseScheme,rush:sim?.rush??0,speed:sim?.speed||'Average',manual,customZones,scripted,defenseOnly:!sim,trick,release,earliest};
@@ -861,7 +876,13 @@ addRatings(choices);
                     $('animatePlay').textContent='■ Stop';$('animationStatus').textContent='Playing';
                     let start=null;
                     function drawAt(c,t){
-                        const history=trial?.frames, f=history?.length?history[Math.min(history.length-1,Math.floor(t/step))]:null;
+                        const history=trial?.frames;
+                        let f=null;
+                        if(history?.length){
+                            const j=Math.min(history.length-1,Math.floor(t/step)),a=history[j],b=history[j+1]||a,u=Math.min(1,Math.max(0,(t-a.t)/step));
+                            const lerp=(p,q)=>p&&q?{x:p.x+(q.x-p.x)*u,y:p.y+(q.y-p.y)*u}:p;
+                            f={positions:a.positions.map((p,i)=>lerp(p,b.positions[i])),ball:lerp(a.ball,b.ball)};
+                        }
                         const original=state.players,originalRoutes=state.routes,originalDefense=state.showDefense;
                         try{if(sim)state.showDefense=true;state.routes=originalRoutes.filter(r=>!excluded.has(r.id));c.clearRect(0,0,w,h);drawWhiteboardField(c,w,h,null);drawZones(c,w,h,customZones?'Defense':'Pass');drawRoutes(c,w,h);drawLabels(c,w,h);state.players=paths.map((path,i)=>({...path.p,...(f&&(!trialBase.defenseOnly||path.p.team==='def')?f.positions[i]:at(path,t))}));drawPlayers(c,w,h);}finally{state.players=original;state.routes=originalRoutes;state.showDefense=originalDefense;}
                         let ball=null;
@@ -892,7 +913,7 @@ addRatings(choices);
                         const oldP=state.players,oldR=state.routes;
                         let homes;
                         try{state.players=trialBase.homes.map(p=>({...p}));state.routes=[];arrangeDefense(name);homes=state.players.map(p=>({...p}));}finally{state.players=oldP;state.routes=oldR;}
-                        return {...trialBase,homes,manual:{},coverage:name,rush:name==='Double Rush'?2:1};
+                        return {...trialBase,homes,manual:{},customZones:false,coverage:name,rush:name==='Double Rush'?2:1};
                     }
                     async function run(config,token,progress){const rows=[];for(let i=0;i<100;i++){if(token!==generation)return null;rows.push(footballTrial(config,seeds[i]));if(i%10===9){progress(i+1);await new Promise(r=>setTimeout(r,0));}}return rows;}
                     function results(rows){
@@ -924,7 +945,7 @@ addRatings(choices);
                         if(good)button('Replay successful trial',()=>watch(good),true);
                         if(bad)button('Replay unsuccessful trial',()=>watch(bad),true);
                         button('Compare defensive schemes',async()=>{
-                            const token=++generation;choices.replaceChildren();heading('Compare defensive schemes');line('Preset alignments • 100 trials each • same offensive reads and ratings. One rusher per preset, two for Double Rush. Manual defensive routes are excluded from the presets.');
+                            const token=++generation;choices.replaceChildren();heading('Compare defensive schemes');line('Preset alignments • 100 trials each • same offensive reads and ratings. One rusher per preset, two for Double Rush. Manual assignments and drawn zones are excluded from the presets.');
                             const progress=line('Preparing…');const original=button('Back to results',()=>{generation++;results(rows);});
                             for(const name of schemes){if(token!==generation)return;const comparison=presetConfig(name),r=await run(comparison,token,n=>progress.textContent=name+' • '+n+'/100');if(!r)return;const v=summarize(r);line(name+': '+v.gain.toFixed(1)+' yd avg • '+(passNeeded?v.completion+'% complete':v.success+'% gain 3+ yd / TD')+(state.showEndZone?' • '+v.scores+'% TD':''));}
                             progress.textContent='Comparison complete';
@@ -1080,8 +1101,8 @@ function addRatings(choices){
             function renderPbChecklist() {
                 const q = (pbModalSearchInput.value || '').toLowerCase(), list = savedPlays.filter(p => p.title.toLowerCase().includes(q));
                 pbSavedPlaysChecklist.innerHTML = list.length ? list.map(p => `<label class="flex items-center justify-between px-2 py-1 border rounded cursor-pointer"><span><input type="checkbox" data-pb-id="${p.id}" ${pbSelectedIds.has(p.id) ? 'checked' : ''} class="mr-2">${esc(p.title)}</span><span class="text-xs font-marker text-zinc-500">${esc(p.category)}</span></label>`).join('') : `<div class="text-sm text-zinc-500 italic py-4 text-center">No saved plays yet.</div>`;
-                pbSavedPlaysChecklist.querySelectorAll('[data-pb-id]').forEach(cb => cb.addEventListener('change', () => { cb.checked ? pbSelectedIds.add(cb.dataset.pbId) : pbSelectedIds.delete(cb.dataset.pbId); pbSelectedCount.textContent = `${pbSelectedIds.size} selected`; }));
-                pbSelectedCount.textContent = `${pbSelectedIds.size} selected`;
+                pbSavedPlaysChecklist.querySelectorAll('[data-pb-id]').forEach(cb => cb.addEventListener('change', () => { if(cb.checked&&pbSelectedIds.size>=12){cb.checked=false;showToast('Maximum of 12 plays');return;}cb.checked ? pbSelectedIds.add(cb.dataset.pbId) : pbSelectedIds.delete(cb.dataset.pbId); pbSelectedCount.textContent = `${pbSelectedIds.size} / 12 selected`; }));
+                pbSelectedCount.textContent = `${pbSelectedIds.size} / 12 selected`;
             }
 
             function drawPlaybookPageCanvas(pb, pagePlays, startIndex = 0) {
@@ -1250,7 +1271,7 @@ function addRatings(choices){
                 const jsPDF = window.jspdf?.jsPDF;
                 if (!pb) return;
                 if (!jsPDF) return showToast('jsPDF unavailable');
-                const plays = (pb.playIds || []).map(id => savedPlays.find(p => p.id === id)).filter(Boolean);
+                const plays = (pb.playIds || []).map(playById).filter(Boolean);
                 if (!plays.length) return showToast('Add plays to this playbook first');
 
                 const perPage = 12;
@@ -1269,7 +1290,7 @@ function addRatings(choices){
                 showToast('8.5×11 playbook PDF exported');
             }
 
-            function deletePlaybook(id) {
+            function deletePlaybook(id) {if(starterBooks.some(p=>p.id===id))return;
                 const pb = playbooks.find(x => x.id === id);
                 if (!pb) return;
                 const nextPbs = playbooks.filter(x => x.id !== id);
@@ -1284,29 +1305,134 @@ function addRatings(choices){
                 showToast('Playbook deleted');
             }
 
+            function loadBoard(pl){
+                    fieldZoom=1;fieldX=fieldY=0;applyFieldView();
+                    editingSavedPlayId = starterPlays.has(pl.id)?null:pl.id; playNameInput.value = pl.title; playCategorySelect.value = pl.category || 'Pass'; coachingNotes.value = pl.notes || ''; fieldLengthSelect.value = String(pl.fieldLength || 30);
+                    defenseStatus.textContent = pl.showDefense ? 'ON' : 'OFF'; endZoneStatus.textContent = pl.showEndZone !== false ? 'ON' : 'OFF';
+                    const loaded = JSON.parse(JSON.stringify(pl));
+                    state = { ...state, format: loaded.format || '5v5', losFraction: loaded.losFraction ?? 0.68, fieldLength: loaded.fieldLength || 30, fieldWidth:loaded.fieldWidth||25, showDefense: !!loaded.showDefense, defenseScheme:loaded.defenseScheme||'Custom zone', showEndZone: loaded.showEndZone !== false, players: loaded.players || [], routes: loaded.routes || [], labels: loaded.labels || [], history: [] };
+                    redoStack=[]; syncFormatButtons();
+                    baseline=JSON.stringify(snapshot()); showView('designer');
+                    if(starterPlays.has(pl.id))showToast('Save to keep your own copy');
+            }
             function renderSavedPlays() {
                 const q = (savedPlaysSearch.value || '').toLowerCase(), list = savedPlays.filter(p => p.title.toLowerCase().includes(q) && (!$ ('categoryFilter').value || p.category === $('categoryFilter').value));
                 savedPlaysCountBadge.textContent = `${list.length} plays`;
                 savedPlaysGrid.innerHTML = list.length ? list.map(pl => `<div class="marker-card p-3 flex flex-col gap-2"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-36 object-contain border-2 border-zinc-900 rounded bg-white"><div class="font-marker text-lg">${esc(pl.title)}</div><div class="flex flex-wrap gap-1.5"><button type="button" data-load="${pl.id}" class="marker-btn-dark px-2.5 py-1 text-xs font-marker">Edit</button><button type="button" data-copy="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button><button type="button" data-png="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">3×2 PNG</button><button type="button" data-share-play="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PNG</button><button type="button" data-del="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('') : `<div class="col-span-full marker-card p-8 text-center font-hand text-xl text-zinc-600">No saved plays yet. Create one in <b>New Play</b>.</div>`;
                 savedPlaysGrid.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => {
                     const pl = savedPlays.find(x => x.id === b.dataset.load); if (!pl) return;
-                    editingSavedPlayId = pl.id; playNameInput.value = pl.title; playCategorySelect.value = pl.category || 'Pass'; coachingNotes.value = pl.notes || ''; fieldLengthSelect.value = String(pl.fieldLength || 30);
-                    defenseStatus.textContent = pl.showDefense ? 'ON' : 'OFF'; endZoneStatus.textContent = pl.showEndZone !== false ? 'ON' : 'OFF';
-                    const loaded = JSON.parse(JSON.stringify(pl));
-                    state = { ...state, format: loaded.format || '5v5', losFraction: loaded.losFraction ?? 0.68, fieldLength: loaded.fieldLength || 30, fieldWidth:loaded.fieldWidth||25, showDefense: !!loaded.showDefense, defenseScheme:loaded.defenseScheme||'Custom zone', showEndZone: loaded.showEndZone !== false, players: loaded.players || [], routes: loaded.routes || [], labels: loaded.labels || [], history: [] };
-                    redoStack=[]; syncFormatButtons();
-                    baseline=JSON.stringify(snapshot()); showView('designer');
+                    loadBoard(pl);
                 }));
                 savedPlaysGrid.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const pl = savedPlays.find(p=>p.id===b.dataset.copy); if (!pl) return; const copy = {...JSON.parse(JSON.stringify(pl)), id:uid(), title:(pl.title+' Copy').slice(0,50), updatedAt:Date.now()}; const next=[copy,...savedPlays]; if(writeStorage(SAVED_PLAYS_KEY,next)){savedPlays=next;renderSavedPlays();showToast('Play duplicated');} });
                 savedPlaysGrid.querySelectorAll('[data-png]').forEach(b => b.addEventListener('click', async () => { const pl = savedPlays.find(x => x.id === b.dataset.png); if (!pl) return; const a = document.createElement('a'); a.download = `${pl.title}-3x2.png`; a.href = (await renderSinglePlayExport(pl)).toDataURL(); a.click(); }));
                 savedPlaysGrid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { savedPlays = savedPlays.filter(x => x.id !== b.dataset.del); if (editingSavedPlayId === b.dataset.del) editingSavedPlayId = null; writeStorage(SAVED_PLAYS_KEY, savedPlays); renderSavedPlays(); showToast('Play deleted'); }));
             }
 
+            // Built-in plays are never written to account storage. Each opening creates a fresh board.
+            const starterPlays=new Map(), starterBooks=[], starterBands=[];
+            function buildStarter(format){
+                const seven=format==='7v7',prefix='ffp-starter-'+format,ids=[];
+                const names=seven?['Trips Slants','Trips Flood','Double Mesh','Smash','Four Verticals','Jet Sweep','Inside Handoff','Counter','Double Reverse','Red Zone Switch','3-3-1 Zone','Man Coverage']:
+                ['Double Slants','Flood','Mesh','Curl Flat','Three Verticals','Jet Sweep','Inside Handoff','Counter','Reverse','Quick Out','2-2-1 Zone','Man Coverage'];
+                const category=['Pass','Pass','Pass','Pass','Pass','Run','Run','Run','Trick','Red Zone','Defense','Defense'];
+                names.forEach((title,i)=>{
+                    const id=prefix+'-'+(i+1),players=[],routes=[],end=i===9,los=(end?.14:0)+(end?.86:1)*2/3;
+                    const xy=(x,y)=>({x:.5+x/25,y:los-y*(los-(end?.14:0))/20});
+                    function add(key,label,x,y,color,team='off'){
+                        const p={id:id+'-'+key,team,label,color,hasCrown:false,...xy(x,y)};
+                        players.push(p);return p;
+                    }
+                    const left=seven?-10:-6,right=-left, trips=seven&&i<2;
+                    const L=add('L','WR',left,0,'#f97316'),C=add('C','SNP',0,0,'#eab308'),R=add('R','WR',right,0,'#16a34a');
+                    const A=seven&&add('A','WR',trips?3:-5,trips?-1:0,'#9333ea'),B=seven&&add('B','WR',trips?6:5,0,'#2563eb');
+                    const Q=add('Q','QB',0,-5,'#111827'),H=add('H','RB',5,-5,'#ef4444');
+                    const tail=new Map();
+                    function route(p,points,style='solid',target){
+                        if(!p)return;
+                        const start=tail.get(p)||p,pts=[{x:start.x,y:start.y},...points.map(pair=>xy(...pair))];
+                        if(target)pts.push({x:target.x,y:target.y});
+                        routes.push({id:id+'-r'+routes.length,playerId:p.id,type:'freehand',style,color:p.color,points:pts,...(target?{defenseTargetId:target.id}:{})});
+                        tail.set(p,pts.at(-1));
+                    }
+                    const go=(p,x,y=15)=>route(p,[[x,y]]);
+                    const crown=p=>p.hasCrown=true;
+                    let notes='';
+                    switch(i){
+                    case 0:
+                        route(L,[[left,4],[left+6,10]]);route(R,[[right,5],[right-5,10]]);
+                        route(A,[[3,2],[-2,7]]);route(B,[[6,4],[1,9]]);route(C,[[-3,2],[-6,2]]);route(H,[[8,-2],[10,1]]);
+                        crown(seven?B:L);notes=seven?'Read the middle slant from the blue receiver. Stagger the breaks to keep the three windows separate.':'Hit orange across the middle. The snapper releases left underneath the slant.';break;
+                    case 1:
+                        go(R,right,18);route(seven?B:C,[[seven?6:0,8],[10,8]]);
+                        route(H,[[8,-1],[11,2]]);route(L,[[left,10],[-2,16]]);route(A,[[3,5],[-4,5]]);if(seven)route(C,[[-4,2],[-8,2]]);
+                        crown(seven?B:C);notes='Stretch the right sideline at three depths. Read the eight-yard out first and the RB in the flat second.';break;
+                    case 2:
+                        route(L,[[left,4],[8,4]]);route(R,[[right,5],[-8,5]]);go(C,0,16);
+                        route(A,[[-5,9],[7,9]]);route(B,[[5,10],[-7,10]]);route(H,[[8,-1],[11,1]]);crown(L);
+                        notes='Orange crosses under green. Keep a yard of depth between crossing routes and avoid contact.'+(seven?' Purple and blue cross at nine and ten yards.':'');break;
+                    case 3:
+                        route(R,[[right,seven?6:9],[right-1,seven?4:7]]);route(H,[[8,-1],[11,1]]);
+                        route(L,[[left,11],[left+5,16]]);route(C,[[0,5],[-5,5]]);route(A,[[-5,7],[-10,7]]);route(B,[[5,9],[11,15]]);
+                        crown(seven?B:R);notes=seven?'Read the corner over the short hitch. Throw to blue if the underneath defender stays low.':'Green settles back toward the QB. The RB widens underneath to pull the flat defender outside.';break;
+                    case 4:
+                        go(L,left,17);go(R,right,17);go(A,-5,15);go(B,5,15);if(seven)route(C,[[0,6],[-1,5]]);else go(C,0,16);
+                        route(H,[[7,-2],[10,2]]);crown(seven?A:C);notes='Attack the seam between deep defenders. Use the RB as the short outlet.';break;
+                    case 5:
+                        route(L,[[-4,-5]],'dashed');route(L,[[0,-5]],'handoff');route(L,[[7,-4],[10,0],[10,9]]);
+                        go(R,right,16);go(C,0,10);go(A,-5);go(B,5);route(H,[[3,-2],[-3,3]]);crown(L);
+                        notes='Send orange in motion behind the line. Snap before orange reaches the QB, hand off and turn up the right edge.';break;
+                    case 6:
+                        route(H,[[0,-5]],'handoff');route(H,[[-2,-2],[-2,10]]);route(C,[[2,4],[5,7]]);
+                        go(L,left,14);go(R,right,14);go(A,-5);go(B,5);crown(H);notes='The RB takes the handoff at the QB and cuts just left of the snapper. Receivers release downfield without blocking.';break;
+                    case 7:
+                        route(H,[[6,-6],[3,-6],[0,-5]],'handoff');route(H,[[-5,-3],[-8,1],[-8,11]]);
+                        go(L,left,15);go(R,right,16);route(C,[[0,4],[6,4]]);go(A,-5);go(B,5);crown(H);notes='The RB steps right to sell the sweep, comes back for the handoff and attacks the left edge.';break;
+                    case 8:
+                        route(H,[[0,-5]],'handoff');route(H,[[-3,-5],[-9,-3],[-11,2]]);
+                        route(L,[[-3,-5]],'handoff');
+                        if(seven){route(L,[[2,-5],[8,-3],[11,2]]);route(R,[[2,-5]],'handoff');route(R,[[-5,-4],[-8,1],[-8,10]]);crown(R);}
+                        else{route(L,[[6,-4],[9,1],[9,10]]);go(R,right,14);crown(L);}
+                        go(C,0,12);go(A,-5);go(B,5);notes=seven?'QB to red, red to orange, then orange to green. Keep all three exchanges behind the line. Green finishes left.':'Hand off to red going left. Orange takes the second exchange and turns up the right sideline.';break;
+                    case 9:
+                        if(seven){route(B,[[8,3],[11,8]]);route(R,[[7,4],[3,8]]);go(A,-5,8);route(C,[[0,3],[-4,3]]);}
+                        else{route(R,[[right,4],[11,4]]);go(C,0,9);}
+                        route(L,[[left,5],[-3,8]]);route(H,[[3,-2],[-3,1]]);crown(R);notes=seven?'Blue releases outside and green breaks inside. Stagger the releases and lead green into the gap.':'Green breaks out at four yards. Release as the receiver turns toward the sideline.';break;
+                    case 10:case 11:{
+                        const n=seven?3:2,man=i===11,off=players.filter(p=>p!==Q).sort((a,b)=>a.x-b.x);
+                        for(let j=0;j<n*2;j++){
+                            const deep=j<n,slot=j%n,x=((slot+.5)/n-.5)*25;
+                            const d=add('D'+j,man?'CB':deep?'S':'LB',man?((j+.5)/off.length-.5)*25:x,man?3:deep?10:3,deep?'#2563eb':'#15803d','def');
+                            if(man)route(d,[],'solid',off[j]);
+                            else d.zone={x:(slot+.025)/n,w:.95/n,y:deep?.02:los*.56,h:deep?los*.52-.02:los*.42};
+                        }
+                        const rush=add('rush','RSH',0,7,'#dc2626','def');route(rush,[],'solid',Q);
+                        notes=man?'Red rushes the QB. Each remaining X follows the player at the end of its arrow.':'Blue covers the deep '+(seven?'thirds':'halves')+'. Green protects the short zones. Red rushes the QB.';break;}
+                    }
+                    const pl={id,format,title,notes,category:category[i],players,routes,labels:[],fieldWidth:25,fieldLength:20,losFraction:.76,showEndZone:end,showDefense:i>=10,defenseScheme:i===10?'Cover '+(seven?3:2):'Man-to-man'};
+                    starterPlays.set(id,pl);ids.push(id);
+                });
+                starterBooks.push({id:prefix,format,name:format+' Starter Playbook',playIds:ids});
+                for(let i=0;i<2;i++)starterBands.push({id:prefix+'-band-'+i,name:format+' Starter Armband '+(i+1),offset:i*6,playIds:ids.slice(i*6,i*6+6)});
+            }
+            buildStarter('5v5');buildStarter('7v7');
+            const bookById=id=>starterBooks.find(b=>b.id===id)||playbooks.find(b=>b.id===id);
+            const playById=id=>starterPlays.get(id)||savedPlays.find(p=>p.id===id);
+
+            function copyStarter(pb){
+                if(!starterBooks.includes(pb))return;
+                const copies=pb.playIds.map(id=>({...JSON.parse(JSON.stringify(starterPlays.get(id))),id:uid(),updatedAt:Date.now()}));
+                const copy={id:uid(),format:pb.format,name:pb.name+' Copy',playIds:copies.map(p=>p.id),description:''};
+                const next=[...copies,...savedPlays],books=[copy,...playbooks];
+                if(!writeStorage(SAVED_PLAYS_KEY,next))return;
+                if(!writeStorage(PLAYBOOKS_KEY,books)){writeStorage(SAVED_PLAYS_KEY,savedPlays);return;}
+                savedPlays=next;playbooks=books;renderPlaybooks();showToast('Editable playbook saved');
+            }
             function renderPlaybooks() {
-                playbooksGrid.innerHTML = playbooks.map(pb => `<div class="marker-card p-4 flex flex-col gap-2"><div class="font-marker text-xl">${esc(pb.name)}</div><div class="text-sm font-hand text-zinc-600">${pb.format} • ${(pb.playIds || []).length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">12-Play PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button><button type="button" data-del-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('');
-                playbooksGrid.querySelectorAll('[data-open-pb]').forEach(b => b.addEventListener('click', () => { viewingPlaybookId = b.dataset.openPb; const pb = playbooks.find(x => x.id === viewingPlaybookId); if (!pb) return; pbDetailTitle.textContent = pb.name; pbDetailMeta.textContent = `${pb.format} • ${pb.playIds.length} plays`; pbDetailPlaysList.innerHTML = pb.playIds.map(id => savedPlays.find(p => p.id === id)).filter(Boolean).map(pl => `<div class="border-2 border-zinc-900 rounded p-2 bg-white"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${esc(pl.title)}</div></div>`).join(''); openModal('playbookDetailModal'); }));
+                playbooksGrid.innerHTML = [...starterBooks,...playbooks].map(pb => `<div class="marker-card p-4 flex flex-col gap-2"><div class="font-marker text-xl">${starterBooks.includes(pb)?'🔒 ':''}${esc(pb.name)}</div><div class="text-sm font-hand text-zinc-600">${esc(pb.format)} • ${(pb.playIds || []).length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">12-Play PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button>${starterBooks.includes(pb)?`<button type="button" data-duplicate="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button>`:`<button type="button" data-del-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button>`}</div></div>`).join('');
+                playbooksGrid.querySelectorAll('[data-duplicate]').forEach(b=>b.onclick=()=>copyStarter(bookById(b.dataset.duplicate)));
+                playbooksGrid.querySelectorAll('[data-open-pb]').forEach(b => b.addEventListener('click', () => { viewingPlaybookId = b.dataset.openPb; const pb = bookById(viewingPlaybookId); if (!pb) return; const locked=starterBooks.includes(pb);$('pbDetailDeleteBtn').hidden=locked;$('pbDetailEditPlaysBtn').textContent=locked?'Duplicate':'Edit Plays';pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name; pbDetailMeta.textContent = `${pb.format} • ${pb.playIds.length} plays`; pbDetailPlaysList.innerHTML = pb.playIds.map(playById).filter(Boolean).map((pl,i) => `<button type="button" data-board="${i}" class="border-2 border-zinc-900 rounded p-2 bg-white"><img alt="" src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${i+1}. ${esc(pl.title)}</div></button>`).join(''); const ordered=pb.playIds.map(playById).filter(Boolean);pbDetailPlaysList.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>{closeModal('playbookDetailModal');loadBoard(ordered[Number(btn.dataset.board)]);});openModal('playbookDetailModal'); }));
                 playbooksGrid.querySelectorAll('[data-pdf-pb]').forEach(b => b.addEventListener('click', () => {
-                    const pb = playbooks.find(x => x.id === b.dataset.pdfPb);
+                    const pb = bookById(b.dataset.pdfPb);
                     exportPlaybookPdf(pb);
                 }));
                 playbooksGrid.querySelectorAll('[data-del-pb]').forEach(b => b.addEventListener('click', () => deletePlaybook(b.dataset.delPb)));
@@ -1314,12 +1440,25 @@ function addRatings(choices){
 
             let armbandSelectedIds = new Set();
             let wristbook = null;
-            function openArmbandModal() {
-                queueMicrotask(()=>quickTip('armband'));
-                const cap = armbandGridSelect.value === '2x3' ? 6 : 4;
-                armbandSelectedIds = new Set((wristbook ? wristbook.playIds.filter(id=>savedPlays.some(p=>p.id===id)) : savedPlays.map(p=>p.id)).slice(0,cap));
-                armbandPlaysChecklist.innerHTML = savedPlays.length ? savedPlays.map(p => `<label class="flex items-center justify-between px-2 py-1 border rounded cursor-pointer"><span><input type="checkbox" data-arm="${p.id}" ${armbandSelectedIds.has(p.id) ? 'checked' : ''} class="mr-2">${esc(p.title)}</span><span class="text-xs font-marker text-zinc-500">${esc(p.category || 'Pass')}</span></label>`).join('') : `<div class="text-sm text-zinc-500 italic py-4 text-center">No saved plays yet.</div>`;
-                armbandPlaysChecklist.querySelectorAll('[data-arm]').forEach(cb => cb.addEventListener('change', () => { cb.checked ? armbandSelectedIds.add(cb.dataset.arm) : armbandSelectedIds.delete(cb.dataset.arm); armbandSelectedCount.textContent = `${armbandSelectedIds.size} / ${cap} selected`; }));
+            const bandSource=$('bandSource');
+            const selectedBand=()=>starterBands.find(b=>b.id===bandSource.value);
+            function openArmbandModal(){
+                const starter=starterBooks.includes(wristbook);
+                bandSource.replaceChildren(new Option('Custom armband',''),...starterBands.map(b=>new Option('🔒 '+b.name+' · '+(b.offset+1)+'–'+(b.offset+6),b.id)));
+                bandSource.value=starter?starterBands.find(b=>b.id.startsWith(wristbook.id+'-band')).id:'';
+                refreshBand();queueMicrotask(()=>quickTip('armband'));
+            }
+            bandSource.onchange=()=>{wristbook=null;refreshBand();};
+            function refreshBand(){
+                const band=selectedBand();
+                if(band)armbandGridSelect.value='2x3';
+                armbandGridSelect.disabled=!!band;
+                const cap=armbandGridSelect.value==='2x3'?6:4;
+                const list=band?band.playIds.map(playById):savedPlays;
+                armbandSelectedIds=new Set(band?band.playIds:(wristbook?wristbook.playIds.filter(id=>savedPlays.some(p=>p.id===id)):list.map(p=>p.id)).slice(0,cap));
+                $('bandLabel').textContent=band?'Locked lineup':'Select Saved Plays';
+                armbandPlaysChecklist.innerHTML=list.length?list.map((p,i)=>`<label class="flex items-center justify-between px-2 py-1 border rounded"><span>${band?(band.offset+i+1)+'. ':`<input type="checkbox" data-arm="${p.id}" ${armbandSelectedIds.has(p.id)?'checked':''} class="mr-2">`}${esc(p.title)}</span><span class="text-xs font-marker text-zinc-500">${esc(p.category||'Pass')}</span></label>`).join(''):'Choose a starter armband above or save a play first.';
+                armbandPlaysChecklist.querySelectorAll('[data-arm]').forEach(cb => cb.addEventListener('change', () => { if(cb.checked&&armbandSelectedIds.size>=cap){cb.checked=false;showToast('Layout is full');return;}cb.checked ? armbandSelectedIds.add(cb.dataset.arm) : armbandSelectedIds.delete(cb.dataset.arm); armbandSelectedCount.textContent = `${armbandSelectedIds.size} / ${cap} selected`; }));
                 armbandSelectedCount.textContent = `${armbandSelectedIds.size} / ${cap} selected`; openModal('qbArmbandModal');
             }
 
@@ -1354,28 +1493,29 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             $('createPlaybookModalClose')?.addEventListener('click', () => closeModal('createPlaybookModal'));
             $('createPlaybookModalCancel')?.addEventListener('click', () => closeModal('createPlaybookModal'));
             pbModalSearchInput?.addEventListener('input', renderPbChecklist);
-            $('pbSelectAllBtn')?.addEventListener('click', () => { savedPlays.forEach(p => pbSelectedIds.add(p.id)); renderPbChecklist(); });
+            $('pbSelectAllBtn')?.addEventListener('click', () => { for(const p of savedPlays){if(pbSelectedIds.size>=12)break;if(p.format===pbModalFormatSelect.value&&p.title.toLowerCase().includes(pbModalSearchInput.value.toLowerCase()))pbSelectedIds.add(p.id);} renderPbChecklist(); });
             $('pbClearAllBtn')?.addEventListener('click', () => { pbSelectedIds.clear(); renderPbChecklist(); });
             $('createPlaybookModalSave')?.addEventListener('click', () => {
                 const entry = { id: editingPlaybookId || uid(), name: (pbModalNameInput.value || 'Untitled Playbook').trim() || 'Untitled Playbook', format: pbModalFormatSelect.value, description: pbModalDescInput.value, playIds: [...pbSelectedIds] };
+                if(entry.playIds.length>Math.max(12,playbooks.find(b=>b.id===editingPlaybookId)?.playIds.length||0))return showToast('Maximum of 12 plays');
                 const nextPbs = playbooks.slice(), i = nextPbs.findIndex(p => p.id === entry.id); if (i >= 0) nextPbs[i] = entry; else nextPbs.unshift(entry);
                 if (!writeStorage(PLAYBOOKS_KEY, nextPbs)) return;
                 playbooks = nextPbs; closeModal('createPlaybookModal'); renderPlaybooks(); showToast('Playbook saved');
             });
 
             $('pbDetailCloseBtn')?.addEventListener('click', () => closeModal('playbookDetailModal'));
-            $('pbDetailEditPlaysBtn')?.addEventListener('click', () => { const id = viewingPlaybookId; closeModal('playbookDetailModal'); openCreatePlaybookModal(id); });
+            $('pbDetailEditPlaysBtn')?.addEventListener('click', () => { const id = viewingPlaybookId; closeModal('playbookDetailModal'); const pb=bookById(id);if(starterBooks.includes(pb))return copyStarter(pb);openCreatePlaybookModal(id); });
             $('pbDetailDeleteBtn')?.addEventListener('click', () => { if (viewingPlaybookId) deletePlaybook(viewingPlaybookId); });
             $('pbDetailExportPdfBtn')?.addEventListener('click', () => {
-                const pb = playbooks.find(x => x.id === viewingPlaybookId);
+                const pb = bookById(viewingPlaybookId);
                 exportPlaybookPdf(pb);
             });
             $('qbArmbandCloseBtn')?.addEventListener('click', () => closeModal('qbArmbandModal'));
             $('armbandCancelBtn')?.addEventListener('click', () => closeModal('qbArmbandModal'));
-            armbandGridSelect?.addEventListener('change', openArmbandModal);
+            armbandGridSelect?.addEventListener('change', refreshBand);
 
             $('armbandExportPngBtn')?.addEventListener('click', () => {
-                const rows = armbandGridSelect.value === '2x3' ? 3 : 2;
+                if(!armbandSelectedIds.size)return showToast('Select at least one play');const rows = armbandGridSelect.value === '2x3' ? 3 : 2;
                 const cols = 2;
                 const { width: sheetW, height: sheetH } = getArmbandPixelSize();
                 const sheet = document.createElement('canvas');
@@ -1389,7 +1529,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 const cellW = sheetW / cols;
                 const cellH = sheetH / rows;
                 const headerH = Math.max(24, Math.min(44, Math.round(cellH * 0.16)));
-                const chosen = [...armbandSelectedIds].slice(0, rows * cols).map(id => savedPlays.find(p => p.id === id)).filter(Boolean);
+                const chosen = [...armbandSelectedIds].slice(0, rows * cols).map(playById).filter(Boolean);
 
                 for (let idx = 0; idx < rows * cols; idx++) {
                     const col = idx % cols;
@@ -1408,7 +1548,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                         sctx.fillRect(x, y, w, headerH);
 
                         const padX = Math.max(8, Math.round(w * 0.025));
-                        const numBadge = `${idx + 1}. `;
+                        const numBadge = `${(selectedBand()?.offset||0)+idx+1}. `;
                         const fontSize = Math.max(12, Math.min(24, Math.round(headerH * 0.56)));
                         sctx.font = `bold ${fontSize}px "Permanent Marker", cursive`;
                         sctx.textBaseline = 'middle';
@@ -1455,7 +1595,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 sctx.strokeRect(borderW / 2, borderW / 2, sheetW - borderW, sheetH - borderW);
 
                 const a = document.createElement('a');
-                a.download = `armband-${armbandGridSelect.value}.png`;
+                a.download = (selectedBand()?.name||'armband-'+armbandGridSelect.value)+'.png';
                 a.href = sheet.toDataURL();
                 a.click();
                 closeModal('qbArmbandModal');
@@ -1680,10 +1820,11 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 if(choice==='new'){closeModal('afterBookModal');openCreatePlaybookModal(null);pbModalFormatSelect.value=state.format==='11v11'?'7v7':state.format;pbSelectedIds.add(editingSavedPlayId);renderPbChecklist();return;}
                 const selected=afterBookOptions[Number(choice)];const pb=selected&&playbooks.find(p=>p.id===selected.id&&p.format===state.format);
                 if(!pb){$('afterBookHint').textContent='This playbook is no longer available. Go back and choose again.';return;}
+                if(pb.playIds.length>=12&&!pb.playIds.includes(editingSavedPlayId)){$('afterBookHint').textContent='This playbook is full. Choose another or create a new one.';return;}
                 const next=playbooks.map(p=>p.id===pb.id?{...p,playIds:[...new Set([...p.playIds,editingSavedPlayId])]}:p);
                 if(writeStorage(PLAYBOOKS_KEY,next)){playbooks=next;closeModal('afterBookModal');showToast('Added to playbook');}
             };
-            $('pbWristband').onclick=()=>{wristbook=playbooks.find(p=>p.id===viewingPlaybookId);closeModal('playbookDetailModal');openArmbandModal()};
+            $('pbWristband').onclick=()=>{wristbook=bookById(viewingPlaybookId);closeModal('playbookDetailModal');openArmbandModal()};
             $('backupBtn').onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,savedPlays,playbooks},null,2)],{type:'application/json'}));a.href=url;a.download='ffp-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
             $('restoreBtn').onclick=()=>$('restoreFile').click();
             $('restoreFile').onchange=async()=>{const f=$('restoreFile').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.version!==1||!Array.isArray(d.savedPlays)||!Array.isArray(d.playbooks)||!d.savedPlays.every(p=>p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.title==='string'&&Array.isArray(p.players)&&Array.isArray(p.routes)&&Array.isArray(p.labels))||!d.playbooks.every(p=>p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.name==='string'&&Array.isArray(p.playIds)))throw Error('Invalid backup');if(f.name.startsWith('FFP-')){if(!confirm('Import shared plays and playbooks as editable copies?'))return;const ids=new Map(d.savedPlays.map(p=>[p.id,uid()]));d.savedPlays=d.savedPlays.map(p=>({...p,id:ids.get(p.id)}));d.playbooks=d.playbooks.map(p=>({...p,id:uid(),playIds:p.playIds.map(id=>ids.get(id)).filter(Boolean)}));}else if(!confirm('Merge backup with existing plays and playbooks? Existing items with matching IDs will be kept.'))return;const merge=(a,b)=>[...new Map([...b,...a].map(p=>[p.id,p])).values()];const np=merge(savedPlays,d.savedPlays),nb=merge(playbooks,d.playbooks);if(writeStorage(SAVED_PLAYS_KEY,np)&&writeStorage(PLAYBOOKS_KEY,nb)){savedPlays=np;playbooks=nb;showToast('Backup restored')}}catch(e){showToast('Invalid backup or restore failed')}finally{$('restoreFile').value=''}};
@@ -1703,8 +1844,8 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 } catch(e){console.error(e);showToast('Unable to share file');}
             }
             savedPlaysGrid.addEventListener('click',e=>{const b=e.target.closest('[data-share-play]');if(b)shareFFP(savedPlays.find(p=>p.id===b.dataset.sharePlay),null);});
-            playbooksGrid.addEventListener('click',e=>{const b=e.target.closest('[data-share-book]');if(b)shareFFP(null,playbooks.find(p=>p.id===b.dataset.shareBook));});
-            $('shareOpenBook').onclick=()=>shareFFP(null,playbooks.find(p=>p.id===viewingPlaybookId));
+            playbooksGrid.addEventListener('click',e=>{const b=e.target.closest('[data-share-book]');if(b)shareFFP(null,bookById(b.dataset.shareBook));});
+            $('shareOpenBook').onclick=()=>shareFFP(null,bookById(viewingPlaybookId));
 
 
             const quickKey='ffp-context-tutorial-v1';
@@ -1725,8 +1866,8 @@ simulationV2:['Reactive defense','Crown an offensive target, choose Animate / Si
 defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from an X to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Tap a defensive X and choose Create Zone Assignment to add a resizable rectangle. Drag its corners or interior to resize or move it. Remove it in the same player menu. Defenders cannot be crowned. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
 playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
-books:['Playbooks','Group saved plays and share a PDF or create a QB wristband.'],
-armband:['QB wristbands','Choose a grid and size, select plays and export a PNG.']};
+books:['Playbooks','Tap a play to open it. Duplicate a locked playbook for an editable copy, or save an individual play from the designer.'],
+armband:['QB wristbands','Choose a locked starter armband or select your own plays. Set the size and export a PNG.']};
             function persistQuick(){try{localStorage.setItem(quickKey,JSON.stringify(quickState));}catch(e){}}
             function quickTip(key){if(quickState.disabled||quickState.seen.includes(key)||quickActive)return;const tip=quickTips[key];if(!tip)return;$('quickTutorialHeading').textContent=tip[0];$('quickTutorialText').textContent=tip[1];quickActive=key;quickFocus=document.activeElement;openModal('quickTutorialModal');$('quickTutorialDone').focus();}
             function closeQuick(disable=false){if(!quickActive)return;quickState.seen.push(quickActive);if(disable)quickState.disabled=true;persistQuick();quickActive=null;closeModal('quickTutorialModal');if(quickFocus?.isConnected)quickFocus.focus();quickFocus=null;}
