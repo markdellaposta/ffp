@@ -644,8 +644,21 @@
             function stopPlayback(){ animationExport=null;  if(playbackFrame!==null) cancelAnimationFrame(playbackFrame); playbackFrame=null; playbackOverlay?.remove(); playbackOverlay=null;  $('animatePlay').textContent='▶ Animate / Simulate'; $('animationStatus').textContent=''; }
             function playerReadPaths(player,routes){
                 const owned=routes.filter(r=>r.playerId===player.id&&movementRoute(r));
-                const result=[]; function walk(end,chain){if(result.length>=32)return;const next=owned.filter(r=>!chain.includes(r)&&sameJoint(r.points[0],end));if(!next.length){if(chain.length)result.push(chain);return;}for(const r of next)walk(r.points.at(-1),[...chain,r]);}
-                walk(player,[]);return result;
+                // Motion is a shared pre-snap movement, never an alternative read.
+                const motion=[],seenMotion=new Set();let end=player;
+                for(let i=0;i<owned.length;i++){const r=owned.find(r=>r.style==='dashed'&&!seenMotion.has(r)&&sameJoint(r.points[0],end));if(!r)break;seenMotion.add(r);motion.push(r);end=r.points.at(-1);}
+                const post=owned.filter(r=>r.style!=='dashed'),result=[],visited=new Set();
+                function walk(anchor,chain){
+                    if(result.length>=32)return;
+                    const next=post.filter(r=>!chain.includes(r)&&sameJoint(r.points[0],anchor));
+                    if(!next.length){if(chain.length)result.push([...motion,...chain]);return;}
+                    for(const r of next){visited.add(r);walk(r.points.at(-1),[...chain,r]);}
+                }
+                // Routes can start at the motion endpoint, or at the player's original
+                // location when drawn before motion was added (legacy layout).
+                walk(end,[]);
+                if(!sameJoint(end,player))for(const r of post.filter(r=>!visited.has(r)&&sameJoint(r.points[0],player))){visited.add(r);walk(r.points.at(-1),[r]);}
+                return result;
             }
             function playerReadGroups(players,routes){return players.filter(p=>p.team!=='def'&&['QB','SNP','RB'].includes(p.label?.trim().toUpperCase())).map(player=>({player,reads:playerReadPaths(player,routes)})).filter(g=>g.reads.length>1);}
             const crownCount=players=>players.filter(p=>p.team!=='def'&&p.hasCrown).length;
@@ -836,10 +849,30 @@ addRatings(choices);
                 if(groups.length&&readIndex===null){const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Choose player reads';$('recipientModal').querySelector('p').textContent='Select one path for each player.';const selection={};for(const g of groups){const label=document.createElement('label');label.className='font-hand text-lg';label.textContent=g.player.label;const select=document.createElement('select');select.className='marker-btn font-hand w-full p-2';g.reads.forEach((chain,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Read '+(i+1);select.append(o);});selection[g.player.id]=0;select.onchange=()=>selection[g.player.id]=Number(select.value);label.append(select);choices.append(label);}const next=document.createElement('button');next.className='marker-btn font-hand p-2';next.textContent=crownCount(players)>1?'Choose ball recipient':'Continue';next.onclick=()=>{closeModal('recipientModal');startPlayback(null,selection,false,true);};choices.append(next);if(saved.length&&!simulationConfig?.evaluate){const all=document.createElement('button');all.className='marker-btn font-hand p-2';all.textContent='Animate all saved scenarios';all.onclick=()=>{closeModal('recipientModal');startPlayback(saved[0].target,saved[0].selection,saved.slice(1));};choices.append(all);}openModal('recipientModal');return;}
                 const selection=readIndex||{};
                 const selected=groups.map(g=>({player:g.player,chain:g.reads[selection[g.player.id]||0]}));
-                const excluded=new Set(selected.flatMap(g=>routes.filter(r=>r.playerId===g.player.id&&movementRoute(r)&&!g.chain.includes(r)).map(r=>r.id)));
+                const excluded=new Set(selected.flatMap(g=>routes.filter(r=>r.playerId===g.player.id&&movementRoute(r)&&r.style!=='dashed'&&!g.chain.includes(r)).map(r=>r.id)));
                 const dist=(a,b)=>Math.hypot((a.x-b.x)*w,(a.y-b.y)*h);
                 const paths=players.map(p=>({p,m:[p],r:[p],handoffs:[]}));
-                for(const style of ['dashed','solid']) for(const path of paths){if(path.p.team==='def'&&!state.showDefense)continue; let end=path.m.at(-1); if(style==='solid')path.r=[end]; const list=style==='dashed'?path.m:path.r; for(let j=0;j<routes.length;j++){const candidates=routes.filter(r=>!excluded.has(r.id)&&!used.has(r)&&(!r.playerId||r.playerId===path.p.id)&&(path.p.team!=='def'||['solid','dashed'].includes(r.style))&& (style==='solid'? !['dashed','lateral'].includes(r.style):r.style==='dashed')).sort((a,b)=>dist(a.points[0],end)-dist(b.points[0],end));const sourceRoute=candidates[0];let r=sourceRoute;if(style==='solid'&&list.length===1&&path.m.length>1&&r&&sameJoint(r.points[0],path.p)&&!sameJoint(end,path.p)&&r.playerId===path.p.id){const dx=end.x-path.p.x,dy=end.y-path.p.y,shifted=r.points.map(p=>({x:p.x+dx,y:p.y+dy}));if(shifted.every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))r={...r,points:shifted};}if(!r||dist(r.points[0],end)>(state.format === "11v11" ? Math.max(7,Math.min(13,w*.024,h*.035)) : 28))break;used.add(sourceRoute);if(r.style==='handoff')path.handoffs.push(r);list.push(...(sameJoint(end,r.points[0])?r.points.slice(1):r.points));end=list.at(-1);}}
+                for(const style of ['dashed','solid']) for(const path of paths){
+                    if(path.p.team==='def'&&!state.showDefense)continue;
+                    let end=path.m.at(-1),offset=null,rawEnd=null;
+                    if(style==='solid')path.r=[end];
+                    const list=style==='dashed'?path.m:path.r;
+                    for(let j=0;j<routes.length;j++){
+                        const candidates=routes.filter(r=>!excluded.has(r.id)&&!used.has(r)&&(!r.playerId||r.playerId===path.p.id)&&(path.p.team!=='def'||['solid','dashed'].includes(r.style))&&(style==='solid'?!['dashed','lateral'].includes(r.style):r.style==='dashed')).map(sourceRoute=>{
+                            let shift=null,r=sourceRoute;
+                            if(style==='solid'&&sourceRoute.playerId===path.p.id){
+                                if(offset&&sameJoint(sourceRoute.points[0],rawEnd))shift=offset;
+                                else if(list.length===1&&path.m.length>1&&sameJoint(sourceRoute.points[0],path.p)&&!sameJoint(end,path.p))shift={x:end.x-path.p.x,y:end.y-path.p.y};
+                            }
+                            if(shift){const points=r.points.map(p=>({x:p.x+shift.x,y:p.y+shift.y}));if(points.every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))r={...r,points};else shift=null;}
+                            return {sourceRoute,r,shift};
+                        }).sort((a,b)=>dist(a.r.points[0],end)-dist(b.r.points[0],end));
+                        const candidate=candidates[0];if(!candidate||dist(candidate.r.points[0],end)>(state.format==="11v11"?Math.max(7,Math.min(13,w*.024,h*.035)):28))break;
+                        const {sourceRoute,r,shift}=candidate;used.add(sourceRoute);offset=shift;rawEnd=sourceRoute.points.at(-1);
+                        if(r.style==='handoff')path.handoffs.push(r);
+                        list.push(...(sameJoint(end,r.points[0])?r.points.slice(1):r.points));end=list.at(-1);
+                    }
+                }
                 function point(list,t){if(list.length<2)return list[0];const lengths=list.slice(1).map((p,i)=>dist(p,list[i]));let d=lengths.reduce((a,b)=>a+b,0)*Math.max(0,Math.min(1,t));for(let i=0;i<lengths.length;i++){if(d<=lengths[i]&&lengths[i]>0){const f=d/lengths[i];return {x:list[i].x+(list[i+1].x-list[i].x)*f,y:list[i].y+(list[i+1].y-list[i].y)*f};}d-=lengths[i];}return list.at(-1);}
                 const qb=paths.find(x=>x.p.team!=='def'&&x.p.label?.trim().toUpperCase()==='QB'), crown=paths.filter(x=>x.p.hasCrown&&x.p.team!=='def');
                 const scenarioKey=groups.length?keyFor(selection):null;
@@ -2086,7 +2119,7 @@ lateral:['Lateral','Draw the L line from one running route to another. Both ends
 animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, or Share to export the animation.'],
 simulationV2:['Reactive defense','Crown an offensive target and choose Animate / Simulate. The quarterback waits for a viable passing window with a clean pocket, but reacts earlier to pressure. The report compares defensive matchups, shows throw distance and suggests a simple adjustment. Replay a successful or unsuccessful trial.'],
 defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from a defensive star (S = safety, R = rusher, LB = linebacker, CB = cornerback) to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Tap a defensive star and choose Create Zone Assignment to add a resizable rectangle. Drag its corners or interior to resize or move it. Remove it in the same player menu. Defenders cannot be crowned. Defense uses grey or an unused colour. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
-playerReads:['Read options','Start another route from the QB, SNP or RB. Choose the read when animating.'],
+playerReads:['Read options','Draw multiple post-snap routes from the QB, SNP or RB to create reads. Dotted motion is shared before the snap and does not create a read. Choose the route when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
 books:['Playbooks','Tap a play to open it. Playbooks can contain unlimited plays; PDFs print 12 plays per page. Use ↑ and ↓ to reorder playbooks or the plays inside them. Duplicate any playbook for an editable copy. Starter lineups cannot be deleted.'],
 armband:['QB wristbands','Choose a playbook and a horizontal 4-, 6- or 8-play layout (2, 3 or 4 columns and two rows). Wristbands are generated automatically and update with the playbook. Preview your wristbands, expand Edit / reorder to adjust plays or wristband order, and choose Export or Share for the current PNG/PDF or complete PDF set. Custom dimensions are under Advanced settings. Existing standalone wristbands remain available.']};
