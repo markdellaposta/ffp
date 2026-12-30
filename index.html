@@ -743,7 +743,7 @@ addRatings(choices);
                 const frames=[],snap=(t)=>{if(record)frames.push({t,positions:bodies.map(toN),ball:ball?toN(ball):null});};
                 const planned=(b,t)=>scripted[Math.min(scripted.length-1,Math.max(0,Math.round(t/step)))][b.i];
                 const maxTime=Math.ceil(Math.max(duration+3000,passNeeded?motion+11000:duration)/step)*step;
-                const result=()=>({outcome,yards,caught,pressure,escape,throwTime,sep,throwDistance,catchDistance,catchTime,exchangeCount,window,nearestName,pressureGap,duration:lastTime,frames,seed,events,finalDefender,lastCarrier,readEvidence,bestEvidence,contactPoint,exchangeError,targetIndex:target?.i,passNeeded});
+                const result=()=>({outcome,yards,caught,pressure,escape,throwTime,sep,throwDistance,catchDistance,catchTime,exchangeCount,window,nearestName,pressureGap,duration:lastTime,frames,seed,events,finalDefender,lastCarrier,readEvidence,bestEvidence,contactPoint,exchangeError,targetIndex:target?.i,passNeeded:passNeeded||exchanges.some(e=>e.forward)});
                 const invalidPass=new Set(['Incomplete','Interception','Underthrown','Dropped pass','No passing window']);
                 for(let t=0;t<=maxTime;t+=step){
                     lastTime=t;
@@ -769,7 +769,7 @@ addRatings(choices);
                             }else if(escapeAim){aim=escapeAim;auto=true;}
                         }
                         if(flight&&b===flight.receiver&&flight.end-t<400&&metric(b,flight.to)<2.2)aim=flight.to;
-                        if(caught&&b===carrier&&metric(b,aim)<1.2&&t<securedAt+2500){let score=-Infinity;for(const angle of [-.85,-.42,0,.42,.85]){const c={x:clamp(b.x+Math.sin(angle)*3,.15,xScale-.15),y:Math.min(top,b.y+Math.cos(angle)*3)};const value=Math.min(...D.map(d=>metric(c,{x:d.x+d.vx*.35,y:d.y+d.vy*.35})))+Math.cos(angle)*1.4;if(value>score){score=value;aim=c;}}}
+                        if(caught&&b===carrier&&exchangeIndex===exchanges.length&&metric(b,aim)<1.2&&t<securedAt+2500){let score=-Infinity;for(const angle of [-.85,-.42,0,.42,.85]){const c={x:clamp(b.x+Math.sin(angle)*3,.15,xScale-.15),y:Math.min(top,b.y+Math.cos(angle)*3)};const value=Math.min(...D.map(d=>metric(c,{x:d.x+d.vx*.35,y:d.y+d.vy*.35})))+Math.cos(angle)*1.4;if(value>score){score=value;aim=c;}}}
                         footballStep(b,aim,b.speed,dt,true);bounds(b,auto);
                     }
                     for(const d of D){
@@ -792,9 +792,12 @@ addRatings(choices);
                     const next=exchanges[exchangeIndex];
                     if(!flight&&next&&t>=next.t-100&&carrier===bodies[next.fromIndex]){
                         const receiver=bodies[next.toIndex],intended=next.from?toY(next.from):planned(carrier,next.t);
-                        if(next.lateral&&t<=next.t+900&&metric(carrier,intended)<1.15&&receiver.y<=carrier.y+.05){
+                        if(next.forward&&t<=next.t+900&&metric(carrier,intended)<1.5&&carrier.y<=.05){
+                            const end=toY(next.to),speed=20+5*ratingLevel(paths[carrier.i].p.athletic?.armStrength);
+                            if(end.y>=carrier.y-.05){passLaunched=true;throwTime=t-motion;throwDistance=metric(carrier,end);flight={kind:'pass',scripted:true,from:{x:carrier.x,y:carrier.y},to:end,start:t,end:t+Math.max(180,throwDistance/speed*1000),receiver};carrier=null;}
+                        }else if(next.lateral&&t<=next.t+900&&metric(carrier,intended)<1.15&&receiver.y<=carrier.y+.05){
                             const end=toY(next.to);flight={kind:'lateral',from:{x:carrier.x,y:carrier.y},to:end,start:t,end:t+Math.max(180,metric(carrier,end)/12*1000),receiver};carrier=null;
-                        }else if(!next.lateral&&t<=next.t+900&&metric(carrier,receiver)<1.25){carrier=receiver;lastCarrier=receiver.i;securedAt=t;exchangeCount++;exchangeIndex++;emit(t,'HANDOFF',receiver.i);}
+                        }else if(!next.lateral&&!next.forward&&t<=next.t+900&&metric(carrier,receiver)<1.25){carrier=receiver;lastCarrier=receiver.i;securedAt=t;exchangeCount++;exchangeIndex++;emit(t,'HANDOFF',receiver.i);}
                         else if(t>next.t+900){outcome='Exchange missed';exchangeError={from:next.fromIndex,to:next.toIndex,gap:metric(carrier,receiver)};}
                     }
                     if(!outcome&&!flight&&passNeeded&&!passLaunched&&carrier===thrower&&exchangeIndex===exchanges.length&&t>=earliest){
@@ -845,7 +848,7 @@ addRatings(choices);
                                 if(ball.x<0||ball.x>xScale||ball.y>top||miss>1.12+hands*.24)outcome='Incomplete';
                                 else if(random()<Math.max(.02,.075-hands*.035))outcome='Dropped pass';
                                 else if(sep<2&&random()<(2-sep)*.22)outcome='Incomplete';
-                                else{caught=true;catchDistance=metric(flight.from,ball);carrier=receiver;lastCarrier=receiver.i;securedAt=t;emit(t,"CAUGHT",receiver.i);}
+                                else{caught=true;catchDistance=metric(flight.from,ball);carrier=receiver;lastCarrier=receiver.i;securedAt=t;if(flight.scripted)exchangeIndex++;emit(t,"CAUGHT",receiver.i);}
                             }else if(miss>1.35){outcome='Exchange missed';exchangeError={from:next?.fromIndex,to:receiver.i,gap:miss};}else{carrier=receiver;lastCarrier=receiver.i;securedAt=t;exchangeCount++;exchangeIndex++;emit(t,'LATERAL',receiver.i);}
                             flight=null;
                         }
@@ -862,7 +865,7 @@ addRatings(choices);
                     }
                     if(outcome){if(invalidPass.has(outcome))yards=0;snap(t);break;}
                     snap(t);
-                    if(t>=duration&&!flight&&(!passNeeded||passLaunched)&&(!caught||t>=securedAt+2500)){outcome=passNeeded?(caught?'Complete':'Incomplete'):(carrier===target?'Run finished':'Exchange missed');break;}
+                    if(t>=duration&&!flight&&exchangeIndex===exchanges.length&&(!passNeeded||passLaunched)&&(!caught||t>=securedAt+2500)){outcome=passNeeded?(caught?'Complete':'Incomplete'):(carrier===target?'Run finished':'Exchange missed');break;}
                 }
                 if(!outcome)outcome=passNeeded?(caught?'Complete':'No passing window'):(carrier===target?'Run finished':'Exchange missed');
                 if(invalidPass.has(outcome))yards=0;
@@ -898,7 +901,7 @@ addRatings(choices);
                 return (p.label==='QB'?'QB':((colors[(p.color||'').toLowerCase()]||'')+' '+(p.label||'receiver')).trim());
             }
             function simulationNote(row,config){
-                const e=row.readEvidence||row.bestEvidence, n=i=>simulationPlayer(config,i), r=n(row.targetIndex), yd=x=>Math.round(x*10)/10;
+                const e=row.readEvidence||row.bestEvidence, n=i=>simulationPlayer(config,i), r=n(config.exchanges.find(e=>e.forward)?.toIndex??row.targetIndex), yd=x=>Math.round(x*10)/10;
                 if(row.outcome==='Exchange missed'){const x=row.exchangeError;return x?'The '+n(x.to)+' was '+yd(x.gap)+' yd from the exchange point. Adjust the timing or shorten the approach so both players arrive together.':'The planned exchange did not finish. Check that the handoff or lateral connects both runners’ paths.';}
                 if(row.outcome==='Sack')return 'The '+n(row.finalDefender)+' reached the passer '+(row.duration-config.motion<0?'before the snap':((row.duration-config.motion)/1000).toFixed(1)+' seconds after the snap')+'. '+(e&&e.sep<2?'Give '+r+' a quicker break.':'Try rolling the QB away from that rush lane.');
                 if(row.outcome==='Interception')return 'The '+n(row.finalDefender)+' crossed the throwing lane'+(row.throwDistance?' on a '+yd(row.throwDistance)+' yd pass':'')+'. Try changing the throwing angle with a rollout or a shorter break.';
@@ -924,7 +927,7 @@ addRatings(choices);
                 const text=(value,cls='font-hand text-base')=>{const p=document.createElement('p');p.className=cls;p.textContent=value;choices.append(p);return p;};
                 const btn=(label,action,dark=false)=>{const b=document.createElement('button');b.type='button';b.className=(dark?'marker-btn-dark':'marker-btn')+' font-hand p-2';b.textContent=label;b.onclick=action;choices.append(b);return b;};
                 const mean=(rows,k)=>{const v=rows.map(r=>r[k]).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
-                const success=r=>r.outcome==='Touchdown'||(r.passNeeded?r.caught:(!['Exchange missed','Sack'].includes(r.outcome)&&r.yards>=3));
+                const success=r=>r.outcome==='Touchdown'||(r.passNeeded?r.caught&&r.outcome!=='Exchange missed':(!['Exchange missed','Sack'].includes(r.outcome)&&r.yards>=3));
                 const summarize=rows=>({rate:rows.filter(success).length/rows.length,gain:mean(rows,'yards')||0});
                 const seeded=i=>(Math.imul(i+1,2654435761)^baseSeed)>>>0,baseSeed=Math.floor(Math.random()*4294967296);
                 const pause=()=>new Promise(r=>setTimeout(r,0));
@@ -1076,17 +1079,51 @@ addRatings(choices);
                     return point(path.r.length?path.r:path.m,u>=1?next[1]:Math.min(next[1],Math.max(prev[1],moved)));}prev=next;}if(list.length){progress=baseProgress(path,Math.min(1,progressTime(path,prev[1])+Math.max(0,f-prev[0])));}return point(path.r.length?path.r:path.m,progress);};
                 const metricExchange=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/yScale);
                 const nearest=(path,p)=>{const list=path.r.length?path.r:path.m;let best={f:0,d:metricExchange(list[0],p)},offset=0;const total=list.slice(1).reduce((n,b,i)=>n+dist(list[i],b),0);for(let i=1;i<list.length;i++){const a=list[i-1],b=list[i],dx=(b.x-a.x)*xScale,dy=(b.y-a.y)/yScale,len=dist(a,b);const u=Math.max(0,Math.min(1,((p.x-a.x)*xScale*dx+(p.y-a.y)/yScale*dy)/(dx*dx+dy*dy||1)));const d=metricExchange({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u},p);if(d<best.d)best={f:total?(offset+u*len)/total:0,d};offset+=len;}return best;};
-                const exchanges=[], consumed=new Set(), usedLaterals=new Set();let holder=qb,busyUntil=motion;
+                const exchanges=[], consumed=new Set(), usedLaterals=new Set();let holder=qb,busyUntil=motion,forwardScheduled=false;
                 const eligible=paths.filter(x=>x.handoffs.length&&x.p.team!=='def');
                 const arrivalFor=(path,pos)=>{const prev=(anchors.get(path)||[]).at(-1)||[0,0];if(pos<prev[1]-.005)return Infinity;const t=(prev[0]+Math.max(0,progressTime(path,pos)-progressTime(path,prev[1])))*routeTime;return t<=routeTime?motion+t:Infinity;};
                 const anchorAt=(path,t,pos)=>{const list=anchors.get(path)||[];list.push([(t-motion)/routeTime,pos]);anchors.set(path,list);};
-                const canReach=(from,seen=new Set())=>{if(!recipient||from===recipient)return true;if(seen.has(from))return false;seen=new Set(seen);seen.add(from);return paths.some(target=>target!==from&&target.p.team!=='def'&&!seen.has(target)&& (transfers.some(r=>nearest(from,r.points[0]).d<=1.2&&nearest(target,r.points.at(-1)).d<=1.2&&r.points.at(-1).y>=r.points[0].y-.0001)||target.handoffs.some(r=>r.points.some(p=>nearest(from,p).d<=1&&nearest(target,p).d<=1)))&&canReach(target,seen));};
-                for(let count=0;holder&&count<paths.length+transfers.length;count++){
-                    if(recipient&&holder===recipient)break;
+                const canReach=(from,seen=new Set())=>{if(!recipient||from===recipient)return true;if(seen.has(from))return false;seen=new Set(seen);seen.add(from);return paths.some(target=>target!==from&&target.p.team!=='def'&&!seen.has(target)&& (transfers.some(r=>!usedLaterals.has(r)&&(!r.exchangeStart?.playerId||r.exchangeStart.playerId===from.p.id)&&(!r.exchangeEnd?.playerId||r.exchangeEnd.playerId===target.p.id)&&nearest(from,r.points[0]).d<=1.2&&nearest(target,r.points.at(-1)).d<=1.2&&r.points.at(-1).y>=r.points[0].y-.0001)||target.handoffs.some(r=>r.points.some(p=>nearest(from,p).d<=1&&nearest(target,p).d<=1)))&&canReach(target,seen));};
+                // If a drawn lateral starts at a different offensive player, infer
+                // the intermediate reception before that lateral. The crown remains
+                // the final carrier, not necessarily the forward-pass receiver.
+                function passToLateral(){
+                    if(forwardScheduled||!recipient||!holder||(!trick&&holder!==qb))return null;
+                    const options=[],speed=20+5*ratingLevel(holder.p.athletic?.armStrength);
+                    for(const r of transfers){
+                        if(usedLaterals.has(r))continue;
+                        for(const target of paths){
+                            if(target===holder||target.p.team==='def'||r.exchangeStart?.playerId&&r.exchangeStart.playerId!==target.p.id||!canReach(target))continue;
+                            const a=nearest(target,r.points[0]);if(a.d>1.2)continue;
+                            const to=point(target.r,a.f);
+                            // A legal continuation must start on this receiver and end
+                            // behind or level with them on another offensive path.
+                            if(!paths.some(next=>next!==target&&next.p.team!=='def'&&(!r.exchangeEnd?.playerId||r.exchangeEnd.playerId===next.p.id)&&nearest(next,r.points.at(-1)).d<=1.2&&canReach(next,new Set([target]))&&point(next.r,nearest(next,r.points.at(-1)).f).y>=to.y-.0001))continue;
+                            const natural=arrivalFor(target,a.f);if(!Number.isFinite(natural))continue;
+                            let best=null;
+                            for(let t=Math.max(motion+550,busyUntil+150);t<=Math.min(motion+routeTime,Math.max(motion+1400,natural));t+=20){
+                                const from=at(holder,t);if(from.y<getLosYFraction()-.0001||to.y>from.y+.0001)continue;
+                                const end=t+Math.max(180,metricExchange(from,to)/speed*1000);
+                                if(end>motion+routeTime||end+20<natural)continue;
+                                const score=Math.abs(end-Math.max(natural,motion+1150))+a.d*100;
+                                if(!best||score<best.score)best={t,end,target,b:a,from,to,forward:true,score};
+                            }
+                            if(best)options.push(best);
+                        }
+                    }
+                    return options.sort((a,b)=>a.score-b.score||a.t-b.t)[0]||null;
+                }
+                function commitForward(e){anchorAt(e.target,e.end,e.b.f);exchanges.push(e);holder=e.target;busyUntil=e.end;forwardScheduled=true;}
+                for(let count=0;holder&&count<paths.length+transfers.length+1;count++){
+                    if(recipient&&holder===recipient){
+                        // A crowned QB can receive the return lateral after throwing.
+                        if(count===0&&trick){const e=passToLateral();if(e){commitForward(e);continue;}}
+                        break;
+                    }
                     const options=[];
                     for(const r of transfers){if(usedLaterals.has(r)||r.exchangeStart?.playerId&&r.exchangeStart.playerId!==holder.p.id)continue;const a=nearest(holder,r.points[0]);if(a.d>1.2)continue;for(const target of paths){if(target===holder||target.p.team==='def'||r.exchangeEnd?.playerId&&r.exchangeEnd.playerId!==target.p.id||(!trick&&recipient&&!canReach(target,new Set([holder]))))continue;const b=nearest(target,r.points.at(-1));if(b.d>1.2)continue;const from=point(holder.r,a.f),to=point(target.r,b.f);if(to.y<from.y-.0001)continue;const flight=Math.max(180,metricExchange(from,to)/12*1000);const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f)-flight);if(t+flight>motion+routeTime)continue;options.push({t,end:t+flight,target,a,b,from,to,lateral:true,r,flight,score:a.d+b.d});}}
                     for(const target of eligible){if(target===holder||consumed.has(target)||(!trick&&recipient&&!canReach(target,new Set([holder]))))continue;let best=null;for(const r of target.handoffs)for(const p of [r.points.at(-1),...r.points.slice(0,-1)]){const a=nearest(holder,p),b=nearest(target,p);if(a.d>1||b.d>1)continue;const t=Math.max(busyUntil+10,arrivalFor(holder,a.f),arrivalFor(target,b.f));if(t>motion+routeTime)continue;const score=a.d+b.d+(p===r.points.at(-1)?0:2);if(!best||score<best.score-.05||(Math.abs(score-best.score)<=.05&&t<best.t))best={t,target,a,b,score};}if(best)options.push(best);}
-                    options.sort((a,b)=>a.t-b.t||a.score-b.score);const e=options[0];if(!e)break;
+                    options.sort((a,b)=>a.t-b.t||a.score-b.score);const e=options[0];if(!e){const pass=passToLateral();if(pass){commitForward(pass);continue;}break;}
                     anchorAt(holder,e.t,e.a.f);if(e.lateral){anchorAt(e.target,e.end,e.b.f);if(at(e.target,e.t).y<e.from.y-.0001){anchors.get(holder).pop();anchors.get(e.target).pop();usedLaterals.add(e.r);continue;}usedLaterals.add(e.r);}else{anchorAt(e.target,e.t,e.b.f);consumed.add(e.target);}exchanges.push(e);holder=e.target;busyUntil=e.end||e.t;
                 }
                 const sim=simulationConfig?{...simulationConfig}:null;
@@ -1094,7 +1131,7 @@ addRatings(choices);
                 const passMetric=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/Math.max(.0001,yScale));
                 const passExchanges=exchanges;
                 const plannedExchange=recipient&&(recipient.handoffs.length>0||transfers.some(r=>nearest(recipient,r.points.at(-1)).d<=1.2));
-                let passNeeded=!!(qb&&recipient&&recipient!==qb&&!plannedExchange&&(trick||!passExchanges.length));
+                let passNeeded=!!(!forwardScheduled&&qb&&recipient&&recipient!==qb&&!plannedExchange&&(trick||!passExchanges.length));
                 duration=Math.min(duration,Math.max(motion+(state.showDefense?4000:1600),...paths.filter(p=>p.p.team!=='def'||state.showDefense).map(p=>{const last=(anchors.get(p)||[]).at(-1)||[0,0];return motion+(last[0]+Math.max(0,progressTime(p,1)-progressTime(p,last[1])))*routeTime+500;})));
 
                 const passer=passExchanges.at(-1)?.target||qb;
@@ -1148,7 +1185,7 @@ addRatings(choices);
                         if(trial&&!trialBase.defenseOnly)ball=f?.ball;
                         else if(qb&&(recipient||eligible.length||transfers.length)){
                             let carrier=qb;ball=at(qb,t);
-                            for(const e of exchanges){if(t<e.t)break;if(e.lateral&&t<e.end){const q=(t-e.t)/Math.max(1,e.end-e.t);ball={x:e.from.x+(e.to.x-e.from.x)*q,y:e.from.y+(e.to.y-e.from.y)*q};break;}carrier=e.target;ball=at(carrier,t);}
+                            for(const e of exchanges){if(t<e.t)break;if((e.lateral||e.forward)&&t<e.end){const q=(t-e.t)/Math.max(1,e.end-e.t);ball={x:e.from.x+(e.to.x-e.from.x)*q,y:e.from.y+(e.to.y-e.from.y)*q};break;}carrier=e.target;ball=at(carrier,t);}
                             if(passNeeded&&t>=release){const a=at(passer,release),b=at(recipient,arrival),q=Math.max(0,Math.min(1,(t-release)/Math.max(1,arrival-release)));ball=q===1?at(recipient,t):{x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q};}
                         }
                         if(ball){c.save();c.translate(ball.x*w+9,ball.y*h-8);c.rotate(-.5);c.fillStyle='#92400e';c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.ellipse(0,0,8,5,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}
@@ -1250,7 +1287,10 @@ function findExchangeSnap(pos, excludeOwner=null, excludeRoute=null) {
  let best=null, distance=24/Math.max(1,fieldZoom);
  for(const r of state.routes){if(!movementRoute(r)||r.id===excludeRoute||r.style==='block'||(excludeOwner&&r.playerId===excludeOwner)||state.players.some(p=>p.id===r.playerId&&p.team==='def'))continue;
  for(let i=1;i<r.points.length;i++){const a=r.points[i-1],b=r.points[i],dx=(b.x-a.x)*pos.w,dy=(b.y-a.y)*pos.h;const t=Math.max(0,Math.min(1,((pos.px-a.x*pos.w)*dx+(pos.py-a.y*pos.h)*dy)/(dx*dx+dy*dy||1)));const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,d=Math.hypot(x*pos.w-pos.px,y*pos.h-pos.py);if(d<distance){distance=d;best={x,y,playerId:r.playerId,routeId:r.id};}}
- }return best;
+ }
+ // A stationary offensive player is also a valid lateral endpoint.
+ for(const p of state.players){if(p.team==='def'||p.id===excludeOwner)continue;const d=Math.hypot(p.x*pos.w-pos.px,p.y*pos.h-pos.py);if(d<distance){distance=d;best={x:p.x,y:p.y,playerId:p.id,routeId:null};}}
+ return best;
 }
 function cleanStroke(route,w,h,joined){
  const pts=route.points,a=pts[0],b=pts.at(-1),x=a.x*w,y=a.y*h,px=b.x*w,py=b.y*h,len=Math.hypot(px-x,py-y);
@@ -2009,7 +2049,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 if(g.mode==='zone'){const {p,a,b}=g.zoneHit,z=g.originalZone,dx=pos.x-g.pos.x,dy=pos.y-g.pos.y,cl=(v,l,h)=>Math.max(l,Math.min(h,v));if(a===undefined){p.zone={...z,x:cl(z.x+dx,0,1-z.w),y:cl(z.y+dy,0,1-z.h)};}else{const x=a?z.x:cl(z.x+dx,0,z.x+z.w-.025),y=b?z.y:cl(z.y+dy,0,z.y+z.h-.025),r=a?cl(z.x+z.w+dx,z.x+.025,1):z.x+z.w,bot=b?cl(z.y+z.h+dy,z.y+.025,1):z.y+z.h;p.zone={x,y,w:r-x,h:bot-y};}g.changed=true;}else if(g.mode==='move'){
                     const p=g.player,grid=gridPoint(pos.x+g.offset.x,pos.y+g.offset.y),nx=Math.max(.02,Math.min(.98,grid.x)),ny=Math.max(.02,Math.min(.98,grid.y)),dx=nx-p.x,dy=ny-p.y;
                     for(const r of g.routes)for(const pt of r.points){pt.x+=dx;pt.y+=dy;}
-                    for(const r of state.routes.filter(r=>r.style==='lateral'))for(const [key,idx] of [['exchangeStart',0],['exchangeEnd',r.points.length-1]])if(r[key]&&[...g.routes].some(a=>a.id===r[key].routeId)){r.points[idx].x+=dx;r.points[idx].y+=dy;}
+                    for(const r of state.routes.filter(r=>r.style==='lateral'))for(const [key,idx] of [['exchangeStart',0],['exchangeEnd',r.points.length-1]])if(r[key]&&([ ...g.routes].some(a=>a.id===r[key].routeId)||(!r[key].routeId&&r[key].playerId===p.id))){r.points[idx].x+=dx;r.points[idx].y+=dy;}
                     p.x=nx;p.y=ny;syncDefenseTargets();g.changed=true;
                 }else if(g.mode==='erase'){g.changed=eraseAt(pos)||g.changed;}
                 else if(g.mode==='route'){
@@ -2196,7 +2236,7 @@ preset:['Preset routes','Choose a route and direction. Break depth sets where th
 qb:['QB routes','Draw a run or rollout before a throw. Crown the QB for a keeper.'],
 motion:['Motion','Draw a dotted path for movement before the snap.'],
 handoff:['Handoff','Start H at the player receiving the ball or their route. H uses that player’s colour. End at the intended exchange point, then draw their solid running route. For another handoff, start H at the next receiver. Exchanges follow ball possession automatically.'],
-lateral:['Lateral','Draw the L line from one running route to another. Both ends snap to nearby routes. End behind or level with the carrier.'],
+lateral:['Lateral','Draw L between offensive routes or players. End behind or level with the carrier. A receiver can lateral after catching a forward pass; crown the final carrier. For a return to the QB, choose Trick and draw a continuous solid QB route.'],
 animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, or Share to export the animation.'],
 simulationV2:['Reactive defense','Crown an offensive target and choose Animate / Simulate. The quarterback waits for a viable passing window with a clean pocket, but reacts earlier to pressure. Choose a crowned target or Auto Read. Simulate one defense or all defenses. Color-matched banners indicate possession changes and outcomes; tap the final banner to replay. The report shows throw distance and suggests a simple adjustment. Replay a successful or unsuccessful trial.'],
 defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from a defensive star (S = safety, R = rusher, LB = linebacker, CB = cornerback) to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Tap a defensive star and choose Create Zone Assignment to add a resizable rectangle. Drag its corners or interior to resize or move it. Remove it in the same player menu. Defenders cannot be crowned. Defense uses grey or an unused colour. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
