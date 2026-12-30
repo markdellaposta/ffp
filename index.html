@@ -690,7 +690,7 @@
                 function setting(label,values){const l=document.createElement('label');l.className='block font-hand';l.textContent=label;const select=document.createElement('select');select.className='marker-btn w-full p-2';for(const v of values)select.add(new Option(v,v));l.append(select);details.append(l);return select;}
                 const rush=setting('Rushers',['0','1','2']);rush.value=coverage==='Double Rush'?'2':'1';choices.append(details);
 addRatings(choices);
-                for(const [label,all,watch] of [['Watch selected defense',false,true],['Simulate selected defense',false,false],['Simulate all defenses',true,false]]){const b=document.createElement('button');b.className='marker-btn-dark font-hand p-2';b.textContent=label;b.onclick=()=>{simulationConfig={coverage,rush:Number(rush.value),speed:'Average',evaluate:!watch,all,watch};closeModal('recipientModal');startPlayback();};choices.append(b);}openModal('recipientModal');
+                for(const [label,all,watch] of [['Watch Defense',false,true],['Test Defense',false,false],['Test All Defenses',true,false]]){const b=document.createElement('button');b.className='marker-btn-dark font-hand p-2';b.textContent=label;b.onclick=()=>{simulationConfig={coverage,rush:Number(rush.value),speed:'Average',evaluate:!watch,all,watch};closeModal('recipientModal');startPlayback();};choices.append(b);}openModal('recipientModal');
             }
             // Shared yard-based movement model for reactive playback and repeatable trials.
             const FFP_SPEED={Slow:4,Average:5.5,Fast:7}, FFP_ACCEL=5;
@@ -1089,35 +1089,71 @@ addRatings(choices);
                 // the final carrier, not necessarily the forward-pass receiver.
                 function passToLateral(){
                     if(forwardScheduled||!recipient||!holder||(!trick&&holder!==qb))return null;
-                    const options=[],speed=20+5*ratingLevel(holder.p.athletic?.armStrength);
+                    const options=[],speed=20+5*ratingLevel(holder.p.athletic?.armStrength),limit=motion+routeTime;
                     for(const r of transfers){
                         if(usedLaterals.has(r))continue;
                         for(const target of paths){
                             if(target===holder||target.p.team==='def'||r.exchangeStart?.playerId&&r.exchangeStart.playerId!==target.p.id||!canReach(target))continue;
                             const a=nearest(target,r.points[0]);if(a.d>1.2)continue;
-                            const to=point(target.r,a.f);
-                            // A legal continuation must start on this receiver and end
-                            // behind or level with them on another offensive path.
-                            if(!paths.some(next=>next!==target&&next.p.team!=='def'&&(!r.exchangeEnd?.playerId||r.exchangeEnd.playerId===next.p.id)&&nearest(next,r.points.at(-1)).d<=1.2&&canReach(next,new Set([target]))&&point(next.r,nearest(next,r.points.at(-1)).f).y>=to.y-.0001))continue;
-                            const natural=arrivalFor(target,a.f);if(!Number.isFinite(natural))continue;
-                            let best=null;
-                            for(let t=Math.max(motion+550,busyUntil+150);t<=Math.min(motion+routeTime,Math.max(motion+1400,natural));t+=20){
-                                const from=at(holder,t);if(from.y<getLosYFraction()-.0001||to.y>from.y+.0001)continue;
-                                const end=t+Math.max(180,metricExchange(from,to)/speed*1000);
-                                if(end>motion+routeTime||end+20<natural)continue;
-                                const score=Math.abs(end-Math.max(natural,motion+1150))+a.d*100;
-                                if(!best||score<best.score)best={t,end,target,b:a,from,to,forward:true,score};
+                            const lateralFrom=point(target.r,a.f),natural=arrivalFor(target,a.f);
+                            if(!Number.isFinite(natural))continue;
+                            for(const next of paths){
+                                if(next===target||next.p.team==='def'||r.exchangeEnd?.playerId&&r.exchangeEnd.playerId!==next.p.id||!canReach(next,new Set([target])))continue;
+                                const b=nearest(next,r.points.at(-1));if(b.d>1.2)continue;
+                                const lateralTo=point(next.r,b.f);if(lateralTo.y<lateralFrom.y-.0001)continue;
+                                const nextArrival=arrivalFor(next,b.f);if(!Number.isFinite(nextArrival))continue;
+                                const lateralFlight=Math.max(180,metricExchange(lateralFrom,lateralTo)/12*1000);
+                                // First try the drawn lateral origin as the catch point. If
+                                // the QB would cross the LOS too soon, catch earlier along
+                                // the receiver's route, then continue to the lateral.
+                                const prev=(anchors.get(target)||[]).at(-1)||[0,0];
+                                const catchPoints=[a.f];for(let j=1;j<=10;j++)catchPoints.push(a.f-(a.f-prev[1])*j/10);
+                                let best=null;
+                                for(const f of catchPoints){
+                                    const to=point(target.r,f),catchNatural=arrivalFor(target,f);
+                                    if(!Number.isFinite(catchNatural))continue;
+                                    for(let t=Math.max(motion+250,busyUntil+150);t<=Math.min(limit,Math.max(motion+1400,catchNatural));t+=20){
+                                        const from=at(holder,t),releasePos=nearest(holder,from).f;
+                                        if(from.y<getLosYFraction()-.0001||to.y>from.y+.0001||(next===holder&&releasePos>b.f+.00001))continue;
+                                        const end=t+Math.max(180,metricExchange(from,to)/speed*1000);
+                                        // Never teleport the receiver to a future point. A
+                                        // short tolerance handles the quantized timing table.
+                                        if(end>limit||end+20<catchNatural)continue;
+                                        const lateralT=Math.max(end+100,end+Math.max(0,progressTime(target,a.f)-progressTime(target,f))*routeTime,nextArrival-lateralFlight);
+                                        const lateralEnd=lateralT+lateralFlight;
+                                        if(lateralEnd>limit)continue;
+                                        // Validate the two transfers as one chain and keep
+                                        // the pass release fixed when retiming a returning QB.
+                                        const saved=new Map([holder,target,next].map(p=>[p,(anchors.get(p)||[]).slice()]));
+                                        if(next===holder)anchorAt(holder,t,releasePos);
+                                        anchorAt(target,end,f);anchorAt(target,lateralT,a.f);anchorAt(next,lateralEnd,b.f);
+                                        const legal=at(next,lateralT).y>=lateralFrom.y-.0001;
+                                        for(const [p,list] of saved)if(list.length)anchors.set(p,list);else anchors.delete(p);
+                                        if(!legal)continue;
+                                        const score=Math.abs(end-Math.max(catchNatural,motion+1150))+a.d*100+b.d*100+(a.f-f)*250;
+                                        if(!best||score<best.score)best={t,end,target,b:{f},from,to,forward:true,score,releasePos,lateral:{t:lateralT,end:lateralEnd,target:next,a,b,from:lateralFrom,to:lateralTo,lateral:true,r,flight:lateralFlight}};
+                                    }
+                                    if(best&&f===a.f)break;
+                                }
+                                if(best)options.push(best);
                             }
-                            if(best)options.push(best);
                         }
                     }
                     return options.sort((a,b)=>a.score-b.score||a.t-b.t)[0]||null;
                 }
-                function commitForward(e){anchorAt(e.target,e.end,e.b.f);exchanges.push(e);holder=e.target;busyUntil=e.end;forwardScheduled=true;}
+                function commitForward(e){
+                    const l=e.lateral;
+                    if(l.target===holder)anchorAt(holder,e.t,e.releasePos);
+                    anchorAt(e.target,e.end,e.b.f);
+                    exchanges.push({...e,lateral:undefined});
+                    anchorAt(e.target,l.t,l.a.f);anchorAt(l.target,l.end,l.b.f);
+                    exchanges.push(l);usedLaterals.add(l.r);
+                    holder=l.target;busyUntil=l.end;forwardScheduled=true;
+                }
                 for(let count=0;holder&&count<paths.length+transfers.length+1;count++){
                     if(recipient&&holder===recipient){
                         // A crowned QB can receive the return lateral after throwing.
-                        if(count===0&&trick){const e=passToLateral();if(e){commitForward(e);continue;}}
+                        if(count===0&&(trick||$('playCategorySelect').value==='Pass')){const e=passToLateral();if(e){commitForward(e);continue;}}
                         break;
                     }
                     const options=[];
@@ -1126,6 +1162,8 @@ addRatings(choices);
                     options.sort((a,b)=>a.t-b.t||a.score-b.score);const e=options[0];if(!e){const pass=passToLateral();if(pass){commitForward(pass);continue;}break;}
                     anchorAt(holder,e.t,e.a.f);if(e.lateral){anchorAt(e.target,e.end,e.b.f);if(at(e.target,e.t).y<e.from.y-.0001){anchors.get(holder).pop();anchors.get(e.target).pop();usedLaterals.add(e.r);continue;}usedLaterals.add(e.r);}else{anchorAt(e.target,e.t,e.b.f);consumed.add(e.target);}exchanges.push(e);holder=e.target;busyUntil=e.end||e.t;
                 }
+                if(!buildOnly&&recipient&&transfers.length&&holder!==recipient&&forwardScheduled)showToast('The full lateral chain could not be timed. Check the remaining lateral connections.');
+                if(!buildOnly&&qb&&recipient===qb&&transfers.some(r=>r.exchangeEnd?.playerId===qb.p.id)&&!forwardScheduled&&trick)showToast('Return lateral could not be timed. Keep the QB’s catch point behind the snapper and connect both ends to the routes.');
                 const sim=simulationConfig?{...simulationConfig}:null;
                 // Anticipation: solve for a future receiver position using physical field distances.
                 const passMetric=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/Math.max(.0001,yScale));
