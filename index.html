@@ -369,7 +369,7 @@
                 <button type="button" data-pcolor="#2563eb" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-zinc-900"></button>
                 <button type="button" data-pcolor="#64748b" title="Gray" aria-label="Gray" class="w-6 h-6 rounded-full border-2 border-zinc-900" style="background:#64748b"></button><button type="button" data-pcolor="#9333ea" class="w-6 h-6 rounded-full bg-purple-600 border-2 border-zinc-900"></button>
             </div>
-<button id="zoneAssignment" type="button" hidden class="marker-btn w-full p-2 mb-3 font-marker">Create Zone Assignment</button><template id="ratingsTemplate">            <details id="athleticPanel" class="border-t-2 border-zinc-900 pt-2 mb-3 font-hand"><summary class="font-marker cursor-pointer">Player Attributes</summary><p class="text-sm mt-2">Changes apply immediately to this play’s simulations and reactive defense.</p><div class="grid gap-2 mt-2"><label id="wrapAgility">Agility<select id="athleticAgility" class="marker-input w-full p-1"><option>Low</option><option>Average</option><option>High</option></select></label><label id="wrapHands">Hands<select id="athleticHands" class="marker-input w-full p-1"><option>Poor</option><option>Average</option><option>Excellent</option></select></label><label id="wrapAccuracy">Accuracy<select id="athleticAccuracy" class="marker-input w-full p-1"><option>Poor</option><option>Average</option><option>Excellent</option></select></label><label id="wrapArmStrength">Arm Strength<select id="athleticArmStrength" class="marker-input w-full p-1"><option>Weak</option><option>Average</option><option>Strong</option></select></label></div></details></template><details id="presetPanel" class="border-t-2 border-zinc-900 pt-2 mb-3 font-hand"><summary class="font-marker cursor-pointer">Preset Route</summary><div class="grid gap-2 mt-2"><select id="presetKind" class="marker-input w-full p-2"></select><label><span id="presetDepthLabel">Break depth</span> (yd)<input id="presetDepth" type="number" min="0.5" max="100" step="0.5" class="marker-input w-full p-1"></label><label id="presetAfterWrap">Distance after break (yd)<input id="presetAfter" type="number" min="0.5" max="100" step="0.5" value="5" class="marker-input w-full p-1"></label><label id="presetDirWrap">Direction<select id="presetDir" class="marker-input w-full p-1"><option value="-1">Left</option><option value="1">Right</option></select></label><label><input id="presetReplace" type="checkbox"> Replace existing solid routes</label><p class="text-sm">Add Route draws the preset. Existing motion and handoffs are kept. Routes may shorten to fit the field.</p><button id="presetAdd" type="button" class="marker-btn-dark p-2 font-marker">Add Route</button><p id="presetError" role="status" class="text-red-700"></p></div></details><div class="flex justify-end gap-2"><button type="button" id="playerModalCancel" class="marker-btn px-3 py-1 font-marker text-sm">Cancel</button><button type="button" id="playerModalSave" class="marker-btn-dark px-4 py-1 font-marker text-sm">Save</button></div>
+<button id="zoneAssignment" type="button" hidden class="marker-btn w-full p-2 mb-3 font-marker">Create Zone Assignment</button><details id="presetPanel" class="border-t-2 border-zinc-900 pt-2 mb-3 font-hand"><summary class="font-marker cursor-pointer">Preset Route</summary><div class="grid gap-2 mt-2"><select id="presetKind" class="marker-input w-full p-2"></select><label><span id="presetDepthLabel">Break depth</span> (yd)<input id="presetDepth" type="number" min="0.5" max="100" step="0.5" class="marker-input w-full p-1"></label><label id="presetAfterWrap">Distance after break (yd)<input id="presetAfter" type="number" min="0.5" max="100" step="0.5" value="5" class="marker-input w-full p-1"></label><label id="presetDirWrap">Direction<select id="presetDir" class="marker-input w-full p-1"><option value="-1">Left</option><option value="1">Right</option></select></label><label><input id="presetReplace" type="checkbox"> Replace existing solid routes</label><p class="text-sm">Add Route draws the preset. Existing motion and handoffs are kept. Routes may shorten to fit the field.</p><button id="presetAdd" type="button" class="marker-btn-dark p-2 font-marker">Add Route</button><p id="presetError" role="status" class="text-red-700"></p></div></details><div class="flex justify-end gap-2"><button type="button" id="playerModalCancel" class="marker-btn px-3 py-1 font-marker text-sm">Cancel</button><button type="button" id="playerModalSave" class="marker-btn-dark px-4 py-1 font-marker text-sm">Save</button></div>
         </div>
     </div>
 
@@ -689,8 +689,10 @@
                 const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Advanced settings';details.append(summary);
                 function setting(label,values){const l=document.createElement('label');l.className='block font-hand';l.textContent=label;const select=document.createElement('select');select.className='marker-btn w-full p-2';for(const v of values)select.add(new Option(v,v));l.append(select);details.append(l);return select;}
                 const rush=setting('Rushers',['0','1','2']);rush.value=coverage==='Double Rush'?'2':'1';choices.append(details);
-addRatings(choices);
-                for(const [label,all,watch] of [['Watch Defense',false,true],['Test Defense',false,false],['Test All Defenses',true,false]]){const b=document.createElement('button');b.className='marker-btn-dark font-hand p-2';b.textContent=label;b.onclick=()=>{simulationConfig={coverage,rush:Number(rush.value),speed:'Average',evaluate:!watch,all,watch};closeModal('recipientModal');startPlayback();};choices.append(b);}openModal('recipientModal');
+                const readLabel=document.createElement('label');readLabel.className='block font-hand text-base';readLabel.textContent='QB read';
+                const readMode=document.createElement('select');readMode.id='simReadMode';readMode.className='marker-btn font-hand w-full p-2';readMode.setAttribute('aria-label','QB read');
+                readMode.add(new Option('Auto Read — QB Decides','auto'));readMode.add(new Option('Manual Read — Choose Receiver','manual'));readMode.value='auto';readLabel.append(readMode);choices.append(readLabel);
+                for(const [label,all,watch] of [['Watch Simulation',false,true],['Test All Defenses',true,false]]){const b=document.createElement('button');b.className='marker-btn-dark font-hand p-2';b.textContent=label;b.onclick=()=>{simulationConfig={coverage,rush:Number(rush.value),speed:'Average',evaluate:!watch,all,watch,readMode:readMode.value};closeModal('recipientModal');startPlayback();};choices.append(b);}openModal('recipientModal');
             }
             // Shared yard-based movement model for reactive playback and repeatable trials.
             const FFP_SPEED={Slow:4,Average:5.5,Fast:7}, FFP_ACCEL=5;
@@ -717,7 +719,8 @@ addRatings(choices);
                 const exceptional=separation>=openGap+1&&lane>=openLane+.4;
                 const quick=separation>=1.65+Math.min(.6,distance*.015)-accuracy*.12&&lane>=.78;
                 const late=elapsed>=6000&&separation>=1.75+Math.min(.7,distance*.018)-accuracy*.12&&lane>=.8;
-                const candidate=inRange&&legalTime&&((elapsed>=preferred&&clean)||(elapsed>=early&&exceptional)||late);
+                const outlet=distance<=12&&elapsed>=earliestTime+150&&separation>=2.2+distance*.025&&lane>=1;
+                const candidate=inRange&&legalTime&&((elapsed>=preferred&&clean)||(elapsed>=early&&exceptional)||outlet||late);
                 return {candidate,urgent,throwNow:inRange&&legalTime&&((urgent&&quick)||(candidate&&stableMs>=100))};
             }
             function footballTrial(cfg,seed,record=false){
@@ -770,7 +773,9 @@ addRatings(choices);
                         }
                         if(flight&&b===flight.receiver&&flight.end-t<400&&metric(b,flight.to)<2.2)aim=flight.to;
                         if(caught&&b===carrier&&exchangeIndex===exchanges.length&&metric(b,aim)<1.2&&t<securedAt+2500){let score=-Infinity;for(const angle of [-.85,-.42,0,.42,.85]){const c={x:clamp(b.x+Math.sin(angle)*3,.15,xScale-.15),y:Math.min(top,b.y+Math.cos(angle)*3)};const value=Math.min(...D.map(d=>metric(c,{x:d.x+d.vx*.35,y:d.y+d.vy*.35})))+Math.cos(angle)*1.4;if(value>score){score=value;aim=c;}}}
-                        footballStep(b,aim,b.speed,dt,true);bounds(b,auto);
+                        const waitingToPass=live&&passNeeded&&!passLaunched&&!flight&&b===carrier&&b===thrower&&exchangeIndex===exchanges.length;
+                        if(waitingToPass)aim={...aim,y:Math.min(-.12,aim.y)};
+                        footballStep(b,aim,b.speed,dt,true);bounds(b,auto||waitingToPass);
                     }
                     for(const d of D){
                         let aim=d.home;
@@ -793,7 +798,7 @@ addRatings(choices);
                     if(!flight&&next&&t>=next.t-100&&carrier===bodies[next.fromIndex]){
                         const receiver=bodies[next.toIndex],intended=next.from?toY(next.from):planned(carrier,next.t);
                         if(next.forward&&t<=next.t+900&&metric(carrier,intended)<1.5&&carrier.y<=.05){
-                            const end=toY(next.to),speed=20+5*ratingLevel(paths[carrier.i].p.athletic?.armStrength);
+                            const end=toY(next.to),speed=20+5*0;
                             if(end.y>=carrier.y-.05){passLaunched=true;throwTime=t-motion;throwDistance=metric(carrier,end);flight={kind:'pass',scripted:true,from:{x:carrier.x,y:carrier.y},to:end,start:t,end:t+Math.max(180,throwDistance/speed*1000),receiver};carrier=null;}
                         }else if(next.lateral&&t<=next.t+900&&metric(carrier,intended)<1.15&&receiver.y<=carrier.y+.05){
                             const end=toY(next.to);flight={kind:'lateral',from:{x:carrier.x,y:carrier.y},to:end,start:t,end:t+Math.max(180,metric(carrier,end)/12*1000),receiver};carrier=null;
@@ -801,7 +806,7 @@ addRatings(choices);
                         else if(t>next.t+900){outcome='Exchange missed';exchangeError={from:next.fromIndex,to:next.toIndex,gap:metric(carrier,receiver)};}
                     }
                     if(!outcome&&!flight&&passNeeded&&!passLaunched&&carrier===thrower&&exchangeIndex===exchanges.length&&t>=earliest){
-                        const g=gap(carrier),a=ratingLevel(paths[carrier.i].p.athletic?.accuracy),arm=ratingLevel(paths[carrier.i].p.athletic?.armStrength),ballSpeed=20+5*arm;
+                        const g=gap(carrier),a=0,arm=0,ballSpeed=20+5*arm;
                         if(g<3.8&&pressure===null)pressure=t-motion;
                         const assess=(target)=>{const project=when=>{const predicted={...target};for(let tick=t+step;tick<=when+step/2;tick+=step){footballStep(predicted,planned(target,tick+200),target.speed,dt,true);bounds(predicted);}return {x:predicted.x,y:predicted.y};};
                         let arrival=t+250,aim=project(arrival);
@@ -844,7 +849,7 @@ addRatings(choices);
                         else if(f>=1){
                             const receiver=flight.receiver,miss=metric(receiver,ball);sep=gap(receiver);
                             if(flight.kind==='pass'){
-                                catchTime=t-motion;const hands=ratingLevel(paths[receiver.i].p.athletic?.hands);
+                                catchTime=t-motion;const hands=0;
                                 if(ball.x<0||ball.x>xScale||ball.y>top||miss>1.12+hands*.24)outcome='Incomplete';
                                 else if(random()<Math.max(.02,.075-hands*.035))outcome='Dropped pass';
                                 else if(sep<2&&random()<(2-sep)*.22)outcome='Incomplete';
@@ -855,7 +860,7 @@ addRatings(choices);
                     }
                     if(!outcome&&carrier){
                         ball={x:carrier.x,y:carrier.y};yards=carrier.y;
-                        const d=closest(carrier),g=d?metric(d,carrier):99,ag=ratingLevel(paths[carrier.i].p.athletic?.agility);
+                        const d=closest(carrier),g=d?metric(d,carrier):99,ag=0;
                         if(endZone&&yards>=fieldLength){outcome='Touchdown';yards=fieldLength;}
                         else if((carrier.x<=.015||carrier.x>=xScale-.015)&&yards>0){outcome='Out of bounds';}
                         else if(t>=securedAt+140&&g<.95-ag*.14){
@@ -990,7 +995,7 @@ addRatings(choices);
                 const keyFor=selection=>JSON.stringify(groups.map(g=>[g.player.id,g.reads[selection[g.player.id]||0].map(r=>r.id)]));
                 const anchor=groups[0]?.reads[0]?.[0];
                 const saved=Object.values(anchor?.playerReadScenarios||{}).filter(x=>groups.every(g=>Number.isInteger(x.selection[g.player.id])&&g.reads[x.selection[g.player.id]])&&x.key===keyFor(x.selection)&&players.some(p=>p.id===x.target));
-                if(groups.length&&readIndex===null){const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Choose player reads';$('recipientModal').querySelector('p').textContent='Select one path for each player.';const selection={};for(const g of groups){const label=document.createElement('label');label.className='font-hand text-lg';label.textContent=g.player.label;const select=document.createElement('select');select.className='marker-btn font-hand w-full p-2';g.reads.forEach((chain,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Read '+(i+1);select.append(o);});selection[g.player.id]=0;select.onchange=()=>selection[g.player.id]=Number(select.value);label.append(select);choices.append(label);}const next=document.createElement('button');next.className='marker-btn font-hand p-2';next.textContent=crownCount(players)>1?'Choose ball recipient':'Continue';next.onclick=()=>{closeModal('recipientModal');startPlayback(null,selection,false,true);};choices.append(next);if(saved.length&&!simulationConfig?.evaluate){const all=document.createElement('button');all.className='marker-btn font-hand p-2';all.textContent='Animate all saved scenarios';all.onclick=()=>{closeModal('recipientModal');startPlayback(saved[0].target,saved[0].selection,saved.slice(1));};choices.append(all);}openModal('recipientModal');return;}
+                if(groups.length&&readIndex===null){const choices=$('recipientChoices');choices.replaceChildren();$('recipientHeading').textContent='Choose player reads';$('recipientModal').querySelector('p').textContent='Select one path for each player.';const selection={};for(const g of groups){const label=document.createElement('label');label.className='font-hand text-lg';label.textContent=g.player.label;const select=document.createElement('select');select.className='marker-btn font-hand w-full p-2';g.reads.forEach((chain,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Read '+(i+1);select.append(o);});selection[g.player.id]=0;select.onchange=()=>selection[g.player.id]=Number(select.value);label.append(select);choices.append(label);}const next=document.createElement('button');next.className='marker-btn font-hand p-2';next.textContent=simulationConfig?.readMode==='auto'?'Continue':crownCount(players)>1?'Choose ball recipient':'Continue';next.onclick=()=>{closeModal('recipientModal');startPlayback(null,selection,false,true);};choices.append(next);if(saved.length&&!simulationConfig){const all=document.createElement('button');all.className='marker-btn font-hand p-2';all.textContent='Animate all saved scenarios';all.onclick=()=>{closeModal('recipientModal');startPlayback(saved[0].target,saved[0].selection,saved.slice(1));};choices.append(all);}openModal('recipientModal');return;}
                 const selection=readIndex||{};
                 const selected=groups.map(g=>({player:g.player,chain:g.reads[selection[g.player.id]||0]}));
                 const excluded=new Set(selected.flatMap(g=>routes.filter(r=>r.playerId===g.player.id&&movementRoute(r)&&!g.chain.includes(r)).map(r=>r.id)));
@@ -1012,7 +1017,7 @@ addRatings(choices);
                             return {sourceRoute,r,shift};
                         }).sort((a,b)=>dist(a.r.points[0],end)-dist(b.r.points[0],end));
                         const candidate=candidates[0];if(!candidate||dist(candidate.r.points[0],end)>(state.format==="11v11"?Math.max(7,Math.min(13,w*.024,h*.035)):28))break;
-                        const {sourceRoute,r,shift}=candidate;used.add(sourceRoute);offset=shift;rawEnd=sourceRoute.points.at(-1);
+                        const {sourceRoute,r,shift}=candidate;used.add(sourceRoute.id);offset=shift;rawEnd=sourceRoute.points.at(-1);
                         if(r.style==='handoff')path.handoffs.push(r);
                         list.push(...(sameJoint(end,r.points[0])?r.points.slice(1):r.points));end=list.at(-1);
                     }
@@ -1026,13 +1031,14 @@ addRatings(choices);
                     if(!crown.length){alert('Crown an offensive ball recipient before running a defensive simulation.');return;}
                     if(recipientIndex!=='__auto__'&&!crown.some(x=>x.p.id===recipientIndex))recipientIndex=null;
                     if(recipientIndex===null&&crown.length===1)recipientIndex=crown[0].p.id;
+                    else if(recipientIndex===null&&simulationConfig.readMode==='auto')recipientIndex='__auto__';
                     
                 }else if(!chooseOutcome&&recipientIndex===null&&(stored||legacy))recipientIndex=crown.some(x=>x.p.id===(stored||legacy))?(stored||legacy):null;
                 if(crown.length>1 && recipientIndex===null){
                     $('recipientHeading').textContent='Choose ball recipient';$('recipientModal').querySelector('p').textContent='Choose the outcome for this playback.';
                     const choices=$('recipientChoices'); choices.replaceChildren();
                     const options=crown;
-                    if(simulationConfig){const auto=document.createElement('button');auto.className='marker-btn-dark font-marker p-2';auto.textContent='Auto Read — QB Decides';auto.onclick=()=>{closeModal('recipientModal');startPlayback('__auto__',selection);};choices.append(auto);}
+                    if(simulationConfig&&!simulationConfig.readMode){const auto=document.createElement('button');auto.className='marker-btn-dark font-marker p-2';auto.textContent='Auto Read — QB Decides';auto.onclick=()=>{closeModal('recipientModal');startPlayback('__auto__',selection);};choices.append(auto);}
                     for(const path of options){const b=document.createElement('button');b.type='button';b.className='marker-btn font-hand text-lg p-2 flex items-center gap-3';const dot=document.createElement('span');dot.className='rounded-full border-2 border-zinc-900 w-9 h-9 flex items-center justify-center font-marker';dot.style.backgroundColor=path.p.color||'#ffffff';dot.style.color=getContrastText(path.p.color||'#ffffff');dot.textContent=path.p.label||'•';b.append(dot,document.createTextNode(path===qb?'QB keeps the ball':(path.p.label||'Player')));b.onclick=()=>{closeModal('recipientModal');if(anchor){pushHistory();const live=state.routes.find(r=>r.id===anchor.id);if(live){live.playerReadScenarios={...live.playerReadScenarios,[scenarioKey]:{key:scenarioKey,selection:{...selection},target:path.p.id}};saveDraft();}}startPlayback(path.p.id,selection,sequence);};choices.append(b);}openModal('recipientModal');return;
                 }
                 if(recipientIndex==='__auto__'){
@@ -1058,7 +1064,7 @@ addRatings(choices);
                 // Use the same distance-based route timing in all playback modes.
                 const timing=new Map(), yScale=(getLosYFraction()-(state.showEndZone?.14:0))/Math.max(1,state.fieldLength), xScale=getFieldWidth();
                 {for(const path of paths){if(path.p.team==='def'&&!state.showDefense)continue;
-                    const list=path.r.length?path.r:path.m, rating=path.p.athletic||{}, speed=FFP_SPEED.Average, accel=FFP_ACCEL, cut=.65;
+                    const list=path.r.length?path.r:path.m, speed=FFP_SPEED.Average, accel=FFP_ACCEL, cut=.65;
                     const seg=[];let total=0, pixels=0;
                     for(let i=1;i<list.length;i++){const dx=(list[i].x-list[i-1].x)*xScale,dy=(list[i].y-list[i-1].y)/yScale,len=Math.hypot(dx,dy),px=dist(list[i],list[i-1]);if(len<1e-7)continue;seg.push({dx,dy,len,px});total+=len;pixels+=px;}
                     let index=0,offset=0,v=0,done=0;const table=[0];
@@ -1089,7 +1095,7 @@ addRatings(choices);
                 // the final carrier, not necessarily the forward-pass receiver.
                 function passToLateral(){
                     if(forwardScheduled||!recipient||!holder||(!trick&&holder!==qb))return null;
-                    const options=[],speed=20+5*ratingLevel(holder.p.athletic?.armStrength),limit=motion+routeTime;
+                    const options=[],speed=20+5*0,limit=motion+routeTime;
                     for(const r of transfers){
                         if(usedLaterals.has(r))continue;
                         for(const target of paths){
@@ -1168,13 +1174,17 @@ addRatings(choices);
                 // Anticipation: solve for a future receiver position using physical field distances.
                 const passMetric=(a,b)=>Math.hypot((a.x-b.x)*xScale,(a.y-b.y)/Math.max(.0001,yScale));
                 const passExchanges=exchanges;
-                const plannedExchange=recipient&&(recipient.handoffs.length>0||transfers.some(r=>nearest(recipient,r.points.at(-1)).d<=1.2));
+                const plannedExchange=recipient&&(recipient.handoffs.length>0||transfers.some(r=>{
+                    if(r.exchangeEnd?.playerId)return r.exchangeEnd.playerId===recipient.p.id;
+                    const end=r.points.at(-1);const nearestOff=paths.filter(p=>p.p.team!=='def').map(p=>({p,d:nearest(p,end).d})).sort((a,b)=>a.d-b.d);
+                    return nearestOff[0]?.p===recipient&&nearestOff[0].d<=1.2&&(!nearestOff[1]||nearestOff[1].d>nearestOff[0].d+.15);
+                }));
                 let passNeeded=!!(!forwardScheduled&&qb&&recipient&&recipient!==qb&&!plannedExchange&&(trick||!passExchanges.length));
                 duration=Math.min(duration,Math.max(motion+(state.showDefense?4000:1600),...paths.filter(p=>p.p.team!=='def'||state.showDefense).map(p=>{const last=(anchors.get(p)||[]).at(-1)||[0,0];return motion+(last[0]+Math.max(0,progressTime(p,1)-progressTime(p,last[1])))*routeTime+500;})));
 
                 const passer=passExchanges.at(-1)?.target||qb;
                 const earliest=Math.max(motion+550,...passExchanges.map(e=>(e.end||e.t)+300));
-                const ballSpeed=20+5*ratingLevel(passer?.p.athletic?.armStrength);
+                const ballSpeed=20+5*0;
                 function flightMs(release,arrival){return Math.max(180,passMetric(at(passer,release),at(recipient,arrival))/ballSpeed*1000);}
                 function interceptTime(release){for(let t=release+180;t<=duration;t+=10){if(t-release>=flightMs(release,t))return t;}return duration;}
                 let release=earliest,readRelease=earliest,arrival=earliest+180,hurried=false;
@@ -1342,23 +1352,6 @@ function cleanStroke(route,w,h,joined){
                 const step = Math.PI / 36, snappedAngle = Math.round(Math.atan2(dy, dx) / step) * step;
                 return { x: Math.max(0.02, Math.min(0.98, (ax + Math.cos(snappedAngle) * dist) / w)), y: Math.max(0.02, Math.min(0.98, (ay + Math.sin(snappedAngle) * dist) / h)) };
             }
-            const athleticKeys=['Agility','Hands','Accuracy','ArmStrength'];
-            const athleticRating=v=>['Slow','Average','Fast'].includes(v)?v:'Average';
-            const ratingLevel=v=>['Low','Poor','Weak','Slow'].includes(v)?-1:['High','Excellent','Strong','Fast'].includes(v)?1:0;
-            const attributeKey=k=>k[0].toLowerCase()+k.slice(1);
-function addRatings(choices){
- const panel=$('ratingsTemplate').content.firstElementChild.cloneNode(true);
- choices.append(panel);
- const players=state.players.filter(p=>p.team==='off');
- const picker=document.createElement('select');picker.className='marker-input w-full p-2';picker.setAttribute('aria-label','Offensive player');
- const dot=document.createElement('span');dot.style.cssText='width:22px;height:22px;border-radius:50%;border:2px solid #222;flex:none';
- const row=document.createElement('div');row.className='flex items-center gap-2 mt-2';row.append(dot,picker);panel.querySelector('p').after(row);
- const colors=[...document.querySelectorAll('.color-swatch')];
- players.forEach((p,i)=>{const n=colors.findIndex(c=>c.dataset.color===p.color);picker.add(new Option((p.label||'Player')+' · '+(['Black','White','Grey','Orange','Purple','Red','Yellow','Blue','Green'][n]||p.color)+' · '+(i+1),i));});
- function refresh(){const p=players[picker.selectedIndex];if(!p)return;dot.style.background=p.color;const qb=p.label?.toUpperCase()==='QB';
- for(const k of athleticKeys){$('wrap'+k).hidden=qb?k==='Hands':['Accuracy','ArmStrength'].includes(k);const el=$('athletic'+k),key=attributeKey(k);el.selectedIndex=1+ratingLevel(p.athletic?.[key]);el.onchange=()=>{pushHistory();p.athletic={...p.athletic,[key]:el.value};saveDraft();};}}
- picker.onchange=refresh;refresh();
-}
             function syncPlayerColor(p, color) {
                 const owned = attachedRoutes(p, canvasContainer.clientWidth || 960, canvasContainer.clientHeight || 540);
                 if(p.team==='def'&&state.players.some(q=>q.team==='off'&&q.color===color))color=defenseColor();
@@ -1732,9 +1725,17 @@ function addRatings(choices){
                 $('pbDetailDeleteBtn').hidden=locked;$('pbDetailEditPlaysBtn').hidden=locked;
                 pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name;pbDetailMeta.textContent=pb.format+' • '+pb.playIds.filter(playById).length+' plays • '+Math.ceil(pb.playIds.filter(playById).length/12)+' PDF page(s)';
                 const ordered=pb.playIds.map(playById).filter(Boolean);
-                pbDetailPlaysList.innerHTML=ordered.map((pl,i)=>`<div class="border-2 border-zinc-900 rounded p-2 bg-white"><button type="button" data-board="${i}" class="w-full"><img alt="" src="${renderPlayToCanvas(pl,450,300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${i+1}. ${esc(pl.title)}</div></button><div class="flex justify-end mt-1">${moveButtons('book-play-move',pl.id,i,ordered.length)}</div></div>`).join('');
+                pbDetailPlaysList.innerHTML=ordered.map((pl,i)=>`<div class="border-2 border-zinc-900 rounded p-2 bg-white"><button type="button" data-board="${i}" class="w-full"><img alt="" src="${renderPlayToCanvas(pl,450,300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${i+1}. ${esc(pl.title)}</div></button><div class="flex justify-end mt-1">${moveButtons('book-play-move',pl.id,i,ordered.length)}${locked?'':`<button type="button" data-remove-book-play="${esc(pl.id)}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700 ml-2" aria-label="Remove ${esc(pl.title)} from playbook">Remove</button>`}</div></div>`).join('');
                 pbDetailPlaysList.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>{closeModal('playbookDetailModal');loadBoard(ordered[Number(btn.dataset.board)]);});
                 pbDetailPlaysList.querySelectorAll('[data-book-play-move]').forEach(btn=>btn.onclick=()=>{const ids=moveId(pb.playIds,btn.dataset.bookPlayMove,Number(btn.dataset.delta));if(locked){if(!saveOrganizer({...organizer,starterBookPlays:{...organizer.starterBookPlays,[id]:ids}}))return;}else{const next=playbooks.map(b=>b.id===id?{...b,playIds:ids}:b);if(!writeStorage(PLAYBOOKS_KEY,next))return;playbooks=next;}showBookDetail(id);});
+                pbDetailPlaysList.querySelectorAll('[data-remove-book-play]').forEach(btn=>btn.onclick=()=>{
+                    if(locked)return;
+                    const playId=btn.dataset.removeBookPlay;
+                    if(!confirm('Remove this play from the playbook? The saved play will remain.'))return;
+                    const next=playbooks.map(b=>b.id===id?{...b,playIds:b.playIds.filter(p=>p!==playId)}:b);
+                    if(!writeStorage(PLAYBOOKS_KEY,next))return;
+                    playbooks=next;renderPlaybooks();showBookDetail(id);showToast('Play removed from playbook');
+                });
                 openModal('playbookDetailModal');
             }
             function renderPlaybooks(){
@@ -2276,7 +2277,7 @@ motion:['Motion','Draw a dotted path for movement before the snap.'],
 handoff:['Handoff','Start H at the player receiving the ball or their route. H uses that player’s colour. End at the intended exchange point, then draw their solid running route. For another handoff, start H at the next receiver. Exchanges follow ball possession automatically.'],
 lateral:['Lateral','Draw L between offensive routes or players. End behind or level with the carrier. A receiver can lateral after catching a forward pass; crown the final carrier. For a return to the QB, choose Trick and draw a continuous solid QB route.'],
 animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, or Share to export the animation.'],
-simulationV2:['Reactive defense','Crown an offensive target and choose Animate / Simulate. The quarterback waits for a viable passing window with a clean pocket, but reacts earlier to pressure. Choose a crowned target or Auto Read. Simulate one defense or all defenses. Color-matched banners indicate possession changes and outcomes; tap the final banner to replay. The report shows throw distance and suggests a simple adjustment. Replay a successful or unsuccessful trial.'],
+simulationV2:['Reactive defense','Crown an offensive target and choose Animate / Simulate. The quarterback waits for a viable passing window with a clean pocket, but reacts earlier to pressure. Auto Read is selected by default; choose Manual Read to test a specific crowned target. Watch Simulation plays the selected defense, and Test All Defenses compares formations. Color-matched banners indicate possession changes and outcomes; tap the final banner to replay. The report shows throw distance and suggests a simple adjustment. Replay a successful or unsuccessful trial.'],
 defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from a defensive star (S = safety, R = rusher, LB = linebacker, CB = cornerback) to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Tap a defensive star and choose Create Zone Assignment to add a resizable rectangle. Drag its corners or interior to resize or move it. Remove it in the same player menu. Defenders cannot be crowned. Defense uses grey or an unused colour. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
 playerReads:['Read options','Draw alternative motion lines or post-snap routes from the QB, SNP or RB to create reads. Connected motion and route segments form one read. Choose the read when animating.'],
 save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
