@@ -1729,85 +1729,180 @@ function cleanStroke(route,w,h,joined){
             const starterPlays=new Map(), starterBooks=[], starterBands=[];
             function buildStarter(format){
                 const seven=format==='7v7',prefix='ffp-starter-'+format,ids=[];
-                const names=seven?['Trips Slants','Trips Flood','Double Mesh','Smash','Four Verticals','Jet Sweep','Inside Handoff','Counter','Double Reverse','Red Zone Switch','3-3-1 Zone','Man Coverage']:
-                ['Double Slants','Flood','Mesh','Curl Flat','Three Verticals','Jet Sweep','Inside Handoff','Counter','Reverse','Quick Out','2-2-1 Zone','Man Coverage'];
-                const category=['Pass','Pass','Pass','Pass','Pass','Run','Run','Run','Trick','Red Zone','Defense','Defense'];
-                names.forEach((title,i)=>{
-                    const id=prefix+'-'+(i+1),players=[],routes=[],end=i===9,los=(end?.14:0)+(end?.86:1)*2/3;
-                    const xy=(x,y)=>({x:.5+x/25,y:los-y*(los-(end?.14:0))/20});
-                    function add(key,label,x,y,color,team='off'){
-                        const p={id:id+'-'+key,team,label,color,hasCrown:false,...xy(x,y)};
+                // Keep the built-in book and armband identifiers. Reuse play identifiers
+                // when the underlying concept survives; new concepts get their own IDs
+                // so an old custom starter ordering cannot refer to an unrelated play.
+                const entries=[
+                    ['slant-flat','Slant-Flat','Pass','slant-flat'],
+                    ['mesh','Mesh','Pass','3'],
+                    ['stick','Stick','Pass','stick'],
+                    ['smash','Smash','Pass',seven?'4':'smash'],
+                    ['flood',seven?'Trips Flood':'Flood','Pass','2'],
+                    ['curl-flat','Curl-Flat','Pass',seven?'curl-flat':'4'],
+                    ['quick-outs','Quick Outs','Pass','quick-outs'],
+                    ['verticals',seven?'Four Verticals':'Three Verticals','Pass','5'],
+                    ['inside','Inside Handoff','Run','7'],
+                    ['sweep','Wide Sweep','Run','wide-sweep'],
+                    ['jet','Jet Sweep','Run','6'],
+                    ['counter','Counter','Run','8']
+                ];
+                const width=seven?50:25,length=20,los=length/(length+10),outer=seven?18:7,slot=seven?8:0;
+                const xy=(x,y)=>({x:.5+x/width,y:los-y*los/length});
+                for(const [kind,title,category,key] of entries){
+                    const id=prefix+'-'+key,players=[],routes=[],tail=new Map();
+                    function add(key,label,x,y,color){
+                        const p={id:id+'-'+key,team:'off',label,color,hasCrown:false,...xy(x,y)};
                         players.push(p);return p;
                     }
-                    const left=seven?-10:-6,right=-left, trips=seven&&i<2;
-                    const L=add('L','WR',left,0,'#f97316'),C=add('C','SNP',0,0,'#eab308'),R=add('R','WR',right,0,'#16a34a');
-                    const A=seven&&add('A','WR',trips?3:-5,trips?-1:0,'#9333ea'),B=seven&&add('B','WR',trips?6:5,0,'#2563eb');
-                    const Q=add('Q','QB',0,-5,'#111827'),H=add('H','RB',5,-5,'#ef4444');
-                    const tail=new Map();
-                    function route(p,points,style='solid',target){
+                    const trips=seven&&kind==='flood';
+                    const backLeft=['sweep','smash'].includes(kind);
+                    const left=-outer,right=outer;
+                    const L=add('L','WR',left,0,seven?'#f97316':'#16a34a');
+                    const A=seven?add('A','WR',trips?3:-slot,0,'#9333ea'):null;
+                    const C=add('C','SNP',0,0,'#eab308');
+                    const B=seven?add('B','WR',trips?10:slot,0,'#2563eb'):null;
+                    const R=add('R','WR',right,0,seven?'#16a34a':'#2563eb');
+                    const Q=add('Q','QB',0,-5,'#111827');
+                    const H=add('H','RB',backLeft?-5:5,-5,'#ef4444');
+                    function route(p,points,style='solid'){
                         if(!p)return;
-                        const start=tail.get(p)||p,pts=[{x:start.x,y:start.y},...points.map(pair=>xy(...pair))];
-                        if(target)pts.push({x:target.x,y:target.y});
-                        routes.push({id:id+'-r'+routes.length,playerId:p.id,type:'freehand',style,color:p.color,points:pts,...(target?{defenseTargetId:target.id}:{})});
-                        tail.set(p,pts.at(-1));
+                        const s=tail.get(p.id)||p;
+                        const pts=[{x:s.x,y:s.y},...points.map(([x,y])=>xy(x,y))];
+                        routes.push({id:id+'-r'+routes.length,playerId:p.id,type:'freehand',style,color:p.color,points:pts});
+                        tail.set(p.id,pts.at(-1));
                     }
-                    const go=(p,x,y=15)=>route(p,[[x,y]]);
-                    const crown=p=>p.hasCrown=true;
+                    const go=(p,x,y=16)=>route(p,[[x,y]]);
+                    const hitch=(p,x,y=5)=>route(p,[[x,y],[x,y-1.3]]);
+                    const flatRight=()=>route(H,seven?[[8,-2],[15,1],[20,1]]:[[6,-2],[9,1],[10.5,1]]);
+                    const flatLeft=()=>route(H,seven?[[-8,-2],[-15,1],[-20,1]]:[[-6,-2],[-9,1],[-10.5,1]]);
+                    const snapSit=()=>route(C,[[0,4],[-1.5,4]]);
+                    const crown=(...ps)=>ps.filter(Boolean).forEach(p=>p.hasCrown=true);
                     let notes='';
-                    switch(i){
-                    case 0:
-                        route(L,[[left,4],[left+6,10]]);route(R,[[right,5],[right-5,10]]);
-                        route(A,[[3,2],[-2,7]]);route(B,[[6,4],[1,9]]);route(C,[[-3,2],[-6,2]]);route(H,[[8,-2],[10,1]]);
-                        crown(seven?B:L);notes=seven?'Read the middle slant from the blue receiver. Stagger the breaks to keep the three windows separate.':'Hit orange across the middle. The snapper releases left underneath the slant.';break;
-                    case 1:
-                        go(R,right,18);route(seven?B:C,[[seven?6:0,8],[10,8]]);
-                        route(H,[[8,-1],[11,2]]);route(L,[[left,10],[-2,16]]);route(A,[[3,5],[-4,5]]);if(seven)route(C,[[-4,2],[-8,2]]);
-                        crown(seven?B:C);notes='Stretch the right sideline at three depths. Read the eight-yard out first and the RB in the flat second.';break;
-                    case 2:
-                        route(L,[[left,4],[8,4]]);route(R,[[right,5],[-8,5]]);go(C,0,16);
-                        route(A,[[-5,9],[7,9]]);route(B,[[5,10],[-7,10]]);route(H,[[8,-1],[11,1]]);crown(L);
-                        notes='Orange crosses under green. Keep a yard of depth between crossing routes and avoid contact.'+(seven?' Purple and blue cross at nine and ten yards.':'');break;
-                    case 3:
-                        route(R,[[right,seven?6:9],[right-1,seven?4:7]]);route(H,[[8,-1],[11,1]]);
-                        route(L,[[left,11],[left+5,16]]);route(C,[[0,5],[-5,5]]);route(A,[[-5,7],[-10,7]]);route(B,[[5,9],[11,15]]);
-                        crown(seven?B:R);notes=seven?'Read the corner over the short hitch. Throw to blue if the underneath defender stays low.':'Green settles back toward the QB. The RB widens underneath to pull the flat defender outside.';break;
-                    case 4:
-                        go(L,left,17);go(R,right,17);go(A,-5,15);go(B,5,15);if(seven)route(C,[[0,6],[-1,5]]);else go(C,0,16);
-                        route(H,[[7,-2],[10,2]]);crown(seven?A:C);notes='Attack the seam between deep defenders. Use the RB as the short outlet.';break;
-                    case 5:
-                        route(L,[[-4,-5]],'dashed');route(L,[[0,-5]],'handoff');route(L,[[7,-4],[10,0],[10,9]]);
-                        go(R,right,16);go(C,0,10);go(A,-5);go(B,5);route(H,[[3,-2],[-3,3]]);crown(L);
-                        notes='Send orange in motion behind the line. Snap before orange reaches the QB, hand off and turn up the right edge.';break;
-                    case 6:
-                        route(H,[[0,-5]],'handoff');route(H,[[-2,-2],[-2,10]]);route(C,[[2,4],[5,7]]);
-                        go(L,left,14);go(R,right,14);go(A,-5);go(B,5);crown(H);notes='The RB takes the handoff at the QB and cuts just left of the snapper. Receivers release downfield without blocking.';break;
-                    case 7:
-                        route(H,[[6,-6],[3,-6],[0,-5]],'handoff');route(H,[[-5,-3],[-8,1],[-8,11]]);
-                        go(L,left,15);go(R,right,16);route(C,[[0,4],[6,4]]);go(A,-5);go(B,5);crown(H);notes='The RB steps right to sell the sweep, comes back for the handoff and attacks the left edge.';break;
-                    case 8:
-                        route(H,[[0,-5]],'handoff');route(H,[[-3,-5],[-9,-3],[-11,2]]);
-                        route(L,[[-3,-5]],'handoff');
-                        if(seven){route(L,[[2,-5],[8,-3],[11,2]]);route(R,[[2,-5]],'handoff');route(R,[[-5,-4],[-8,1],[-8,10]]);crown(R);}
-                        else{route(L,[[6,-4],[9,1],[9,10]]);go(R,right,14);crown(L);}
-                        go(C,0,12);go(A,-5);go(B,5);notes=seven?'QB to red, red to orange, then orange to green. Keep all three exchanges behind the line. Green finishes left.':'Hand off to red going left. Orange takes the second exchange and turns up the right sideline.';break;
-                    case 9:
-                        if(seven){route(B,[[8,3],[11,8]]);route(R,[[7,4],[3,8]]);go(A,-5,8);route(C,[[0,3],[-4,3]]);}
-                        else{route(R,[[right,4],[11,4]]);go(C,0,9);}
-                        route(L,[[left,5],[-3,8]]);route(H,[[3,-2],[-3,1]]);crown(R);notes=seven?'Blue releases outside and green breaks inside. Stagger the releases and lead green into the gap.':'Green breaks out at four yards. Release as the receiver turns toward the sideline.';break;
-                    case 10:case 11:{
-                        const n=seven?3:2,man=i===11,off=players.filter(p=>p!==Q).sort((a,b)=>a.x-b.x);
-                        for(let j=0;j<n*2;j++){
-                            const deep=j<n,slot=j%n,x=((slot+.5)/n-.5)*25;
-                            const d=add('D'+j,man?'CB':deep?'S':'LB',man?((j+.5)/off.length-.5)*25:x,man?3:deep?10:3,deep?'#2563eb':'#15803d','def');
-                            if(man)route(d,[],'solid',off[j]);
-                            else d.zone={x:(slot+.025)/n,w:.95/n,y:deep?.02:los*.56,h:deep?los*.52-.02:los*.42};
+                    switch(kind){
+                    case 'slant-flat':
+                        go(L,left);if(seven){
+                            hitch(A,-slot,6);
+                            route(R,[[right,3],[10,9]]);
+                            route(B,[[9,1],[20,1.5]]);
+                            route(H,[[4,-2],[4,2]]);
+                            crown(R,B);
+                            notes='Green slants inside; Blue runs the flat below. Read the underneath defender: slant if he widens, flat if he sits inside. Yellow is the safety outlet.';
+                        }else{
+                            route(R,[[right,3],[1,8]]);flatRight();crown(R,H);
+                            notes='Blue slants inside; Red runs the flat. Read the underneath defender: slant if he widens, flat if he sits inside. Yellow is the safety outlet.';
                         }
-                        const rush=add('rush','R',0,7,'#64748b','def');route(rush,[],'solid',Q);
-                        notes=man?'Red rushes the QB. Each remaining X follows the player at the end of its arrow.':'Blue covers the deep '+(seven?'thirds':'halves')+'. Green protects the short zones. Red rushes the QB.';break;}
+                        snapSit();break;
+                    case 'mesh':
+                        if(seven){
+                            go(L,left);go(R,right);
+                            route(A,[[-slot,3],[12,3]]);route(B,[[slot,5],[-12,5]]);
+                            route(C,[[0,8],[1.5,8]]);flatRight();crown(A,B);
+                            notes='Purple crosses at 3 yards, Blue at 5. Run through man coverage; settle in separate zone windows. Avoid contact or intentional picks. Red is the outlet.';
+                        }else{
+                            route(L,[[left,3],[8,3]]);route(R,[[right,5],[-8,5]]);
+                            go(C,0,13);flatRight();crown(L,R);
+                            notes='Green crosses at 3 yards, Blue at 5. Run through man coverage; settle in separate zone windows. Avoid contact or intentional picks. Red is the outlet.';
+                        }
+                        break;
+                    case 'stick':
+                        go(R,right);hitch(L,left,6);flatRight();
+                        if(seven){
+                            route(B,[[slot,5],[slot+2,5]]);hitch(A,-slot,6);snapSit();crown(B,H);
+                            notes='Blue settles at 5 yards while Green clears deep. Red widens to the flat. If the underneath defender widens, hit Blue; otherwise take Red.';
+                        }else{
+                            route(C,[[0,5],[2,5]]);crown(C,H);
+                            notes='Yellow settles at 5 yards while Blue clears deep. Red widens to the flat. If the underneath defender widens, hit Yellow; otherwise take Red.';
+                        }
+                        break;
+                    case 'smash':
+                        hitch(R,right,5);go(L,left);flatLeft();
+                        if(seven){
+                            hitch(A,-slot,6);route(B,[[slot,7],[16,13]]);snapSit();crown(B,R);
+                            notes='Blue runs the corner above Green’s hitch. Against Cover 2, take the corner only if the safety stays inside; if the cornerback drops, hit Green.';
+                        }else{
+                            route(C,[[0,7],[9,13]]);crown(C,R);
+                            notes='Yellow runs the corner above Blue’s hitch. Against Cover 2, take the corner only if the safety stays inside; if the cornerback drops, hit Blue.';
+                        }
+                        break;
+                    case 'flood':
+                        go(R,right,17);hitch(L,left,6);flatRight();
+                        if(seven){
+                            route(B,[[10,8],[21,8]]);route(A,[[3,4],[-6,4]]);snapSit();crown(R,B,H);
+                            notes='Green runs deep, Blue breaks out at 8 yards, Red runs the flat. Read high to low: deep only when open, otherwise Blue or Red. Keep the three levels apart.';
+                        }else{
+                            route(C,[[0,7],[9,7]]);crown(R,C,H);
+                            notes='Blue runs deep, Yellow breaks out at 7 yards, Red runs the flat. Read high to low: deep only when open, otherwise Yellow or Red. Keep the three levels apart.';
+                        }
+                        break;
+                    case 'curl-flat':
+                        go(L,left);flatRight();snapSit();
+                        if(seven){
+                            go(R,right);hitch(A,-slot,5);
+                            route(B,[[slot,8],[slot-1.3,6.5]]);crown(B,H);
+                            notes='Blue turns back at 8 yards, Red stretches the flat, Green clears deep. If the flat defender widens, throw Blue; if he sits underneath, throw Red.';
+                        }else{
+                            route(R,[[right,8],[right-1.3,6.5]]);crown(R,H);
+                            notes='Blue turns back at 8 yards while Red stretches the flat. If the flat defender widens, throw Blue; if he sits underneath, throw Red. Yellow is the middle outlet.';
+                        }
+                        break;
+                    case 'quick-outs':
+                        if(seven){
+                            go(L,left,16);go(R,right,16);
+                            route(A,[[-slot,5],[-16,5]]);route(B,[[slot,5],[16,5]]);
+                            crown(A,B);
+                            notes='Purple and Blue run five-yard outs under deep clear-outs. Pick the side with outside leverage before the snap; throw on the break. Yellow sits in the middle.';
+                        }else{
+                            route(L,[[left,4],[-10.5,4]]);route(R,[[right,4],[10.5,4]]);
+                            crown(L,R);
+                            notes='Green and Blue run four-yard outs. Pick the side with outside leverage before the snap; throw on the break. Yellow sits in the middle.';
+                        }
+                        snapSit();route(H,[[4,-2],[4,1]]);break;
+                    case 'verticals':
+                        go(L,left,18);go(R,right,18);flatRight();
+                        if(seven){
+                            go(A,-slot,17);go(B,slot,17);snapSit();crown(A,B,H);
+                            notes='Four vertical routes stretch deep coverage. Read the two inside seams against two-high safeties; throw only into a clear window. Red is the quick outlet.';
+                        }else{
+                            go(C,0,17);crown(C,H);
+                            notes='Three vertical routes stretch deep coverage. Read Yellow up the middle seam when available; take Red in the flat rather than forcing a deep ball.';
+                        }
+                        break;
+                    case 'inside':
+                        route(H,[[0,-5]],'handoff');
+                        route(H,[[-2.5,-2],[-3,2],[-3,11]]);
+                        go(L,left,14);go(R,right,14);go(A,-slot,15);go(B,slot,15);
+                        route(C,[[0,3],[3,5]]);crown(H);
+                        notes='Red takes one clean handoff behind the line and cuts just left of the snapper. Receivers release to draw coverage; no blocking. Avoid no-run zones.';
+                        break;
+                    case 'sweep':
+                        route(H,[[0,-5]],'handoff');
+                        route(H,seven?[[7,-4],[16,-2],[19,2],[19,12]]:[[5,-4],[9,-2],[10,2],[10,10]]);
+                        go(L,left,15);go(R,right,15);go(A,-slot,14);go(B,slot,14);
+                        route(C,[[0,4],[-3,6]]);crown(H);
+                        notes='Red starts left of the QB, takes one handoff and attacks the right edge. Turn upfield if the edge stays wide. No blocking; avoid no-run zones.';
+                        break;
+                    case 'jet':{
+                        const J=seven?A:L;
+                        route(J,[[-3,-5]],'dashed');
+                        route(J,[[0,-5]],'handoff');
+                        route(J,seven?[[7,-4],[16,-2],[19,2],[19,12]]:[[5,-4],[9,-2],[10,2],[10,10]]);
+                        if(seven){go(L,left,15);go(B,slot,13);}
+                        go(R,right,15);route(C,[[0,4],[-3,6]]);
+                        route(H,[[5,-2],[5,6]]);crown(J);
+                        notes=(seven?'Purple':'Green')+' motions behind the QB, takes one handoff and turns up the right edge. Run full speed through the exchange. No blocking; avoid no-run zones.';
+                        break;
                     }
-                    const pl={id,format,title,notes,category:category[i],players,routes,labels:[],fieldWidth:25,fieldLength:20,losFraction:.76,showEndZone:end,showDefense:i>=10,defenseScheme:i===10?'Cover '+(seven?3:2):'Man-to-man'};
+                    case 'counter':
+                        route(H,[[6,-5.5],[3,-6],[0,-5]],'handoff');
+                        route(H,seven?[[-7,-3],[-16,-1],[-19,3],[-19,12]]:[[-5,-3],[-9,-1],[-10,3],[-10,10]]);
+                        go(L,left,15);go(R,right,15);go(A,-slot,14);go(B,slot,14);
+                        route(C,[[0,4],[3,6]]);crown(H);
+                        notes='Red takes a small step right, comes back for one handoff and cuts left away from overpursuit. Everyone else releases without blocking. Avoid no-run zones.';
+                        break;
+                    }
+                    const pl={id,format,title,notes,category,players,routes,labels:[],fieldWidth:width,fieldLength:length,losFraction:.76,showEndZone:false,showDefense:false,defenseScheme:'Custom zone'};
                     starterPlays.set(id,pl);ids.push(id);
-                });
+                }
                 starterBooks.push({id:prefix,format,name:format+' Starter Playbook',playIds:ids});
                 for(let i=0;i<2;i++)starterBands.push({id:prefix+'-band-'+i,name:format+' Starter Armband '+(i+1),offset:i*6,playIds:ids.slice(i*6,i*6+6)});
             }
