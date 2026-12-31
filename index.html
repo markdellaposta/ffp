@@ -70,6 +70,11 @@
         @media (min-width: 768px) { #canvasContainer { height: 540px; } }
         #fieldCanvas { touch-action: none !important; position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .cursor-move-tool { cursor: grab; } .cursor-draw-tool { cursor: crosshair; } .cursor-erase-tool { cursor: not-allowed; }
+    .play-reorder-handle{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;border:2px solid #27272a;border-radius:8px;background:#fff;color:#27272a;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    .play-reorder-handle:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+    .play-reorder-handle:active{cursor:grabbing}
+    .play-reorder-active{opacity:.65;outline:2px dashed #27272a;outline-offset:-3px;background:#f4f4f0!important}
+    #pbDetailPlaysList.reordering{user-select:none;-webkit-user-select:none;cursor:grabbing}
     #pbDetailActions > button { flex: 0 0 auto; white-space: nowrap; }
     
 #viewDesigner.focus-field {position:fixed;inset:0;z-index:40;background:#fcfcfa;padding:6px;gap:5px;overflow:hidden;}
@@ -164,7 +169,7 @@
             <div id="designerTopControls" class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-zinc-900 pb-2.5">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" class="back-home-btn marker-btn px-3 py-1 font-marker text-xs sm:text-sm">← Home</button>
-                    <input id="playNameInput" type="text" maxlength="50" value="New Play" class="marker-input px-2.5 py-1 text-base font-marker w-36 sm:w-48"><button type="button" id="savePlayBtn" class="marker-btn-dark px-3.5 py-1 font-marker text-xs sm:text-sm">Save Play</button>
+                    <input id="playNameInput" type="text" maxlength="50" value="New Play" autocapitalize="off" class="marker-input px-2.5 py-1 text-base font-hand w-36 sm:w-48"><button type="button" id="savePlayBtn" class="marker-btn-dark px-3.5 py-1 font-marker text-xs sm:text-sm">Save Play</button>
                     <select id="playCategorySelect" class="marker-input px-2 py-1 text-sm font-hand font-bold">
                         <option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option><option>Defense</option>
                     </select>
@@ -191,13 +196,13 @@
                             <path d="M18 12.5a1.5 1.5 0 0 1 2 1.4V16.5a4.5 4.5 0 0 1-4.5 4.5H12a5.5 5.5 0 0 1-4.8-2.8l-1.9-3.4a1.5 1.5 0 0 1 2.2-2L9 14"/>
                         </svg>
                     </button>
-                    <button type="button" data-tool="freehand" title="Draw route" aria-label="Draw route" class="tool-btn tool-active flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
+                    <button type="button" data-tool="freehand" title="Freehand route" aria-label="Freehand route" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
                         <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 16c2-4 4-4 6 0s4 4 6 0 3-5 5-7"/>
                             <path d="M16 9h4v4"/>
                         </svg>
                     </button>
-                    <button type="button" data-tool="line" title="Straight Arrow Route (5° angle snap)" aria-label="Straight arrow" class="tool-btn flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
+                    <button type="button" data-tool="line" title="Straight Arrow Route (5° angle snap)" aria-label="Straight arrow" class="tool-btn tool-active flex-1 min-w-[46px] sm:min-w-[54px] h-10 sm:h-11 px-2.5 rounded-lg border-2 border-zinc-900 bg-white text-sm font-marker shrink-0 flex items-center justify-center">
                         <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 18L19 5"/>
                             <path d="M12.5 5H19v6.5"/>
@@ -281,11 +286,11 @@
         <div class="marker-card bg-[#fcfcfa] w-full max-w-md p-5">
             <div class="flex items-center justify-between mb-3"><h3 class="font-marker text-2xl">Save Play</h3><button type="button" id="savePlayModalClose" class="marker-btn px-2 py-0.5 text-xs font-marker">✕</button></div>
             <div class="flex flex-col gap-3 mb-4">
-                <input id="savePlayTitleInput" type="text" maxlength="50" class="marker-input px-3 py-2 text-lg font-hand">
+                <input id="savePlayTitleInput" type="text" maxlength="50" autocapitalize="off" class="marker-input px-3 py-2 text-lg font-hand">
                 <select id="savePlayTypeSelect" class="marker-input px-3 py-2 text-lg font-hand"><option>Pass</option><option>Run</option><option>Trick</option><option>RPO</option><option>Red Zone</option><option>Defense</option></select>
                 <textarea id="savePlayNotesInput" rows="3" class="marker-input lined-notes px-3 py-2 text-base font-hand resize-none"></textarea>
             </div>
-            <div class="flex justify-end gap-2"><button type="button" id="savePlayModalCancel" class="marker-btn px-3.5 py-1.5 font-marker text-sm">Cancel</button><button type="button" id="savePlayModalConfirm" class="marker-btn-dark px-4 py-1.5 font-marker text-sm">Save to Saved Plays</button></div>
+            <div id="saveConflict" hidden class="marker-card p-3 mb-3 font-hand space-y-2" role="group" aria-label="Play name already exists"><p id="saveConflictText" role="status"></p><select id="saveConflictChoice" class="marker-input w-full p-2" aria-label="Choose existing play to replace"></select><div class="flex gap-2"><button type="button" id="saveConflictRename" class="marker-btn flex-1 px-2 py-2">Rename</button><button type="button" id="saveConflictOverwrite" class="marker-btn-dark flex-1 px-2 py-2">Save Over</button></div></div><div class="flex justify-end gap-2"><button type="button" id="savePlayModalCancel" class="marker-btn px-3.5 py-1.5 font-marker text-sm">Cancel</button><button type="button" id="savePlayModalConfirm" class="marker-btn-dark px-4 py-1.5 font-marker text-sm">Save to Saved Plays</button></div>
         </div>
     </div>
 
@@ -318,7 +323,7 @@
                     <button type="button" id="pbDetailExportPdfBtn" class="marker-btn-dark px-3 py-1 text-xs font-marker">Export Playbook PDF</button><button id="shareOpenBook" class="marker-btn px-3 py-1 text-xs font-marker">Share PDF</button><button id="pbWristband" class="marker-btn px-3 py-1 text-xs font-marker">QB Wristband</button>
                 </div>
             </div>
-            <div id="pbDetailPlaysList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1"></div>
+            <p id="pbReorderStatus" class="sr-only" aria-live="polite"></p><div id="pbDetailPlaysList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1"></div>
         </div>
     </div>
 
@@ -413,7 +418,7 @@
             const savePlayTitleInput = $('savePlayTitleInput'), savePlayTypeSelect = $('savePlayTypeSelect'), savePlayNotesInput = $('savePlayNotesInput');
 
             let savedPlays = [], playbooks = [], editingSavedPlayId = null, editingPlaybookId = null, viewingPlaybookId = null, editingPlayerId = null, selectedModalColor = '#ffffff';
-            let state = { format: '5v5', fieldLength: 20, fieldWidth:25, showDefense: false, defenseScheme:'Custom zone', showEndZone: false, tool: 'freehand', routeColor: '#111827', routeStyle: 'solid', players: [], routes: [], labels: [], history: [] };
+            let state = { format: '5v5', fieldLength: 20, fieldWidth:25, showDefense: false, defenseScheme:'Custom zone', showEndZone: false, tool: 'line', routeColor: '#111827', routeStyle: 'solid', players: [], routes: [], labels: [], history: [] };
             let draggingPlayer = null, dragStartPos = null, dragOffset = { x: 0, y: 0 }, didDragPlayer = false;
             let currentRoute = null, isErasing = false, eraseSnapshotPushed = false, snapIndicator = null;
 
@@ -571,7 +576,7 @@
                     c.strokeStyle = '#1a1a1a'; c.lineWidth = compact ? 2.2 : 3; c.beginPath(); c.moveTo(0, topLimit); c.lineTo(w, topLimit); c.stroke();
                 }
                 c.save(); c.strokeStyle = '#1a1a1a'; c.lineWidth = compact ? 2.6 : 3.5; c.setLineDash([12, 8]); c.beginPath(); c.moveTo(0, losY); c.lineTo(w, losY); c.stroke(); c.restore();
-                if (header) { c.fillStyle = '#fff'; c.fillRect(0, 0, w, 46); c.fillStyle = '#1a1a1a'; c.font = '18px "Permanent Marker", cursive'; c.fillText(header.title || 'Untitled', 16, 29); }
+                if (header) { c.fillStyle = '#fff'; c.fillRect(0, 0, w, 46); c.fillStyle = '#1a1a1a'; c.font = 'bold 18px "Patrick Hand", cursive'; c.fillText(header.title || 'Untitled', 16, 29); }
             }
 
             function drawArrowhead(c, x1, y1, x2, y2, color, size) {
@@ -1358,7 +1363,7 @@
             $('closeAnimationExport').onclick=()=>{if(!exportingAnimation)closeModal('animationExportModal');};
             $('shareAnimationFile').onclick=()=>{if(animationFile)shareMedia(animationFile);};
             $('downloadAnimationFile').onclick=()=>{if(!animationFile)return;const url=URL.createObjectURL(animationFile),a=document.createElement('a');a.href=url;a.download=animationFile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);};
-            function exportFrame(spec,width){const out=document.createElement('canvas');out.width=width;const scale=width/spec.w, fieldH=Math.max(2,Math.round(spec.h*scale/2)*2),head=36,foot=34;const bannerH=spec.bannerAt?42:0;out.height=fieldH+head+foot+bannerH;const c=out.getContext('2d',{willReadFrequently:true});return {out,c,draw(t){c.save();c.fillStyle='white';c.fillRect(0,0,out.width,out.height);c.translate(0,head);c.scale(scale,fieldH/spec.h);spec.drawAt(c,t);c.restore();c.fillStyle='#1a1a1a';c.fillRect(0,0,width,head);c.fillStyle='white';c.font='16px "Permanent Marker", sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(spec.title,10,head/2,width*.62);c.textAlign='right';c.font='12px sans-serif';c.fillText([spec.category,spec.recipient].filter(Boolean).join(' • '),width-8,head/2,width*.32);if(bannerH){const v=spec.bannerAt(t);if(v){c.fillStyle=v.color;c.fillRect(5,head+fieldH+3,width-10,bannerH-6);c.fillStyle=getContrastText(v.color);c.font='18px "Permanent Marker", cursive';c.textAlign='center';c.textBaseline='middle';c.fillText(v.label,width/2,head+fieldH+bannerH/2,width-22);}}drawExportFooter(c,0,head+fieldH+bannerH,width,foot);}};}
+            function exportFrame(spec,width){const out=document.createElement('canvas');out.width=width;const scale=width/spec.w, fieldH=Math.max(2,Math.round(spec.h*scale/2)*2),head=36,foot=34;const bannerH=spec.bannerAt?42:0;out.height=fieldH+head+foot+bannerH;const c=out.getContext('2d',{willReadFrequently:true});return {out,c,draw(t){c.save();c.fillStyle='white';c.fillRect(0,0,out.width,out.height);c.translate(0,head);c.scale(scale,fieldH/spec.h);spec.drawAt(c,t);c.restore();c.fillStyle='#1a1a1a';c.fillRect(0,0,width,head);c.fillStyle='white';c.font='bold 18px "Patrick Hand", sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(spec.title,10,head/2,width*.62);c.textAlign='right';c.font='12px sans-serif';c.fillText([spec.category,spec.recipient].filter(Boolean).join(' • '),width-8,head/2,width*.32);if(bannerH){const v=spec.bannerAt(t);if(v){c.fillStyle=v.color;c.fillRect(5,head+fieldH+3,width-10,bannerH-6);c.fillStyle=getContrastText(v.color);c.font='18px "Permanent Marker", cursive';c.textAlign='center';c.textBaseline='middle';c.fillText(v.label,width/2,head+fieldH+bannerH/2,width-22);}}drawExportFooter(c,0,head+fieldH+bannerH,width,foot);}};}
             // Self-contained GIF89a encoder, fixed 3-3-2 RGB palette; periodic clear codes keep LZW at 9 bits.
             async function makeAnimationGif(spec){const f=exportFrame(spec,480),w=f.out.width,h=f.out.height,parts=[];const bytes=(...a)=>parts.push(Uint8Array.from(a));const word=n=>bytes(n&255,n>>8&255);const ascii=s=>bytes(...Array.from(s,c=>c.charCodeAt(0)));ascii('GIF89a');word(w);word(h);bytes(247,0,0);const palette=[];for(let i=0;i<256;i++)palette.push(Math.round((i>>5)*255/7),Math.round(((i>>2)&7)*255/7),Math.round((i&3)*255/3));bytes(...palette);bytes(33,255,11);ascii('NETSCAPE2.0');bytes(3,1,0,0,0);const count=Math.ceil(spec.duration/100)+1;for(let k=0;k<count;k++){f.draw(Math.min(spec.duration,k*100));const data=f.c.getImageData(0,0,w,h).data;bytes(33,249,4,4,k===count-1?60:10,0,0,0,44);word(0);word(0);word(w);word(h);bytes(0,8);const packed=new Uint8Array(Math.ceil((w*h+Math.ceil(w*h/200)+2)*9/8)+4);let pos=0,acc=0,bits=0;function emit(n){acc|=n<<bits;bits+=9;while(bits>=8){packed[pos++]=acc&255;acc>>>=8;bits-=8;}}for(let i=0;i<w*h;i++){if(i%200===0)emit(256);const j=i*4;emit((data[j]&224)|((data[j+1]&224)>>3)|(data[j+2]>>6));}emit(257);if(bits)packed[pos++]=acc&255;for(let j=0;j<pos;j+=255){const block=packed.subarray(j,Math.min(pos,j+255));bytes(block.length);parts.push(block);}bytes(0);$('exportAnimationStatus').textContent=`Creating GIF… ${Math.round((k+1)/count*100)}%`;await new Promise(r=>setTimeout(r,0));}bytes(59);return new Blob(parts,{type:'image/gif'});}
             async function makeAnimationVideo(spec){const f=exportFrame(spec,960);if(!f.out.captureStream||!window.MediaRecorder)throw Error('Video recording is unavailable in this browser. Try GIF.');const mime=['video/mp4','video/mp4;codecs=avc1.42001E'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error('MP4 recording is unavailable in this browser. Try GIF.');f.draw(0);const stream=f.out.captureStream(30);let rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});const chunks=[];const result=new Promise((resolve,reject)=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onerror=()=>reject(Error('Video recording failed'));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||mime}));});rec.start();const start=performance.now();await new Promise(resolve=>{function tick(now){if(rec.state==='inactive'){resolve();return;}const t=Math.max(0,now-start);f.draw(Math.min(spec.duration,t));$('exportAnimationStatus').textContent=`Recording… ${Math.min(100,Math.round(t/spec.duration*100))}%`;if(t<spec.duration+500)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});if(rec.state!=='inactive')rec.stop();return await result;}finally{stream.getTracks().forEach(t=>t.stop());}}
@@ -1400,7 +1405,7 @@
                 c.font = 'bold 17px "Permanent Marker", cursive';
                 const catW = cat ? c.measureText(cat).width + 24 : 0;
                 c.fillStyle = '#d4d4d8'; c.fillText(cat, w - 22, headerH / 2);
-                c.textAlign = 'left'; c.fillStyle = '#ffffff'; c.font = 'bold 24px "Permanent Marker", cursive';
+                c.textAlign = 'left'; c.fillStyle = '#ffffff'; c.font = 'bold 24px "Patrick Hand", cursive';
                 c.fillText(pl.title || 'Untitled', 22, headerH / 2, w - 44 - catW);
                 c.strokeStyle = '#1a1a1a'; c.lineWidth = 3;
                 c.strokeRect(1.5, 1.5, w - 3, h - footerH - 3);
@@ -1551,7 +1556,7 @@ function cleanStroke(route,w,h,joined){
                     c.font = `bold ${catFontSize}px "Permanent Marker", cursive`;
                     const catW = catText ? c.measureText(catText).width + padX : 0;
 
-                    c.font = `bold ${fontSize}px "Permanent Marker", cursive`;
+                    c.font = `bold ${fontSize}px "Patrick Hand", cursive`;
                     c.fillStyle = '#ffffff';
                     c.fillText(
                         pl ? (pl.title || 'Untitled') : 'Open Slot',
@@ -1709,7 +1714,7 @@ function cleanStroke(route,w,h,joined){
                 if(mode==='favorite')list=list.filter(p=>organizer.favorites.includes(p.id));
                 if(mode==='recent')list=orderByIds(list.filter(p=>organizer.recent.includes(p.id)),organizer.recent);
                 savedPlaysCountBadge.textContent = `${list.length} plays`;
-                savedPlaysGrid.innerHTML = list.length ? list.map(pl => `<div class="marker-card p-3 flex flex-col gap-2"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-36 object-contain border-2 border-zinc-900 rounded bg-white"><div class="flex justify-between gap-2 items-center"><div class="font-marker text-lg">${esc(pl.title)} <span class="font-hand text-xs">${esc(pl.format)}</span></div><button type="button" data-favorite="${pl.id}" aria-label="Toggle favorite" aria-pressed="${organizer.favorites.includes(pl.id)}" class="marker-btn px-2 py-1 text-lg">${organizer.favorites.includes(pl.id)?'★':'☆'}</button></div><div class="flex flex-wrap gap-1.5"><button type="button" data-load="${pl.id}" class="marker-btn-dark px-2.5 py-1 text-xs font-marker">Edit</button><button type="button" data-copy="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button><button type="button" data-png="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">3×2 PNG</button><button type="button" data-share-play="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PNG</button><button type="button" data-del="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('') : `<div class="col-span-full marker-card p-8 text-center font-hand text-xl text-zinc-600">No matching plays. Change the filters or create a new play.</div>`;
+                savedPlaysGrid.innerHTML = list.length ? list.map(pl => `<div class="marker-card p-3 flex flex-col gap-2"><img src="${renderPlayToCanvas(pl, 450, 300).toDataURL()}" class="w-full h-36 object-contain border-2 border-zinc-900 rounded bg-white"><div class="flex justify-between gap-2 items-center"><div class="font-hand font-bold text-lg">${esc(pl.title)} <span class="font-hand text-xs">${esc(pl.format)}</span></div><button type="button" data-favorite="${pl.id}" aria-label="Toggle favorite" aria-pressed="${organizer.favorites.includes(pl.id)}" class="marker-btn px-2 py-1 text-lg">${organizer.favorites.includes(pl.id)?'★':'☆'}</button></div><div class="flex flex-wrap gap-1.5"><button type="button" data-load="${pl.id}" class="marker-btn-dark px-2.5 py-1 text-xs font-marker">Edit</button><button type="button" data-copy="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button><button type="button" data-png="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">3×2 PNG</button><button type="button" data-share-play="${pl.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PNG</button><button type="button" data-del="${pl.id}" class="marker-btn px-2.5 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button></div></div>`).join('') : `<div class="col-span-full marker-card p-8 text-center font-hand text-xl text-zinc-600">No matching plays. Change the filters or create a new play.</div>`;
                 savedPlaysGrid.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>{const id=b.dataset.favorite, favorites=organizer.favorites.includes(id)?organizer.favorites.filter(x=>x!==id):[...organizer.favorites,id];if(saveOrganizer({...organizer,favorites}))renderSavedPlays();});
                 savedPlaysGrid.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => {
                     const pl = savedPlays.find(x => x.id === b.dataset.load); if (!pl) return;
@@ -1820,14 +1825,82 @@ function cleanStroke(route,w,h,joined){
                 if(!writeStorage(PLAYBOOKS_KEY,books)){if(copies.length)writeStorage(SAVED_PLAYS_KEY,savedPlays);return;}
                 savedPlays=next;playbooks=books;renderPlaybooks();showToast('Editable playbook saved');
             }
+            function reorderVisiblePlays(all,visible){
+                const set=new Set(visible);let i=0;return all.map(id=>set.has(id)?visible[i++]:id);
+            }
+            function setupPlayDrag(grid,onCommit){
+                let drag=null,raf=0;
+                const cards=()=>Array.from(grid.querySelectorAll('[data-play-order]'));
+                const ids=()=>cards().map(c=>c.dataset.playOrder);
+                const renumber=()=>cards().forEach((card,i)=>card.querySelector('[data-play-number]').textContent=(i+1)+'. ');
+                const moveTo=(card,target)=>{
+                    if(card===target)return;const list=cards(),from=list.indexOf(card),to=list.indexOf(target);if(from<0||to<0)return;
+                    if(from<to)target.after(card);else target.before(card);renumber();
+                };
+                function atPointer(){
+                    if(!drag?.active)return;
+                    const rect=grid.getBoundingClientRect();
+                    if(drag.x<rect.left||drag.x>rect.right||drag.y<rect.top||drag.y>rect.bottom)return;
+                    const target=document.elementFromPoint(drag.x,drag.y)?.closest('[data-play-order]');
+                    if(target&&target.parentElement===grid&&target!==drag.card)moveTo(drag.card,target);
+                }
+                function tick(){
+                    raf=0;if(!drag?.active)return;
+                    const r=grid.getBoundingClientRect();let speed=0;
+                    if(drag.y<r.top+55)speed=-Math.min(24,Math.max(0,(r.top+55-drag.y)/3));
+                    else if(drag.y>r.bottom-55)speed=Math.min(24,Math.max(0,(drag.y-r.bottom+55)/3));
+                    if(speed){grid.scrollTop+=speed;atPointer();}
+                    raf=requestAnimationFrame(tick);
+                }
+                function finish(e,cancel=false){
+                    if(!drag||e.pointerId!==drag.id)return;
+                    const old=drag;drag=null;cancelAnimationFrame(raf);raf=0;
+                    old.card.classList.remove('play-reorder-active');grid.classList.remove('reordering');
+                    try{if(grid.hasPointerCapture(old.id))grid.releasePointerCapture(old.id);}catch{}
+                    if(cancel){const map=new Map(cards().map(c=>[c.dataset.playOrder,c]));old.before.forEach(id=>grid.append(map.get(id)));renumber();return;}
+                    const after=ids();if(old.active&&after.some((id,i)=>id!==old.before[i]))onCommit(after,old.card.dataset.playOrder);
+                }
+                grid.onpointerdown=e=>{
+                    const handle=e.target.closest('[data-play-grip]');if(!handle||e.button!==0||!e.isPrimary||drag)return;
+                    e.preventDefault();const card=handle.closest('[data-play-order]');
+                    drag={id:e.pointerId,card,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,before:ids(),active:false};
+                    try{grid.setPointerCapture(e.pointerId);}catch{}
+                };
+                grid.onpointermove=e=>{
+                    if(!drag||e.pointerId!==drag.id)return;
+                    drag.x=e.clientX;drag.y=e.clientY;
+                    if(!drag.active&&Math.hypot(drag.x-drag.startX,drag.y-drag.startY)<5)return;
+                    e.preventDefault();
+                    if(!drag.active){drag.active=true;drag.card.classList.add('play-reorder-active');grid.classList.add('reordering');raf=requestAnimationFrame(tick);}
+                    atPointer();
+                };
+                grid.onpointerup=e=>finish(e);grid.onpointercancel=e=>finish(e,true);grid.onlostpointercapture=e=>finish(e,true);
+                grid.onkeydown=e=>{
+                    const handle=e.target.closest('[data-play-grip]');if(!handle||drag)return;
+                    const card=handle.closest('[data-play-order]'),list=cards(),i=list.indexOf(card);let j=i;
+                    if(['ArrowUp','ArrowLeft'].includes(e.key))j=i-1;else if(['ArrowDown','ArrowRight'].includes(e.key))j=i+1;else if(e.key==='Home')j=0;else if(e.key==='End')j=list.length-1;else return;
+                    e.preventDefault();if(j<0||j>=list.length||j===i)return;moveTo(card,list[j]);onCommit(ids(),card.dataset.playOrder,true);
+                };
+            }
             function showBookDetail(id){
                 const pb=bookById(id);if(!pb)return;viewingPlaybookId=id;const locked=lockedBook(id);
                 $('pbDetailDeleteBtn').hidden=locked;$('pbDetailEditPlaysBtn').hidden=locked;
                 pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name;pbDetailMeta.textContent=pb.format+' • '+pb.playIds.filter(playById).length+' plays • '+Math.ceil(pb.playIds.filter(playById).length/12)+' PDF page(s)';
                 const ordered=pb.playIds.map(playById).filter(Boolean);
-                pbDetailPlaysList.innerHTML=ordered.map((pl,i)=>`<div class="border-2 border-zinc-900 rounded p-2 bg-white"><button type="button" data-board="${i}" class="w-full"><img alt="" src="${renderPlayToCanvas(pl,450,300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-marker text-sm mt-1">${i+1}. ${esc(pl.title)}</div></button><div class="flex justify-end mt-1">${moveButtons('book-play-move',pl.id,i,ordered.length)}${locked?'':`<button type="button" data-remove-book-play="${esc(pl.id)}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700 ml-2" aria-label="Remove ${esc(pl.title)} from playbook">Remove</button>`}</div></div>`).join('');
-                pbDetailPlaysList.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>{closeModal('playbookDetailModal');loadBoard(ordered[Number(btn.dataset.board)]);});
-                pbDetailPlaysList.querySelectorAll('[data-book-play-move]').forEach(btn=>btn.onclick=()=>{const ids=moveId(pb.playIds,btn.dataset.bookPlayMove,Number(btn.dataset.delta));if(locked){if(!saveOrganizer({...organizer,starterBookPlays:{...organizer.starterBookPlays,[id]:ids}}))return;}else{const next=playbooks.map(b=>b.id===id?{...b,playIds:ids}:b);if(!writeStorage(PLAYBOOKS_KEY,next))return;playbooks=next;}showBookDetail(id);});
+                pbDetailPlaysList.innerHTML=ordered.map((pl,i)=>`<div data-play-order="${esc(pl.id)}" class="border-2 border-zinc-900 rounded p-2 bg-white"><button type="button" data-board="${esc(pl.id)}" class="w-full"><img alt="" draggable="false" src="${renderPlayToCanvas(pl,450,300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-hand font-bold text-base mt-1"><span data-play-number>${i+1}. </span>${esc(pl.title)}</div></button><div class="flex justify-end items-center gap-2 mt-1"><button type="button" data-play-grip class="play-reorder-handle" title="Drag to reorder" aria-label="Reorder ${esc(pl.title)}. Drag or use arrow keys."><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="5" r="1.7"/><circle cx="15" cy="5" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="19" r="1.7"/><circle cx="15" cy="19" r="1.7"/></svg></button>${locked?'':`<button type="button" data-remove-book-play="${esc(pl.id)}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700" aria-label="Remove ${esc(pl.title)} from playbook">Remove</button>`}</div></div>`).join('');
+                pbDetailPlaysList.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>{closeModal('playbookDetailModal');loadBoard(playById(btn.dataset.board));});
+                setupPlayDrag(pbDetailPlaysList,(visible,moved,keyboard=false)=>{
+                    const current=bookById(id);if(!current)return;
+                    const scroll=pbDetailPlaysList.scrollTop,expected=current.playIds.filter(playById);
+                    if(expected.length!==visible.length||expected.some(id=>!visible.includes(id))||visible.some(id=>!expected.includes(id))){showBookDetail(id);pbDetailPlaysList.scrollTop=scroll;showToast('Playbook changed. Try reordering again.');return;}
+                    const nextIds=reorderVisiblePlays(current.playIds,visible);
+                    let ok;
+                    if(locked)ok=saveOrganizer({...organizer,starterBookPlays:{...organizer.starterBookPlays,[id]:nextIds}});
+                    else{const next=playbooks.map(b=>b.id===id?{...b,playIds:nextIds}:b);ok=writeStorage(PLAYBOOKS_KEY,next);if(ok)playbooks=next;}
+                    showBookDetail(id);pbDetailPlaysList.scrollTop=scroll;
+                    if(ok)$('pbReorderStatus').textContent='Play moved to position '+(visible.indexOf(moved)+1)+'.';
+                    if(keyboard){const card=Array.from(pbDetailPlaysList.querySelectorAll('[data-play-order]')).find(c=>c.dataset.playOrder===moved);card?.querySelector('[data-play-grip]')?.focus({preventScroll:true});}
+                });
                 pbDetailPlaysList.querySelectorAll('[data-remove-book-play]').forEach(btn=>btn.onclick=()=>{
                     if(locked)return;
                     const playId=btn.dataset.removeBookPlay;
@@ -1938,27 +2011,43 @@ function cleanStroke(route,w,h,joined){
             $('pbViewCreateBtn')?.addEventListener('click', () => openCreatePlaybookModal(null));
             document.querySelectorAll('.back-home-btn').forEach(b => b.addEventListener('click', () => showView('landing')));
 
-            $('savePlayBtn')?.addEventListener('click', () => { savePlayTitleInput.value = (playNameInput.value || 'Untitled Play').trim() || 'Untitled Play'; savePlayTypeSelect.value = playCategorySelect.value; savePlayNotesInput.value = coachingNotes.value; openModal('savePlayModal'); });
+            $('savePlayBtn')?.addEventListener('click', () => { savePlayTitleInput.value = (playNameInput.value || 'Untitled Play').trim() || 'Untitled Play'; savePlayTypeSelect.value = playCategorySelect.value; savePlayNotesInput.value = coachingNotes.value; hideSaveConflict(); openModal('savePlayModal'); });
             $('savePlayModalClose')?.addEventListener('click', () => closeModal('savePlayModal'));
             $('savePlayModalCancel')?.addEventListener('click', () => closeModal('savePlayModal'));
-            $('savePlayModalConfirm')?.addEventListener('click', () => {
-                const title = (savePlayTitleInput.value || 'Untitled Play').trim() || 'Untitled Play';
-                const original = savedPlays.find(p => p.id === editingSavedPlayId);
-                const renamed = !!original && original.title !== title;
-                let targetId = original && !renamed ? original.id : null;
-                const matches = savedPlays.filter(p => p.id !== original?.id && p.title.trim().toLowerCase() === title.toLowerCase());
-                if (!targetId && matches.length > 1) { showToast('Multiple plays have this name. Choose a unique name.'); return; }
-                if (!targetId && matches.length === 1) {
-                    if (!confirm('A play named "' + title + '" already exists. Overwrite that play?')) return;
-                    targetId = matches[0].id;
+            const normalizedPlayName=name=>String(name||'').trim().toLowerCase();
+            function saveTarget(plays,originalId,title,format){
+                const original=plays.find(p=>p.id===originalId), same=original&&original.format===format&&normalizedPlayName(original.title)===normalizedPlayName(title);
+                return {targetId:same?original.id:null,matches:same?[]:plays.filter(p=>p.id!==original?.id&&p.format===format&&normalizedPlayName(p.title)===normalizedPlayName(title)),renamed:!!original&&!same};
+            }
+            function hideSaveConflict(){$('saveConflict').hidden=true;$('savePlayModalConfirm').hidden=false;}
+            function currentSaveTitle(){return (savePlayTitleInput.value||'Untitled Play').trim()||'Untitled Play';}
+            function requestSave(){
+                const title=currentSaveTitle(),decision=saveTarget(savedPlays,editingSavedPlayId,title,state.format);
+                if(decision.matches.length){
+                    const select=$('saveConflictChoice');select.replaceChildren(...decision.matches.map((p,i)=>new Option(p.title+' — '+(i+1)+(p.updatedAt?' · '+new Date(p.updatedAt).toLocaleDateString():''),p.id)));select.hidden=decision.matches.length===1;
+                    $('saveConflictText').textContent='A '+state.format+' play named "'+title+'" already exists. Replace it or choose a new name.';
+                    $('saveConflict').hidden=false;$('savePlayModalConfirm').hidden=true;$('saveConflictRename').focus();return;
                 }
+                commitPlaySave(title,decision.targetId,decision.renamed);
+            }
+            $('savePlayModalConfirm').onclick=requestSave;
+            savePlayTitleInput.addEventListener('input',hideSaveConflict);
+            $('saveConflictRename').onclick=()=>{hideSaveConflict();savePlayTitleInput.focus();savePlayTitleInput.select();};
+            $('saveConflictOverwrite').onclick=()=>{
+                const title=currentSaveTitle(),decision=saveTarget(savedPlays,editingSavedPlayId,title,state.format),id=$('saveConflictChoice').value;
+                if(!decision.matches.some(p=>p.id===id)){hideSaveConflict();requestSave();return;}
+                commitPlaySave(title,id,decision.renamed);
+            };
+            function commitPlaySave(title,targetId,renamed){
                 const rec = { id: targetId || uid(), title, category: savePlayTypeSelect.value, notes: savePlayNotesInput.value, format: state.format, losFraction: state.losFraction, fieldLength: state.fieldLength, fieldWidth:state.fieldWidth, showDefense: state.showDefense, defenseScheme:state.defenseScheme, showEndZone: state.showEndZone, players: JSON.parse(JSON.stringify(state.players)), routes: JSON.parse(JSON.stringify(state.routes)), labels: JSON.parse(JSON.stringify(state.labels)), updatedAt: Date.now() };
                 const nextPlays = savedPlays.slice(), i = nextPlays.findIndex(p => p.id === rec.id);
                 if (i >= 0) nextPlays[i] = rec; else nextPlays.unshift(rec);
                 if (!writeStorage(SAVED_PLAYS_KEY, nextPlays)) return;
                 savedPlays = nextPlays; editingSavedPlayId = rec.id; playNameInput.value = rec.title; playCategorySelect.value = rec.category; coachingNotes.value = rec.notes;
-                updateEditingBadge(); closeModal('savePlayModal'); showToast(i >= 0 ? 'Play updated' : renamed ? 'Saved as new play — original preserved' : 'Saved to Saved Plays'); clearDraft(); openModal('afterSave');
-            });
+                updateEditingBadge(); hideSaveConflict();closeModal('savePlayModal');const linked=playbooks.some(b=>b.playIds.includes(rec.id));
+                showToast(i>=0?(linked?'Play updated in playbooks':'Play updated'):renamed?'Saved as new play — original preserved':'Saved to Saved Plays');clearDraft();
+                if(!(i>=0&&linked))openModal('afterSave');
+            }
 $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snapshot());};
 
             $('createPlaybookModalClose')?.addEventListener('click', () => closeModal('createPlaybookModal'));
@@ -2035,7 +2124,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                         sctx.font = `bold ${catFontSize}px "Permanent Marker", cursive`;
                         const catW = catText ? sctx.measureText(catText).width + padX : 0;
 
-                        sctx.font = `bold ${fontSize}px "Permanent Marker", cursive`;
+                        sctx.font = `bold ${fontSize}px "Patrick Hand", cursive`;
                         sctx.fillStyle = '#ffffff';
                         sctx.fillText(pl.title || 'Untitled', x + padX + numW, y + headerH / 2 + 1, Math.max(40, w - padX * 2 - numW - catW));
 
@@ -2140,7 +2229,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             $('clearConfirmYes')?.addEventListener('click', () => { pushHistory(); state.routes = []; state.labels = []; closeModal('clearConfirmModal'); render(); });
 
             document.querySelectorAll('.tool-btn').forEach(btn => btn.addEventListener('click', () => { state.tool = btn.dataset.tool; document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('tool-active')); btn.classList.add('tool-active'); canvas.className = state.tool === 'move' ? 'cursor-move-tool' : state.tool === 'erase' ? 'cursor-erase-tool' : 'cursor-draw-tool'; snapIndicator = null; render(); }));
-            document.querySelectorAll('.style-btn').forEach(btn => btn.addEventListener('click', () => { state.routeStyle = btn.dataset.style; document.querySelectorAll('.style-btn').forEach(b => b.className = 'style-btn h-full px-2.5 text-sm font-bold text-zinc-800'); btn.className = 'style-btn h-full px-2.5 text-sm font-bold bg-zinc-900 text-white'; if (state.tool !== 'freehand' && state.tool !== 'line') document.querySelector('[data-tool="freehand"]').click(); }));
+            document.querySelectorAll('.style-btn').forEach(btn => btn.addEventListener('click', () => { state.routeStyle = btn.dataset.style; document.querySelectorAll('.style-btn').forEach(b => b.className = 'style-btn h-full px-2.5 text-sm font-bold text-zinc-800'); btn.className = 'style-btn h-full px-2.5 text-sm font-bold bg-zinc-900 text-white'; if(state.tool!=='line')document.querySelector('[data-tool="line"]').click(); }));
             document.querySelectorAll('.style-btn').forEach(btn => {
                 let timer, tip;
                 const clear = () => { clearTimeout(timer); if (tip) { tip.remove(); tip = null; } };
@@ -2294,7 +2383,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             $('prefsClose').onclick=()=>closeModal('ffpPrefsModal');
             $('prefsFormat').onchange=()=>{$('prefsWidth').value=defaultWidth($('prefsFormat').value);};
             $('prefsSave').onclick=()=>{const prefs={...organizer.prefs,format:$('prefsFormat').value,length:Number($('prefsLength').value),width:Number($('prefsWidth').value),widthConfigured:true,end:$('prefsEnd').checked,snap:$('prefsSnap').checked,snapConfigured:true};if(saveOrganizer({...organizer,prefs})){closeModal('ffpPrefsModal');showToast('Preferences saved');}};
-            function newPlay(){if(!allowReplaceDraft())return;fieldZoom=1;fieldX=fieldY=0;applyFieldView();const prefs=organizer.prefs;state.format=prefs.format;editingSavedPlayId=null;playNameInput.value='New Play';coachingNotes.value='';playCategorySelect.value='Pass';state.fieldLength=prefs.length;state.fieldWidth=prefs.width;syncWidth();state.showDefense=false;state.defenseScheme='Custom zone';state.showEndZone=prefs.end;fieldLengthSelect.value=String(prefs.length);endZoneStatus.textContent=prefs.end?'ON':'OFF';defenseStatus.textContent='OFF';syncFormatButtons();state.history=[];redoStack=[];loadFormation(true);state.history=[];redoStack=[];baseline=JSON.stringify(snapshot());showView('designer');}
+            function newPlay(){if(!allowReplaceDraft())return;state.tool='line';document.querySelectorAll('.tool-btn').forEach(btn=>btn.classList.toggle('tool-active',btn.dataset.tool==='line'));canvas.className='cursor-draw-tool';fieldZoom=1;fieldX=fieldY=0;applyFieldView();const prefs=organizer.prefs;state.format=prefs.format;editingSavedPlayId=null;playNameInput.value='New Play';coachingNotes.value='';playCategorySelect.value='Pass';state.fieldLength=prefs.length;state.fieldWidth=prefs.width;syncWidth();state.showDefense=false;state.defenseScheme='Custom zone';state.showEndZone=prefs.end;fieldLengthSelect.value=String(prefs.length);endZoneStatus.textContent=prefs.end?'ON':'OFF';defenseStatus.textContent='OFF';syncFormatButtons();state.history=[];redoStack=[];loadFormation(true);state.history=[];redoStack=[];baseline=JSON.stringify(snapshot());showView('designer');}
             $('resumeDraft').onclick=()=>{let d=readStorage(DRAFT_KEY);if(!d?.players)return;if(d.players.some(p=>p.alternateOf)){try{if(!readStorage('ffp_retired_alternate_draft_v1'))writeStorage('ffp_retired_alternate_draft_v1',d);}catch{}d=primaryReadBoard(d);showToast('Resumed with original players.');}editingSavedPlayId=savedPlays.some(p=>p.id===d.id)?d.id:null;playNameInput.value=d.title;playCategorySelect.value=d.category;coachingNotes.value=d.notes;Object.assign(state,{format:d.format,losFraction:d.losFraction ?? 0.68,fieldLength:d.fieldLength,fieldWidth:d.fieldWidth||25,showDefense:d.showDefense,defenseScheme:d.defenseScheme||'Custom zone',showEndZone:d.showEndZone,players:d.players,routes:d.routes,labels:d.labels,history:[]});ensureDefenseColors();redoStack=[];fieldLengthSelect.value=String(d.fieldLength);defenseStatus.textContent=d.showDefense?'ON':'OFF';endZoneStatus.textContent=d.showEndZone?'ON':'OFF';syncFormatButtons();baseline='';showView('designer');};
             setInterval(saveDraft,1500);window.addEventListener('pagehide',saveDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
             $('redoBtn').onclick=()=>{if(!redoStack.length||activePointer!==null)return;state.history.push(boardHistory());restoreBoard(redoStack.pop());};
@@ -2380,8 +2469,8 @@ animation:['Animate','Crown the intended runner or receiver. Tap Stop to edit, o
 simulationV2:['Reactive defense','Crown an offensive target and choose Animate / Simulate. The quarterback waits for a viable passing window with a clean pocket, but reacts earlier to pressure. Auto Read is selected by default; choose Manual Read to test a specific crowned target. For RPO, crown the QB with a running route, an RB with a connected handoff, and a receiver with a route; Auto Read chooses live between those options. Only designated rushers cross early; other defenders may cross after the ball is transferred or thrown. Watch Simulation plays the selected defense, and Test All Defenses compares formations. Color-matched banners indicate possession changes and outcomes; tap the final banner to replay. The report shows throw distance and suggests a simple adjustment. Replay a successful or unsuccessful trial.'],
 defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a solid or dotted route from a defensive star (S = safety, R = rusher, LB = linebacker, CB = cornerback) to an offensive player to assign pursuit (QB for a rush), or end in open space for a zone movement. Tap a defensive star and choose Create Zone Assignment to add a resizable rectangle. Drag its corners or interior to resize or move it. Remove it in the same player menu. Defenders cannot be crowned. Defense uses grey or an unused colour. Use standard animation to demonstrate coverage, or crown an offensive player to test a play.'],
 playerReads:['Read options','Draw alternative motion lines or post-snap routes from the QB, SNP or RB to create reads. Connected motion and route segments form one read. Choose the read when animating.'],
-save:['Save a play','Name your play and choose a playbook. Guest plays stay on this device.'],
-books:['Playbooks','Tap a play to open it. Playbooks can contain unlimited plays; PDFs print 12 plays per page. Use ↑ and ↓ to reorder playbooks or the plays inside them. Duplicate any playbook for an editable copy. Starter lineups cannot be deleted.'],
+save:['Save a play','Use uppercase or lowercase in play names. Saving an existing play updates its playbooks automatically. A matching name and format prompts you to save over or rename. Guest plays stay on this device.'],
+books:['Playbooks','Tap a play to open it. Playbooks can contain unlimited plays; PDFs print 12 plays per page. Drag the six-dot handle to reorder plays inside a playbook. Use ↑ and ↓ to reorder the playbooks themselves. Duplicate any playbook for an editable copy. Starter lineups cannot be deleted.'],
 armband:['QB wristbands','Choose a playbook and a horizontal 4-, 6- or 8-play layout (2, 3 or 4 columns and two rows). Wristbands are generated automatically and update with the playbook. Preview your wristbands, expand Edit / reorder to adjust plays or wristband order, and choose Export or Share for the current PNG/PDF or complete PDF set. Custom dimensions are under Advanced settings. Existing standalone wristbands remain available.']};
             function persistQuick(){try{localStorage.setItem(quickKey,JSON.stringify(quickState));}catch(e){}}
             function quickTip(key){if(quickState.disabled||quickState.seen.includes(key)||quickActive)return;const tip=quickTips[key];if(!tip)return;$('quickTutorialHeading').textContent=tip[0];$('quickTutorialText').textContent=tip[1];quickActive=key;quickFocus=document.activeElement;openModal('quickTutorialModal');$('quickTutorialDone').focus();}
