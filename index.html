@@ -1662,7 +1662,7 @@ function cleanStroke(route,w,h,joined){
                 const jsPDF = window.jspdf?.jsPDF;
                 if (!pb) return;
                 if (!jsPDF) return showToast('jsPDF unavailable');
-                const plays = (pb.playIds || []).map(playById).filter(Boolean);
+                const plays = visibleBookPlays(pb);
                 if (!plays.length) return showToast('Add plays to this playbook first');
 
                 const perPage = 12;
@@ -1910,6 +1910,7 @@ function cleanStroke(route,w,h,joined){
             const lockedBook=id=>starterBooks.some(b=>b.id===id);
             const bookById=id=>{const b=starterBooks.find(b=>b.id===id);return b?{...b,playIds:orderPlays(b.playIds,organizer.starterBookPlays[id])}:playbooks.find(b=>b.id===id);};
             const playById=id=>starterPlays.get(id)||savedPlays.find(p=>p.id===id);
+            const visibleBookPlays=pb=>(pb?.playIds||[]).map(playById).filter(Boolean);
             const orderedBooks=()=>orderByIds([...starterBooks,...playbooks],organizer.bookOrder).map(b=>bookById(b.id));
             function copyStarter(pb){
                 if(!pb)return;
@@ -1980,8 +1981,8 @@ function cleanStroke(route,w,h,joined){
             function showBookDetail(id){
                 const pb=bookById(id);if(!pb)return;viewingPlaybookId=id;const locked=lockedBook(id);
                 $('pbDetailDeleteBtn').hidden=locked;$('pbDetailEditPlaysBtn').hidden=locked;
-                pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name;pbDetailMeta.textContent=pb.format+' • '+pb.playIds.filter(playById).length+' plays • '+Math.ceil(pb.playIds.filter(playById).length/12)+' PDF page(s)';
-                const ordered=pb.playIds.map(playById).filter(Boolean);
+                const ordered=visibleBookPlays(pb);
+                pbDetailTitle.textContent=(locked?'🔒 ':'')+pb.name;pbDetailMeta.textContent=pb.format+' • '+ordered.length+' '+(ordered.length===1?'play':'plays')+' • '+Math.ceil(ordered.length/12)+' PDF page(s)';
                 pbDetailPlaysList.innerHTML=ordered.map((pl,i)=>`<div data-play-order="${esc(pl.id)}" class="border-2 border-zinc-900 rounded p-2 bg-white"><button type="button" data-board="${esc(pl.id)}" class="w-full"><img alt="" draggable="false" src="${renderPlayToCanvas(pl,450,300).toDataURL()}" class="w-full h-28 object-contain"><div class="font-hand font-bold text-base mt-1"><span data-play-number>${i+1}. </span>${esc(pl.title)}</div></button><div class="flex justify-end items-center gap-2 mt-1"><button type="button" data-play-grip class="play-reorder-handle" title="Drag to reorder" aria-label="Reorder ${esc(pl.title)}. Drag or use arrow keys."><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="5" r="1.7"/><circle cx="15" cy="5" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="19" r="1.7"/><circle cx="15" cy="19" r="1.7"/></svg></button>${locked?'':`<button type="button" data-remove-book-play="${esc(pl.id)}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700" aria-label="Remove ${esc(pl.title)} from playbook">Remove</button>`}</div></div>`).join('');
                 pbDetailPlaysList.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>{closeModal('playbookDetailModal');loadBoard(playById(btn.dataset.board));});
                 setupPlayDrag(pbDetailPlaysList,(visible,moved,keyboard=false)=>{
@@ -2008,7 +2009,7 @@ function cleanStroke(route,w,h,joined){
             }
             function renderPlaybooks(){
                 const list=orderedBooks();
-                playbooksGrid.innerHTML=list.map((pb,i)=>`<div class="marker-card p-4 flex flex-col gap-2"><div class="flex justify-between items-start gap-2"><div class="font-marker text-xl">${lockedBook(pb.id)?'🔒 ':''}${esc(pb.name)}</div>${moveButtons('book-move',pb.id,i,list.length)}</div><div class="text-sm font-hand text-zinc-600">${esc(pb.format)} • ${pb.playIds.length} plays</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">Playbook PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button><button type="button" data-duplicate="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button>${lockedBook(pb.id)?'':`<button type="button" data-del-pb="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button>`}</div></div>`).join('');
+                playbooksGrid.innerHTML=list.map((pb,i)=>`<div class="marker-card p-4 flex flex-col gap-2"><div class="flex justify-between items-start gap-2"><div class="font-marker text-xl">${lockedBook(pb.id)?'🔒 ':''}${esc(pb.name)}</div>${moveButtons('book-move',pb.id,i,list.length)}</div><div class="text-sm font-hand text-zinc-600">${esc(pb.format)} • ${visibleBookPlays(pb).length} ${visibleBookPlays(pb).length===1?'play':'plays'}</div><div class="flex flex-wrap gap-1.5 mt-auto"><button type="button" data-open-pb="${pb.id}" class="marker-btn-dark px-3 py-1 text-xs font-marker">Open</button><button type="button" data-pdf-pb="${pb.id}" class="marker-btn px-2.5 py-1 text-xs font-marker">Playbook PDF</button><button type="button" data-share-book="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Share PDF</button><button type="button" data-duplicate="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker">Duplicate</button>${lockedBook(pb.id)?'':`<button type="button" data-del-pb="${pb.id}" class="marker-btn px-2 py-1 text-xs font-marker text-red-700 ml-auto">Delete</button>`}</div></div>`).join('');
                 playbooksGrid.querySelectorAll('[data-book-move]').forEach(b=>b.onclick=()=>{if(saveOrganizer({...organizer,bookOrder:moveId(list.map(x=>x.id),b.dataset.bookMove,Number(b.dataset.delta))}))renderPlaybooks();});
                 playbooksGrid.querySelectorAll('[data-open-pb]').forEach(b=>b.onclick=()=>showBookDetail(b.dataset.openPb));
                 playbooksGrid.querySelectorAll('[data-duplicate]').forEach(b=>b.onclick=()=>copyStarter(bookById(b.dataset.duplicate)));
