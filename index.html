@@ -101,7 +101,6 @@
         .band-details{border-top:1px solid #b7b7b3;padding-top:.3rem}
         .band-details>summary{cursor:pointer;padding:.35rem 0}
         .band-detail-content{display:flex;flex-direction:column;gap:.4rem;padding:.3rem 0}
-        #bandAdvanced .band-detail-content{display:grid}
         .band-footer{border-top:2px solid #1a1a1a;padding-top:.5rem;display:flex;flex-direction:column;gap:.5rem;flex-shrink:0}
         #bandPanel button:disabled{opacity:.4;cursor:default}
         #ffpInstallDialog{box-sizing:border-box;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow:auto;padding:18px;color:var(--ink);background:#fcfcfa;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 5px 0 rgba(0,0,0,.3);font-family:'Patrick Hand',cursive,sans-serif;font-size:18px;line-height:1.35;margin:auto}
@@ -333,6 +332,20 @@
             <div class="band-body">
                 <label for="bandBook" class="font-marker text-xs">Playbook</label>
                 <div class="band-book-picker marker-input"><span id="bandBookName" aria-hidden="true"></span><span aria-hidden="true" class="band-chevron">▾</span><select id="bandBook" aria-label="Choose playbook"></select></div>
+                <label for="bandSizePreset" class="font-marker text-xs">Insert size</label>
+                <select id="bandSizePreset" class="marker-input w-full p-2 font-hand text-base">
+                    <option value="youth">Youth — 3.75 × 2.25 in</option>
+                    <option value="youth-tall">Youth (tall) — 3.75 × 2.75 in</option>
+                    <option value="teen" selected>Teen — 5 × 2.75 in</option>
+                    <option value="adult">Adult — 5.25 × 3.25 in</option>
+                    <option value="adult-standard">Adult (standard) — 4.75 × 2.75 in</option>
+                    <option value="custom">Custom size</option>
+                </select>
+                <div id="bandCustomSize" hidden class="grid grid-cols-3 gap-2">
+                    <div class="min-w-0"><label for="armbandWidthInput" class="font-hand text-sm">Width</label><input id="armbandWidthInput" type="number" min="0.01" step="any" value="5" class="marker-input w-full min-w-0 p-2 font-hand"></div>
+                    <div class="min-w-0"><label for="armbandHeightInput" class="font-hand text-sm">Height</label><input id="armbandHeightInput" type="number" min="0.01" step="any" value="2.75" class="marker-input w-full min-w-0 p-2 font-hand"></div>
+                    <div class="min-w-0"><label for="armbandUnitSelect" class="font-hand text-sm">Units</label><select id="armbandUnitSelect" class="marker-input w-full min-w-0 p-2 font-hand"><option value="in" selected>Inches</option><option value="cm">cm</option><option value="px">px</option></select></div>
+                </div>
                 <label for="armbandGridSelect" class="font-marker text-xs">Plays per wristband</label>
                 <select id="armbandGridSelect" class="marker-input w-full p-2 font-hand text-base"><option value="2x2">4 plays (2 × 2)</option><option value="2x3" selected>6 plays (3 × 2)</option><option value="2x4">8 plays (4 × 2)</option></select>
                 <div id="bandPageRow"><label for="bandSource" class="font-marker text-xs">Wristband</label><select id="bandSource" class="marker-input w-full min-w-0 p-2 font-hand"></select></div>
@@ -347,13 +360,9 @@
                         <div id="armbandPlaysChecklist" class="max-h-60 overflow-y-auto border-2 border-zinc-900 rounded-xl bg-white p-2 space-y-1.5"></div>
                     </div>
                 </details>
-                <details id="bandAdvanced" class="band-details"><summary class="font-marker text-sm">Advanced settings</summary><div class="grid grid-cols-3 gap-2 band-detail-content">
-                    <div class="min-w-0"><label for="armbandWidthInput" class="font-hand text-sm">Width</label><input id="armbandWidthInput" type="number" min="1" step="0.5" value="6" class="marker-input w-full min-w-0 p-2 font-hand"></div>
-                    <div class="min-w-0"><label for="armbandHeightInput" class="font-hand text-sm">Height</label><input id="armbandHeightInput" type="number" min="1" step="0.5" value="4" class="marker-input w-full min-w-0 p-2 font-hand"></div>
-                    <div class="min-w-0"><label for="armbandUnitSelect" class="font-hand text-sm">Units</label><select id="armbandUnitSelect" class="marker-input w-full min-w-0 p-2 font-hand"><option value="in" selected>Inches</option><option value="cm">cm</option><option value="px">px</option></select></div>
-                </div></details>
+
             </div>
-            <div class="band-footer"><select id="bandOutput" aria-label="Export format and scope" class="marker-input w-full p-2 font-hand text-base"><option value="set-pdf">All wristbands (PDF)</option><option value="pdf">Current wristband (PDF)</option><option value="png">Current wristband (PNG)</option></select><div class="grid grid-cols-2 gap-2"><button type="button" id="bandExport" class="marker-btn-dark font-marker p-2">Export</button><button type="button" id="bandShare" class="marker-btn font-marker p-2">Share</button></div></div>
+            <div class="band-footer"><p class="font-hand text-xs text-zinc-600">Print PDFs at 100% / Actual Size.</p><select id="bandOutput" aria-label="Export format and scope" class="marker-input w-full p-2 font-hand text-base"><option value="set-pdf">All wristbands (PDF)</option><option value="pdf">Current wristband (PDF)</option><option value="png">Current wristband (PNG)</option></select><div class="grid grid-cols-2 gap-2"><button type="button" id="bandExport" class="marker-btn-dark font-marker p-2">Export</button><button type="button" id="bandShare" class="marker-btn font-marker p-2">Share</button></div></div>
         </div>
     </div>
 
@@ -628,15 +637,19 @@
                 }
             }
             function zoneHit(pos,player){if(playCategorySelect.value!=='Defense'||!state.showDefense)return null;const ps=state.players.filter(p=>p.team==='def'&&p.zone).reverse();for(const p of ps){const z=p.zone;for(const a of [0,1])for(const b of [0,1])if(Math.hypot((pos.x-z.x-a*z.w)*pos.w,(pos.y-z.y-b*z.h)*pos.h)<15)return {p,a,b};}if(!player)for(const p of ps){const z=p.zone;if(pos.x>=z.x&&pos.x<=z.x+z.w&&pos.y>=z.y&&pos.y<=z.y+z.h)return {p};}return null;}
-            function drawPlayers(c, w, h, compact = false) {
+            function drawPlayers(c, w, h, compact = false, wristband=false) {
                 const minDim = Math.min(w, h);
-                const r = state.format === "11v11" ? Math.max(5,Math.min(compact?13:13,w*.024,h*.035)) : (formatCount(state.format)>=8?0.76:state.format === "7v7" ? 0.88 : state.format === "6v6" ? 0.94 : 1) * (compact
+                let r = state.format === "11v11" ? Math.max(5,Math.min(compact?13:13,w*.024,h*.035)) : (formatCount(state.format)>=8?0.76:state.format === "7v7" ? 0.88 : state.format === "6v6" ? 0.94 : 1) * (compact
                     ? Math.max(11, Math.min(20, minDim * 0.068))
                     : Math.max(16, Math.min(24, w * 0.025)));
-                const fontSize = Math.max(state.format === "11v11" ? 5 : state.format === "7v7" ? 9 : 10, Math.round(r * 0.68));
+                const baseR=r,visible=state.players.filter(p=>p.team!=='def'||state.showDefense);
                 state.players.forEach(p => {
                     if (p.team === 'def' && !state.showDefense) return;
-                    const px = p.x * w, py = p.y * h;
+                    // Keep dense groups legible without shrinking every marker on the sheet.
+                    const spacing=wristband?Math.min(Infinity,...visible.filter(q=>q!==p).map(q=>Math.hypot((p.x-q.x)*w,(p.y-q.y)*h)).filter(gap=>gap>2)):Infinity;
+                    const r=wristband?Math.max(4,Math.min(baseR,minDim*.075,spacing*.44)):baseR;
+                    const fontSize=wristband?Math.max(4,Math.round(r*.68)):Math.max(state.format === "11v11" ? 5 : state.format === "7v7" ? 9 : 10, Math.round(r * 0.68));
+                    const px = p.x*w,py=p.y*h;
                     c.save();
                     if (p.team === 'off') {
                         const fill = p.color || '#ffffff';
@@ -1371,18 +1384,17 @@
             $('makeVideo').onclick=()=>createAnimationFile('video');$('makeGif').onclick=()=>createAnimationFile('gif');
 
             function resizeCanvas() { if(playbackOverlay)stopPlayback(); const w = canvasContainer.clientWidth, h = canvasContainer.clientHeight; if (!w || !h) return; const dpr = window.devicePixelRatio || 1; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); render(); }
-            function renderPlayToCanvas(pl, w = 1200, h = 800, header = false, compact = false) {
+            function renderPlayToCanvas(pl, w = 1200, h = 800, header = false, compact = false, density=1, wristband=false) {
                 pl=primaryReadBoard(pl);
                 const prev = { p: state.players, r: state.routes, l: state.labels, f: state.format, fl: state.fieldLength, fw:state.fieldWidth, ez: state.showEndZone, def: state.showDefense, los: state.losFraction };
-                state.players = pl.players || []; state.routes = pl.routes || []; state.labels = pl.labels || []; state.format = pl.format || '5v5'; state.losFraction = pl.losFraction ?? 0.68; state.fieldLength = pl.fieldLength || 30; state.fieldWidth=pl.fieldWidth||25; state.showEndZone = pl.showEndZone !== false; state.showDefense = !!pl.showDefense;
-                const off = document.createElement('canvas'); off.width = w; off.height = h; const octx = off.getContext('2d');
+                try{state.players = pl.players || []; state.routes = pl.routes || []; state.labels = pl.labels || []; state.format = pl.format || '5v5'; state.losFraction = pl.losFraction ?? 0.68; state.fieldLength = pl.fieldLength || 30; state.fieldWidth=pl.fieldWidth||25; state.showEndZone = pl.showEndZone !== false; state.showDefense = !!pl.showDefense;
+                const off = document.createElement('canvas'); off.width = Math.max(1,Math.round(w*density)); off.height = Math.max(1,Math.round(h*density)); const octx = off.getContext('2d');octx.scale(off.width/w,off.height/h);
                 const scale = compact ? Math.max(0.75, Math.min(1.15, Math.min(w, h) / 360)) : 1;
                 drawWhiteboardField(octx, w, h, header ? { title: pl.title } : null, compact);
                 drawZones(octx,w,h,pl.category||'Pass'); drawRoutes(octx, w, h, scale);
                 drawLabels(octx, w, h, scale);
-                drawPlayers(octx, w, h, compact);
-                state.players = prev.p; state.routes = prev.r; state.labels = prev.l; state.format = prev.f; state.fieldLength = prev.fl; state.fieldWidth=prev.fw; state.showEndZone = prev.ez; state.showDefense = prev.def; state.losFraction = prev.los;
-                return off;
+                drawPlayers(octx, w, h, compact, wristband);
+                return off;}finally{state.players = prev.p; state.routes = prev.r; state.labels = prev.l; state.format = prev.f; state.fieldLength = prev.fl; state.fieldWidth=prev.fw; state.showEndZone = prev.ez; state.showDefense = prev.def; state.losFraction = prev.los;}
             }
             function drawExportFooter(c, x, y, w, h) {
                 c.save(); c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h);
@@ -1412,13 +1424,28 @@
                 drawExportFooter(c, 0, h - footerH, w, footerH);
                 return out;
             }
-            function getArmbandPixelSize(settings=null) {
-                const rawW = parseFloat(settings?.width??armbandWidthInput.value) || 6, rawH = parseFloat(settings?.height??armbandHeightInput.value) || 4, unit = settings?.unit??armbandUnitSelect.value, dpi = 300;
-                let pxW = rawW, pxH = rawH;
-                if (unit === 'in') { pxW = rawW * dpi; pxH = rawH * dpi; } else if (unit === 'cm') { pxW = (rawW / 2.54) * dpi; pxH = (rawH / 2.54) * dpi; }
-                // Wristbands always read across the long edge; preserve the chosen physical size.
-                const longSide=Math.max(pxW,pxH), shortSide=Math.min(pxW,pxH);
-                return { width: Math.max(400, Math.min(4800, Math.round(longSide))), height: Math.max(300, Math.min(4800, Math.round(shortSide))) };
+            const BAND_SIZES={youth:[3.75,2.25],'youth-tall':[3.75,2.75],teen:[5,2.75],adult:[5.25,3.25],'adult-standard':[4.75,2.75]};
+            const DEFAULT_BAND_SIZE='teen';
+            function armbandDimensions(settings){
+                const width=Number(settings.width),height=Number(settings.height),unit=settings.unit||'in';
+                if(!(width>0&&height>0&&Number.isFinite(width)&&Number.isFinite(height))||!['in','cm','px'].includes(unit))return null;
+                const convert=unit==='cm'?1/2.54:unit==='px'?1/300:1,physicalWidth=Math.max(width,height)*convert,physicalHeight=Math.min(width,height)*convert;
+                if(physicalWidth>16||physicalHeight<.25)return null;
+                return {physicalWidth,physicalHeight,unit};
+            }
+            function getArmbandPixelSize(settings=null,preview=false){
+                const spec=settings||{width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value},dimensions=armbandDimensions(spec);
+                if(!dimensions)throw Error('Invalid insert dimensions');
+                const {physicalWidth,physicalHeight,unit}=dimensions;
+                const logicalWidth=physicalWidth*300,logicalHeight=physicalHeight*300;
+                const density=preview?Math.min(2,900/logicalWidth,650/logicalHeight):unit==='px'?1:Math.min(2,4800/logicalWidth,4800/logicalHeight,Math.sqrt(12000000/(logicalWidth*logicalHeight)));
+                return {...dimensions,logicalWidth,logicalHeight,width:Math.max(1,Math.round(logicalWidth*density)),height:Math.max(1,Math.round(logicalHeight*density))};
+            }
+            function sizePresetFor(settings){
+                if(settings?.sizePreset==='custom')return 'custom';
+                const d=armbandDimensions(settings||{});
+                if(!d)return DEFAULT_BAND_SIZE;
+                return Object.keys(BAND_SIZES).find(k=>Math.abs(BAND_SIZES[k][0]-d.physicalWidth)<.0001&&Math.abs(BAND_SIZES[k][1]-d.physicalHeight)<.0001)||'custom';
             }
             function distToSegment(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy; if (lenSq === 0) return Math.hypot(px - x1, py - y1); const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq)); return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)); }
             function eraseAt(pos) {
@@ -2021,7 +2048,7 @@ function cleanStroke(route,w,h,joined){
             let wristbook = null;
             const bandSource=$('bandSource'),bandBook=$('bandBook');
             function bandCapacity(grid){return grid==='2x2'?4:grid==='2x4'?8:6;}
-            function linkedPrefs(id){const p=organizer.linkedBands?.[id]||{};return {grid:['2x2','2x3','2x4'].includes(p.grid)?p.grid:'2x3',width:Number(p.width)>0?p.width:6,height:Number(p.height)>0?p.height:4,unit:['in','cm','px'].includes(p.unit)?p.unit:'in',orders:p.orders&&typeof p.orders==='object'?p.orders:{}};}
+            function linkedPrefs(id){const p=organizer.linkedBands?.[id]||{};const valid=armbandDimensions(p),d=valid?p:{width:5,height:2.75,unit:'in'};return {grid:['2x2','2x3','2x4'].includes(p.grid)?p.grid:'2x3',width:d.width,height:d.height,unit:d.unit||'in',sizePreset:sizePresetFor(d),orders:p.orders&&typeof p.orders==='object'?p.orders:{}};}
             function generatedBands(bookId,settings=linkedPrefs(bookId)){
                 const book=bookById(bookId);if(!book)return [];
                 const ids=[...new Set(book.playIds)].filter(id=>playById(id)),cap=bandCapacity(settings.grid),out=[];
@@ -2043,17 +2070,17 @@ function cleanStroke(route,w,h,joined){
                 if(book&&!list.length)bandSource.add(new Option('No plays in this playbook',''));
                 bandSource.value=list.some(b=>b.id===id)?id:book?(list[0]?.id||''):'';
             }
-            function bandSnapshot(){return {name:$('bandName').value.trim(),grid:armbandGridSelect.value,width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value,playIds:[...armbandSelectedIds]};}
+            function bandSnapshot(){return {name:$('bandName').value.trim(),grid:armbandGridSelect.value,width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value,sizePreset:$('bandSizePreset').value,playIds:[...armbandSelectedIds]};}
             let bandBaseline='',currentBandId='',currentBandBook='',lastGrid='2x3';
             function bandCanLeave(){return !!activeBook()||JSON.stringify(bandSnapshot())===bandBaseline||confirm('Discard unsaved wristband changes?');}
             function openArmbandModal(){
                 const books=orderedBooks();
                 bandBook.replaceChildren(...books.map(b=>new Option((lockedBook(b.id)?'🔒 ':'')+b.name,b.id)),new Option('Standalone / existing wristbands',''));
                 bandBook.value=wristbook?.id||books[0]?.id||'';
-                $('bandEdit').open=false;$('bandAdvanced').open=false;refreshBandOptions();loadBand();openModal('qbArmbandModal');queueMicrotask(()=>quickTip('armband'));
+                $('bandEdit').open=false;refreshBandOptions();loadBand();openModal('qbArmbandModal');queueMicrotask(()=>quickTip('armband'));
             }
             function loadBand(){const b=selectedBand(),book=activeBook(),settings=book?linkedPrefs(book.id):b;currentBandId=bandSource.value;currentBandBook=bandBook.value;
-                armbandGridSelect.value=settings?.grid||'2x3';lastGrid=armbandGridSelect.value;armbandWidthInput.value=settings?.width||6;armbandHeightInput.value=settings?.height||4;armbandUnitSelect.value=settings?.unit||'in';
+                armbandGridSelect.value=settings?.grid||'2x3';lastGrid=armbandGridSelect.value;const dims=armbandDimensions(settings||{})?settings:{width:5,height:2.75,unit:'in'};armbandWidthInput.value=dims.width;armbandHeightInput.value=dims.height;armbandUnitSelect.value=dims.unit||'in';$('bandSizePreset').value=sizePresetFor(dims);$('bandCustomSize').hidden=$('bandSizePreset').value!=='custom';
                 $('bandName').value=b?.name||'';$('bandName').hidden=!!book;armbandGridSelect.disabled=false;$('bandStandalone').hidden=!!book;$('bandEditSummary').textContent=book?'Edit / reorder':'Select / edit plays';$('bandBookName').textContent=book?.name||'Standalone / existing wristbands';$('bandOutput').options[0].hidden=!book;$('bandOutput').value=book?'set-pdf':'pdf';if(!book)$('bandEdit').open=true;
                 $('bandSave').hidden=!!book;$('bandDuplicate').hidden=!b||!!book;$('bandDelete').hidden=!b||!!book;$('bandFilters').hidden=!!book;$('bandSetActions').hidden=false;$('bandFollowBook').hidden=!book;
                 $('bandSearch').value='';$('bandFormat').value='';
@@ -2079,7 +2106,7 @@ function cleanStroke(route,w,h,joined){
             }
             function saveBand(copy=false){if(activeBook())return;const existing=selectedBand();
                 const draft=bandSnapshot();if(!draft.playIds.length)return showToast('Select at least one play');if(draft.playIds.length>bandCap())return showToast('Too many plays for this layout');
-                if(!(Number(draft.width)>0&&Number(draft.height)>0))return showToast('Enter valid dimensions');
+                if(!armbandDimensions(draft))return showToast('Enter dimensions between 0.25 and 16 inches (or equivalent).');
                 const name=copy?(existing?.name||draft.name||'Wristband')+' Copy':draft.name;if(!name)return showToast('Enter a wristband name');
                 const id=copy||!existing?uid():existing.id,entry={...draft,id,name:name.slice(0,60)};
                 const next={...organizer,bands:organizer.bands.some(b=>b.id===id)?organizer.bands.map(b=>b.id===id?entry:b):[...organizer.bands,entry]};if(!saveOrganizer(next))return;refreshBandOptions(id);loadBand();showToast('Wristband saved');
@@ -2091,7 +2118,20 @@ function cleanStroke(route,w,h,joined){
             $('bandSearch').oninput=refreshBand;$('bandFormat').onchange=refreshBand;
             $('bandClear').onclick=()=>{armbandSelectedIds.clear();refreshBand();};
             $('bandFill').onclick=()=>{const q=$('bandSearch').value.toLowerCase(),fmt=$('bandFormat').value;for(const p of savedPlays){if(armbandSelectedIds.size>=bandCap())break;if((!fmt||p.format===fmt)&&p.title.toLowerCase().includes(q))armbandSelectedIds.add(p.id);}refreshBand();};
-            for(const input of [armbandWidthInput,armbandHeightInput,armbandUnitSelect])input.addEventListener('change',()=>{if(!activeBook()){queueBandPreview();return;}if(!(Number(armbandWidthInput.value)>0&&Number(armbandHeightInput.value)>0)){showToast('Enter valid dimensions');loadBand();return;}saveLinkedSettings({width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value});queueBandPreview();});
+            function applyBandDimensions(){
+                const settings={width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value,sizePreset:$('bandSizePreset').value};
+                if(!armbandDimensions(settings)){showToast('Enter dimensions between 0.25 and 16 inches (or equivalent).');queueBandPreview();return false;}
+                if(activeBook()&&!saveLinkedSettings(settings)){loadBand();return false;}
+                queueBandPreview();return true;
+            }
+            $('bandSizePreset').onchange=()=>{
+                const key=$('bandSizePreset').value;$('bandCustomSize').hidden=key!=='custom';
+                if(key==='custom'){applyBandDimensions();armbandWidthInput.focus();return;}
+                const [width,height]=BAND_SIZES[key];armbandWidthInput.value=width;armbandHeightInput.value=height;armbandUnitSelect.value='in';applyBandDimensions();
+            };
+            for(const input of [armbandWidthInput,armbandHeightInput,armbandUnitSelect])input.addEventListener('change',()=>{
+                $('bandSizePreset').value='custom';$('bandCustomSize').hidden=false;applyBandDimensions();
+            });
             function closeBand(){if(bandCanLeave())closeModal('qbArmbandModal');}
             document.addEventListener('click', (e) => {
                 const btn = e.target.closest('#menuNewPlayBtn, #menuSavedPlaysBtn, #menuCreatePlaybookBtn, #menuPlaybooksBtn, #menuArmbandBtn');
@@ -2171,21 +2211,21 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             $('armbandCancelBtn')?.addEventListener('click', closeBand);
             armbandGridSelect?.addEventListener('change',()=>{const grid=armbandGridSelect.value;if(activeBook()){if(!saveLinkedSettings({grid})){armbandGridSelect.value=lastGrid;return;}refreshBandOptions();loadBand();return;}if(armbandSelectedIds.size>bandCap()){if(!confirm('Keep only the first '+bandCap()+' plays?')){armbandGridSelect.value=lastGrid;return;}armbandSelectedIds=new Set([...armbandSelectedIds].slice(0,bandCap()));}lastGrid=grid;refreshBand();});
 
-            function renderArmbandSheet(spec) {
+            function renderArmbandSheet(spec,preview=false) {
                 const rows=2;
                 const cols=bandCapacity(spec.grid)/2;
-                const { width: sheetW, height: sheetH } = getArmbandPixelSize(spec);
+                const size=getArmbandPixelSize(spec,preview),sheetW=size.logicalWidth,sheetH=size.logicalHeight;
                 const sheet = document.createElement('canvas');
-                sheet.width = sheetW;
-                sheet.height = sheetH;
-                const sctx = sheet.getContext('2d');
+                sheet.width=size.width;sheet.height=size.height;
+                const sctx = sheet.getContext('2d'),density=Math.max(size.width/sheetW,size.height/sheetH);
+                sctx.scale(size.width/sheetW,size.height/sheetH);sctx.imageSmoothingEnabled=true;sctx.imageSmoothingQuality='high';
 
                 sctx.fillStyle = '#fcfcfa';
                 sctx.fillRect(0, 0, sheetW, sheetH);
 
                 const cellW = sheetW / cols;
                 const cellH = sheetH / rows;
-                const headerH = Math.max(24, Math.min(44, Math.round(cellH * 0.16)));
+                const headerH = Math.max(8,Math.min(44,Math.round(cellH*.16),Math.round(cellW*.14)));
                 const chosen = spec.playIds.slice(0, rows * cols).map(playById).filter(Boolean);
 
                 for (let idx = 0; idx < rows * cols; idx++) {
@@ -2198,15 +2238,15 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                     const pl = chosen[idx];
 
                     if (pl) {
-                        const fieldCanvas = renderPlayToCanvas(pl, w, Math.max(40, h - headerH), false, true);
-                        sctx.drawImage(fieldCanvas, x, y + headerH, w, h - headerH);
+                        const fieldCanvas = renderPlayToCanvas(pl,w,Math.max(1,h-headerH),false,true,density,true);
+                        sctx.drawImage(fieldCanvas,x,y+headerH,w,h-headerH);fieldCanvas.width=fieldCanvas.height=1;
 
                         sctx.fillStyle = '#1a1a1a';
                         sctx.fillRect(x, y, w, headerH);
 
-                        const padX = Math.max(8, Math.round(w * 0.025));
+                        const padX = Math.max(2,Math.min(8,Math.round(w*.025)));
                         const numBadge = `${spec.bookId?(bookById(spec.bookId)?.playIds.filter(id=>playById(id)).indexOf(pl.id)??idx)+1:(spec.offset||0)+idx+1}. `;
-                        const fontSize = Math.max(12, Math.min(24, Math.round(headerH * 0.56)));
+                        const fontSize = Math.max(5,Math.min(24,Math.round(headerH*.62)));
                         sctx.font = `bold ${fontSize}px "Permanent Marker", cursive`;
                         sctx.textBaseline = 'middle';
 
@@ -2216,15 +2256,15 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                         sctx.fillText(numBadge, x + padX, y + headerH / 2 + 1);
 
                         const catText = (pl.category || '').toUpperCase();
-                        const catFontSize = Math.max(10, Math.round(fontSize * 0.72));
+                        const catFontSize = Math.max(4, Math.round(fontSize * 0.72));
                         sctx.font = `bold ${catFontSize}px "Permanent Marker", cursive`;
-                        const catW = catText ? sctx.measureText(catText).width + padX : 0;
+                        const measuredCat=catText?sctx.measureText(catText).width+padX:0,catW=measuredCat<w*.28?measuredCat:0;
 
                         sctx.font = `bold ${fontSize}px "Patrick Hand", cursive`;
                         sctx.fillStyle = '#ffffff';
-                        sctx.fillText(pl.title || 'Untitled', x + padX + numW, y + headerH / 2 + 1, Math.max(40, w - padX * 2 - numW - catW));
+                        sctx.fillText(pl.title || 'Untitled', x + padX + numW, y + headerH / 2 + 1, Math.max(1,w-padX*2-numW-catW));
 
-                        if (catText) {
+                        if (catW) {
                             sctx.font = `bold ${catFontSize}px "Permanent Marker", cursive`;
                             sctx.fillStyle = '#d4d4d8';
                             sctx.textAlign = 'right';
@@ -2238,7 +2278,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                     }
                 }
 
-                const borderW = Math.max(3, Math.round(Math.min(sheetW, sheetH) * 0.004));
+                const borderW = Math.max(1,Math.min(4,Math.round(Math.min(sheetW,sheetH)*.004)));
                 sctx.strokeStyle = '#1a1a1a';
                 sctx.lineWidth = borderW;
                 for (let c = 1; c < cols; c++) {
@@ -2254,7 +2294,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 return sheet;
             }
             let previewPending=false;
-            function queueBandPreview(){if(previewPending)return;previewPending=true;requestAnimationFrame(()=>{previewPending=false;const canvas=$('bandPreview'),empty=$('bandEmpty');if(!armbandSelectedIds.size){canvas.hidden=true;empty.textContent='Add plays to create a wristband.';empty.hidden=false;canvas.width=canvas.height=1;return;}try{const sheet=renderArmbandSheet(currentBandSpec());const scale=Math.min(1,900/sheet.width,650/sheet.height);canvas.width=Math.max(1,Math.round(sheet.width*scale));canvas.height=Math.max(1,Math.round(sheet.height*scale));canvas.getContext('2d').drawImage(sheet,0,0,canvas.width,canvas.height);sheet.width=sheet.height=1;canvas.hidden=false;empty.hidden=true;}catch(e){console.error(e);canvas.hidden=true;empty.hidden=false;empty.textContent='Preview unavailable. You can still export.';}});}
+            function queueBandPreview(){if(previewPending)return;previewPending=true;requestAnimationFrame(()=>{previewPending=false;const canvas=$('bandPreview'),empty=$('bandEmpty');if(!armbandSelectedIds.size){canvas.hidden=true;empty.textContent='Add plays to create a wristband.';empty.hidden=false;canvas.width=canvas.height=1;return;}try{const sheet=renderArmbandSheet(currentBandSpec(),true);canvas.width=sheet.width;canvas.height=sheet.height;const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(sheet,0,0);sheet.width=sheet.height=1;canvas.hidden=false;empty.hidden=true;}catch(e){console.error(e);canvas.hidden=true;empty.hidden=false;empty.textContent='Preview unavailable. You can still export.';}});}
             if(document.fonts)document.fonts.ready.then(()=>{if(!$('qbArmbandModal').classList.contains('hidden'))queueBandPreview();});
             function currentBandSpec(){return {...bandSnapshot(),name:selectedBand()?.generated?selectedBand().name:($('bandName').value.trim()||selectedBand()?.name||'armband-'+armbandGridSelect.value),offset:selectedBand()?.offset||0,bookId:selectedBand()?.bookId};}
             function fileNameSafe(name){return String(name).replace(/[\\/:*?"<>|]/g,'-');}
@@ -2262,13 +2302,13 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
                 try {
                 const spec=currentBandSpec();if(!spec.playIds.length)return showToast('Select at least one play');
                 if(document.fonts)await document.fonts.ready;
-                const sheet=renderArmbandSheet(spec),sheetW=sheet.width,sheetH=sheet.height;
+                if(!armbandDimensions(spec))return showToast('Enter valid insert dimensions');const sheet=renderArmbandSheet(spec),size=getArmbandPixelSize(spec);
                 const name=fileNameSafe(spec.name);
                 let file;
                 if(format==='pdf') {
                     const jsPDF=window.jspdf?.jsPDF;
                     if(!jsPDF)return showToast('jsPDF unavailable');
-                    const w=sheetW/300,h=sheetH/300;
+                    const w=size.physicalWidth,h=size.physicalHeight;
                     const doc=new jsPDF({orientation:'landscape',unit:'in',format:[w,h]});
                     doc.addImage(sheet.toDataURL('image/png'),'PNG',0,0,w,h);
                     file=new File([doc.output('blob')],name+'.pdf',{type:'application/pdf'});
@@ -2283,7 +2323,7 @@ $('exportPngBtn').onclick=()=>{closeModal('animationExportModal');shareFFP(snaps
             }
             async function exportBandSet(share){
                 const book=activeBook(),list=orderedBands();if(!book||!list.length)return showToast('Add plays to this playbook first');const jsPDF=window.jspdf?.jsPDF;if(!jsPDF)return showToast('jsPDF unavailable');
-                try{if(document.fonts)await document.fonts.ready;const settings={...linkedPrefs(book.id),width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value},size=getArmbandPixelSize(settings),w=size.width/300,h=size.height/300,orientation='landscape';
+                try{if(document.fonts)await document.fonts.ready;const settings={...linkedPrefs(book.id),width:armbandWidthInput.value,height:armbandHeightInput.value,unit:armbandUnitSelect.value},size=getArmbandPixelSize(settings),w=size.physicalWidth,h=size.physicalHeight,orientation='landscape';
                 const doc=new jsPDF({orientation,unit:'in',format:[w,h]});
                 for(let i=0;i<list.length;i++){if(i)doc.addPage([w,h],orientation);const sheet=renderArmbandSheet({...list[i],...settings});doc.addImage(sheet.toDataURL('image/png'),'PNG',0,0,w,h);sheet.width=sheet.height=1;}
                 const name=fileNameSafe(book.name)+'-wristbands.pdf';if(share)await shareMedia(new File([doc.output('blob')],name,{type:'application/pdf'}));else{doc.save(name);showToast(list.length+' wristbands exported');}
@@ -2567,7 +2607,7 @@ defensiveRoutes:['Defensive plays','Choose Defense in the play type menu. Draw a
 playerReads:['Read options','Draw alternative motion lines or post-snap routes from the QB, SNP or RB to create reads. Connected motion and route segments form one read. Choose the read when animating.'],
 save:['Save a play','Use uppercase or lowercase in play names. Saving an existing play updates its playbooks automatically. A matching name and format prompts you to save over or rename. Guest plays stay on this device.'],
 books:['Playbooks','Tap a play to open it. Playbooks can contain unlimited plays; PDFs print 12 plays per page. Drag the six-dot handle to reorder plays inside a playbook. Use ↑ and ↓ to reorder the playbooks themselves. Duplicate any playbook for an editable copy. Starter lineups cannot be deleted.'],
-armband:['QB wristbands','Choose a playbook and a horizontal 4-, 6- or 8-play layout (2, 3 or 4 columns and two rows). Wristbands are generated automatically and update with the playbook. Preview your wristbands, expand Edit / reorder to adjust plays or wristband order, and choose Export or Share for the current PNG/PDF or complete PDF set. Custom dimensions are under Advanced settings. Existing standalone wristbands remain available.']};
+armband:['QB wristbands','Choose a playbook and a horizontal 4-, 6- or 8-play layout (2, 3 or 4 columns and two rows). Wristbands are generated automatically and update with the playbook. Preview your wristbands, expand Edit / reorder to adjust plays or wristband order, and choose Export or Share for the current PNG/PDF or complete PDF set. Pick a Youth, Teen or Adult insert size, or Custom for your own measurements. Diagrams are redrawn at high resolution to fit. Print PDFs at 100% / Actual Size. Existing standalone wristbands remain available.']};
             function persistQuick(){try{localStorage.setItem(quickKey,JSON.stringify(quickState));}catch(e){}}
             function quickTip(key){if(quickState.disabled||quickState.seen.includes(key)||quickActive)return;const tip=quickTips[key];if(!tip)return;$('quickTutorialHeading').textContent=tip[0];$('quickTutorialText').textContent=tip[1];quickActive=key;quickFocus=document.activeElement;openModal('quickTutorialModal');$('quickTutorialDone').focus();}
             function closeQuick(disable=false){if(!quickActive)return;quickState.seen.push(quickActive);if(disable)quickState.disabled=true;persistQuick();quickActive=null;closeModal('quickTutorialModal');if(quickFocus?.isConnected)quickFocus.focus();quickFocus=null;}
